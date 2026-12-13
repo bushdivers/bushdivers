@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { index as loginPage } from '@/routes/login'
+import password from '@/routes/password'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 
 import FormField from '@/components/forms/FormField.vue'
@@ -18,7 +20,7 @@ const form = useForm({
 })
 
 function submit() {
-  form.post('/password/reset', { onFinish: () => form.reset('password') })
+  form.submit(password.reset(), { onFinish: () => form.reset('password') })
 }
 </script>
 
@@ -60,7 +62,7 @@ function submit() {
     <template #footer>
       <p>
         <Link
-          href="/login"
+          :href="loginPage()"
           class="font-semibold text-primary-text underline-offset-4 hover:underline"
         >
           Back to sign in

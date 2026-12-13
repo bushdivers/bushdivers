@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { privacy, register } from '@/routes'
+import { index as loginPage } from '@/routes/login'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 
 import FormField from '@/components/forms/FormField.vue'
@@ -12,7 +14,7 @@ defineOptions({ layout: [] })
 const form = useForm({ name: '', email: '', password: '' })
 
 function submit() {
-  form.post('/register', { onFinish: () => form.reset('password') })
+  form.submit(register(), { onFinish: () => form.reset('password') })
 }
 </script>
 
@@ -86,7 +88,7 @@ function submit() {
       <p class="text-sm text-muted-foreground">
         By creating an account you agree to our
         <Link
-          href="/privacy"
+          :href="privacy()"
           class="font-medium text-primary-text underline-offset-4 hover:underline"
         >
           privacy policy</Link
@@ -98,7 +100,7 @@ function submit() {
       <p>
         Already flying with us?
         <Link
-          href="/login"
+          :href="loginPage()"
           class="font-semibold text-primary-text underline-offset-4 hover:underline"
         >
           Sign in

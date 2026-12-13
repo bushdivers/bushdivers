@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { airport, dispatch, logbook } from '@/routes'
+import aircraftRoutes from '@/routes/aircraft'
 import { Route, Search, Send } from '@lucide/vue'
 import { Deferred, Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
@@ -127,18 +129,14 @@ const nextLeg: NextLeg = {
           description="A one-off leg from here. Aircraft, cargo, go."
           :icon="Send"
           tone="accent"
-          href="/dispatch"
+          :href="dispatch.url()"
         />
         <ActionCard
           title="Find contracts"
           description="Browse the jobs waiting at your airport."
           :icon="Search"
           tone="info"
-          :href="
-            user.location
-              ? `/airports/${user.location.identifier}`
-              : '/airports'
-          "
+          :href="airport.url(user.location?.identifier)"
         />
         <ActionCard
           title="Plan a new trip"
@@ -153,7 +151,7 @@ const nextLeg: NextLeg = {
       <ListCard
         title="Aircraft near you"
         link-label="My aircraft"
-        link-href="/my-aircraft"
+        :link-href="aircraftRoutes.mine.url()"
         :is-empty="nearbyAircraft.length === 0"
       >
         <li
@@ -187,7 +185,7 @@ const nextLeg: NextLeg = {
           class="flex h-[42px] items-center px-4 text-sm text-muted-foreground"
         >
           <Link
-            href="/dispatch"
+            :href="dispatch()"
             class="font-semibold text-primary-text underline-offset-4 hover:underline"
           >
             +{{ nearbyAircraftTotal - nearbyAircraft.length }} more
@@ -209,7 +207,7 @@ const nextLeg: NextLeg = {
       <ListCard
         title="Recent flights"
         link-label="Logbook"
-        link-href="/logbook"
+        :link-href="logbook.url()"
         :is-empty="recentFlights.length === 0"
       >
         <li

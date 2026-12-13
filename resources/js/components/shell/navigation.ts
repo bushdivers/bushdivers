@@ -1,3 +1,17 @@
+import {
+  airport,
+  community,
+  dashboard,
+  dispatch,
+  download,
+  hq,
+  logbook,
+  tours,
+} from '@/routes'
+import admin from '@/routes/admin'
+import aircraft from '@/routes/aircraft'
+import crew from '@/routes/crew'
+import flights from '@/routes/flights'
 import type { AuthUser } from '@/types/inertia'
 import {
   CircleDollarSign,
@@ -29,30 +43,28 @@ export interface NavItem {
 export function navigationGroups(user: AuthUser): NavItem[][] {
   const groups: NavItem[][] = [
     [
-      { label: 'Home', href: '/dashboard', icon: House },
-      { label: 'Dispatch', href: '/dispatch', icon: Send },
+      { label: 'Home', href: dashboard.url(), icon: House },
+      { label: 'Dispatch', href: dispatch.url(), icon: Send },
       {
         label: 'Find contracts',
-        href: user.location
-          ? `/airports/${user.location.identifier}`
-          : '/airports',
+        href: airport.url(user.location?.identifier),
         icon: Map,
-        activeFor: ['/airports'],
+        activeFor: [airport.url()],
       },
       // Trips aren't built yet; see DESIGN.md.
       { label: 'Plan a trip', href: null, icon: Route },
-      { label: 'Tours', href: '/tours', icon: Flag },
-      { label: 'Live map', href: '/live-flights', icon: Globe },
+      { label: 'Tours', href: tours.url(), icon: Flag },
+      { label: 'Live map', href: flights.map.url(), icon: Globe },
     ],
     [
-      { label: 'Logbook', href: '/logbook', icon: NotebookText },
-      { label: 'My aircraft', href: '/my-aircraft', icon: Plane },
-      { label: 'Finances', href: '/my-finances', icon: CircleDollarSign },
-      { label: 'Bush Tracker', href: '/download', icon: Download },
+      { label: 'Logbook', href: logbook.url(), icon: NotebookText },
+      { label: 'My aircraft', href: aircraft.mine.url(), icon: Plane },
+      { label: 'Finances', href: crew.finances.url(), icon: CircleDollarSign },
+      { label: 'Bush Tracker', href: download.url(), icon: Download },
     ],
     [
-      { label: 'Bush Divers HQ', href: '/bushdivers-hq', icon: Landmark },
-      { label: 'Community jobs', href: '/community', icon: Users },
+      { label: 'Bush Divers HQ', href: hq.url(), icon: Landmark },
+      { label: 'Community jobs', href: community.url(), icon: Users },
     ],
   ]
 
@@ -60,7 +72,7 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
     groups.push([
       {
         label: 'Admin',
-        href: '/admin/dashboard',
+        href: admin.dashboard.url(),
         icon: Settings,
         activeFor: ['/admin'],
       },

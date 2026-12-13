@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { logout } from '@/routes'
+import profile from '@/routes/profile'
 import { ChevronDown, LogOut, User } from '@lucide/vue'
 import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
@@ -50,11 +52,11 @@ const initials = computed(() =>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child>
-        <Link href="/profile"><User aria-hidden="true" /> Profile</Link>
+        <Link :href="profile.index()"><User aria-hidden="true" /> Profile</Link>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child>
-        <Link href="/logout"><LogOut aria-hidden="true" /> Sign out</Link>
+        <Link :href="logout()"><LogOut aria-hidden="true" /> Sign out</Link>
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

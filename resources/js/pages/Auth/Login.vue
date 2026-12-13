@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { login } from '@/routes'
+import { index as passwordRequestPage } from '@/routes/password/request'
+import { index as registerPage } from '@/routes/register'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 
 import FormField from '@/components/forms/FormField.vue'
@@ -14,7 +17,7 @@ defineOptions({ layout: [] })
 const form = useForm({ email: '', password: '', remember: false })
 
 function submit() {
-  form.post('/login', { onFinish: () => form.reset('password') })
+  form.submit(login(), { onFinish: () => form.reset('password') })
 }
 </script>
 
@@ -63,7 +66,7 @@ function submit() {
           <Label for="remember" class="font-normal">Remember me</Label>
         </div>
         <Link
-          href="/password"
+          :href="passwordRequestPage()"
           class="text-sm font-medium text-primary-text underline-offset-4 hover:underline"
         >
           Forgot password?
@@ -84,7 +87,7 @@ function submit() {
       <p>
         New to Bush Divers?
         <Link
-          href="/register"
+          :href="registerPage()"
           class="font-semibold text-primary-text underline-offset-4 hover:underline"
         >
           Create an account

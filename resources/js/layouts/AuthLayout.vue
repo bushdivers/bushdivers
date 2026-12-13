@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { home } from '@/routes'
 import { Link } from '@inertiajs/vue3'
 
 import SectionalChart, { type ChartStop } from '@/components/SectionalChart.vue'
@@ -30,7 +31,7 @@ const stops: ChartStop[] = [
       />
       <div class="relative flex h-full flex-col justify-end gap-3 p-6 lg:p-12">
         <Link
-          href="/"
+          :href="home()"
           class="flex items-center gap-3 text-xl font-bold lg:text-2xl"
         >
           <img src="/img/logo.png" alt="" class="size-10 lg:size-12" />

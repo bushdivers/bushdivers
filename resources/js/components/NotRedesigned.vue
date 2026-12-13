@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dashboard } from '@/routes'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
@@ -19,7 +20,7 @@ const isSignedIn = computed(() => page.props.auth?.user != null)
     </p>
     <Link
       v-if="isSignedIn"
-      href="/dashboard"
+      :href="dashboard()"
       class="mt-6 inline-block font-semibold text-primary-text underline-offset-4 hover:underline"
     >
       Back to Home

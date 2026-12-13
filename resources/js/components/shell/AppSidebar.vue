@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { airport, dashboard } from '@/routes'
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
@@ -16,7 +17,7 @@ const groups = computed(() => navigationGroups(props.user))
 <template>
   <div class="flex h-full flex-col bg-sidebar text-sidebar-foreground">
     <Link
-      href="/dashboard"
+      :href="dashboard()"
       class="flex items-center gap-2.5 px-5 pt-5 pb-4 text-base font-bold text-white"
     >
       <img src="/img/logo.png" alt="" class="size-7" />
@@ -72,7 +73,7 @@ const groups = computed(() => navigationGroups(props.user))
     <div class="space-y-2.5 p-3">
       <Link
         v-if="user.location"
-        :href="`/airports/${user.location.identifier}`"
+        :href="airport(user.location.identifier)"
         class="block rounded-xl border border-sidebar-border p-3 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
         <span

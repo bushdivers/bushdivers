@@ -1,3 +1,4 @@
+import { wayfinder } from '@laravel/vite-plugin-wayfinder'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import laravel from 'laravel-vite-plugin'
@@ -6,6 +7,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [
+    // Typed route/controller functions in resources/js/{actions,routes,wayfinder}.
+    // skipDatabase: CI builds before migrating; also keeps types the same everywhere.
+    wayfinder({ skipDatabase: true }),
     laravel({
       input: ['resources/js/app.ts'],
       refresh: true,

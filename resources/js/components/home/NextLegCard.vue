@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dispatch } from '@/routes'
 import { ArrowRight } from '@lucide/vue'
 import { Link } from '@inertiajs/vue3'
 
@@ -112,7 +113,7 @@ defineProps<{ leg: NextLeg }>()
           size="lg"
           class="h-10 rounded-lg px-5 text-[15px] font-semibold"
         >
-          <Link href="/dispatch">
+          <Link :href="dispatch()">
             Dispatch leg {{ leg.legNumber }}
             <ArrowRight aria-hidden="true" />
           </Link>

@@ -18,7 +18,7 @@ Route::get('/', \App\Http\Controllers\General\ShowHomeController::class)
     ->name('home');
 Route::get('/privacy', function () {
     return \Inertia\Inertia::render('General/Privacy');
-});
+})->name('privacy');
 
 Route::get('/supporters', \App\Http\Controllers\General\ShowSupportersController::class)
     ->name('supporters');
