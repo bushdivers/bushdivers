@@ -7,6 +7,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 **Sidebar**: always dark navy, whatever the theme. It's a flat list, with thin dividers between groups and no group headings.
 
 - Fly: Home, Dispatch, Find contracts, Plan a trip (badge with the active trip count), Tours, Live map
+- Until trips are built, Plan a trip is shown as a disabled item with a "Soon" tag instead of the count, and isn't a link.
 - You: Logbook, My aircraft, Finances, Bush Tracker
 - Community: Bush Divers HQ, Community jobs
 - Admin: last item, under its own divider, shown only to admins
@@ -19,6 +20,8 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 - Right: theme toggle (moon/sun), Help (links to docs), notifications, then the avatar button.
 - Avatar menu: name, pilot ID and rank at the top, then Profile, Settings, a divider, Sign out.
 - There is no sim connection status in the web app. Don't add one.
+
+**Small screens** (below Tailwind's `lg`, 1024px): the sidebar is hidden. A menu button at the left of the top bar opens it as a sheet sliding in from the left, with the same content and styling, and it closes on navigation, Esc or a click outside.
 
 **Home**:
 
@@ -33,28 +36,28 @@ All colours come from tokens. Never hard-code hex values in components. The one 
 
 Themes: `light` (default) and `dark`, set by a class on the root (`th-light` / `th-dark`) and saved in `localStorage` (`bd-theme`), falling back to `prefers-color-scheme`.
 
-| Token                                     | Light (cream)         | Dark (slate)         |
-| ----------------------------------------- | --------------------- | -------------------- |
-| `--bg`                                    | `#F3F1EA`             | `#0B1019`            |
-| `--surface` (cards)                       | `#FFFFFF`             | `#131A26`            |
-| `--surface-2`                             | `#FAF8F3`             | `#182131`            |
-| `--sunken` (hover/fills)                  | `#EEEAE0`             | `#0F1520`            |
-| `--border`                                | `#E3DED2`             | `#232E40`            |
-| `--border-strong`                         | `#CFC8B6`             | `#33415A`            |
-| `--text`                                  | `#1B2730`             | `#F3F4F6`            |
-| `--text-2`                                | `#3E4B55`             | `#D1D5DB`            |
-| `--text-3` (muted)                        | `#5A6670`             | `#9AA4B2`            |
-| `--accent`                                | `#C2571A`             | `#F0954A`            |
-| `--accent-ink` (text on accent)           | `#FFFFFF`             | `#1A0E05`            |
-| `--good` / `--good-soft`                  | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
-| `--warn` / `--warn-soft`                  | `#A16207` / `#FEF3C7` | `#FBBF24` / 14% tint |
-| `--info` / `--info-soft`                  | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
-| `--chart-bg`                              | `#F8F4E6`             | `#16202F`            |
-| `--chart-line` (contours)                 | `#DCCFAE`             | `#26344A`            |
-| `--chart-grid`                            | `#C9BC98`             | `#2F3F58`            |
-| `--chart-ink` (labels)                    | `#6B5F45`             | `#8FA0B6`            |
-| `--chart-water`                           | `#D7E5E4`             | `#132B3C`            |
-| `--danger` / `--danger-soft` _(proposed)_ | `#B91C1C` / `#FEE2E2` | `#F87171` / 14% tint |
+| Token                           | Light (cream)         | Dark (slate)         |
+| ------------------------------- | --------------------- | -------------------- |
+| `--bg`                          | `#F3F1EA`             | `#0B1019`            |
+| `--surface` (cards)             | `#FFFFFF`             | `#131A26`            |
+| `--surface-2`                   | `#FAF8F3`             | `#182131`            |
+| `--sunken` (hover/fills)        | `#EEEAE0`             | `#0F1520`            |
+| `--border`                      | `#E3DED2`             | `#232E40`            |
+| `--border-strong`               | `#CFC8B6`             | `#33415A`            |
+| `--text`                        | `#1B2730`             | `#F3F4F6`            |
+| `--text-2`                      | `#3E4B55`             | `#D1D5DB`            |
+| `--text-3` (muted)              | `#5A6670`             | `#9AA4B2`            |
+| `--accent`                      | `#BE5518`             | `#F0954A`            |
+| `--accent-ink` (text on accent) | `#FFFFFF`             | `#1A0E05`            |
+| `--good` / `--good-soft`        | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
+| `--warn` / `--warn-soft`        | `#975A06` / `#FEF3C7` | `#FBBF24` / 14% tint |
+| `--info` / `--info-soft`        | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
+| `--chart-bg`                    | `#F8F4E6`             | `#16202F`            |
+| `--chart-line` (contours)       | `#DCCFAE`             | `#26344A`            |
+| `--chart-grid`                  | `#C9BC98`             | `#2F3F58`            |
+| `--chart-ink` (labels)          | `#6B5F45`             | `#8FA0B6`            |
+| `--chart-water`                 | `#D7E5E4`             | `#132B3C`            |
+| `--danger` / `--danger-soft`    | `#B91C1C` / `#FEE2E2` | `#F87171` / 14% tint |
 
 Derived tokens (computed with `color-mix`):
 
