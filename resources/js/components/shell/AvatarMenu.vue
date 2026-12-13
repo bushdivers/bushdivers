@@ -30,10 +30,10 @@ const initials = computed(() =>
   <DropdownMenu>
     <DropdownMenuTrigger
       :aria-label="`Account menu for ${user.name}`"
-      class="flex h-9 items-center gap-1.5 rounded-full border bg-surface pr-2.5 pl-1 shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      class="flex h-8 items-center gap-1 rounded-full border bg-surface pr-2 pl-1 shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span
-        class="grid size-7 place-items-center rounded-full bg-primary-soft text-[11px] font-bold text-primary-text"
+        class="grid size-6 place-items-center rounded-full bg-primary-soft text-[10px] font-bold text-primary-text"
         aria-hidden="true"
       >
         {{ initials }}

@@ -14,7 +14,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 - Bottom: pilot location card (ICAO, airport name, aircraft available, pilot ID) and balance. Nothing else goes there.
 - Active item: slightly lighter navy background, white text, a 3px accent bar on the left edge, and the icon in the light accent.
 
-**Top bar**: sits directly on the page background, with no bar fill and no bottom border. It sticks to the top of the window when the page scrolls (its background is the page colour, so it still reads as unfilled).
+**Top bar**: sits directly on the page background, with no bar fill and no bottom border at rest. It sticks to the top of the window when the page scrolls. Its background is the page colour, and once content has scrolled under it, it gets a hairline bottom edge and a soft shadow (`shadow-bar`).
 
 - Left: global search ("Search ICAO, contract or aircraft", ⌘K).
 - Right: theme toggle (moon/sun), Help (links to docs), notifications, then the avatar button.
@@ -83,7 +83,7 @@ Rules:
 The app is fairly dense; size for a 1280px-wide window first.
 
 - Sidebar: 232px wide. Nav items 36px tall, 14px text, 16px icons. Logo 28px, name 16px. Location card ICAO 14px mono, airport name 13px, labels 11px.
-- Top bar: 56px tall, 36px icon buttons and avatar (28px initials disc), 18px icons.
+- Top bar: 48px tall, 32px icon buttons and avatar (24px initials disc), 16px icons.
 - Page: H1 22px bold; the line above it 14px. 12px from the page header to the first card; 20px between sections, 12–16px between cards.
 - Cards: 16px padding (24px on the hero card). Card titles 14px bold; descriptions 13px; eyebrow labels 11px uppercase.
 - Hero route (e.g. PATK → PAMC): 32px mono, 8px below the eyebrow; the tagline 6px under it, stats 12px under that and the button 16px under the stats. Stat values 16px mono under 11px labels. Primary hero button 40px tall, 15px text.
@@ -109,7 +109,7 @@ The tokens above are defined as CSS variables in `resources/css/app.css` and exp
 | `chart-bg`, `chart-line`, `chart-grid`, `chart-ink`, `chart-water`                                                                         | chart tokens                                       |                                                               |
 | `sidebar`, `sidebar-foreground`, `sidebar-muted`, `sidebar-accent` (hover), `sidebar-active`, `sidebar-primary` (accent), `sidebar-border` | `--side-*`                                         |                                                               |
 
-Fonts: `font-sans` is Inter, `font-mono` is JetBrains Mono with the slashed zero switched on. Radius: `rounded-lg` (10px) for controls, `rounded-2xl` (16px) for cards. Shadows: `shadow-card` and `shadow-card-hover`.
+Fonts: `font-sans` is Inter, `font-mono` is JetBrains Mono with the slashed zero switched on. Radius: `rounded-lg` (10px) for controls, `rounded-2xl` (16px) for cards. Shadows: `shadow-card`, `shadow-card-hover` and `shadow-bar` (scrolled top bar).
 
 The `dark:` variant follows the `th-dark` class.
 

@@ -166,6 +166,9 @@
   --shadow-card-hover:
     0 1px 2px rgb(var(--shadow-tint) / 0.08),
     0 10px 24px rgb(var(--shadow-tint) / 0.1);
+  /* Sticky top bar, once the page has scrolled under it. */
+  --shadow-bar:
+    0 1px 0 var(--border), 0 4px 12px rgb(var(--shadow-tint) / 0.06);
 }
 
 @layer base {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3'
+import { useWindowScroll } from '@vueuse/core'
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 import AppSidebar from '@/components/shell/AppSidebar.vue'
@@ -15,6 +16,10 @@ const stopListening = router.on('navigate', () => {
   navigationOpen.value = false
 })
 onBeforeUnmount(stopListening)
+
+// The sticky top bar gets a shadow once content scrolls under it.
+const { y: scrollY } = useWindowScroll()
+const scrolled = computed(() => scrollY.value > 0)
 </script>
 
 <template>
@@ -34,8 +39,13 @@ onBeforeUnmount(stopListening)
     </Sheet>
 
     <div class="lg:pl-[232px]">
-      <!-- Sticky top bar. Same colour as the page, so it reads as unfilled. -->
-      <div class="sticky top-0 z-30 bg-background px-5 lg:px-8">
+      <!-- Sticky top bar: page-coloured, with a shadow only once scrolled. -->
+      <div
+        :class="[
+          'sticky top-0 z-30 bg-background px-5 transition-shadow lg:px-8',
+          scrolled && 'shadow-bar',
+        ]"
+      >
         <div class="mx-auto max-w-[1340px]">
           <TopBar :user="user" @open-navigation="navigationOpen = true" />
         </div>
