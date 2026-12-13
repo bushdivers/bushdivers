@@ -10,6 +10,8 @@ defineProps<{
   title: string
   linkLabel?: string
   linkHref?: string
+  /** Inertia prefetching for the header link. */
+  linkPrefetch?: 'hover' | 'click'
   isEmpty?: boolean
 }>()
 </script>
@@ -21,6 +23,7 @@ defineProps<{
       <Link
         v-if="linkHref"
         :href="linkHref"
+        :prefetch="linkPrefetch ?? false"
         class="text-sm font-semibold text-primary-text underline-offset-4 hover:underline"
       >
         {{ linkLabel }}

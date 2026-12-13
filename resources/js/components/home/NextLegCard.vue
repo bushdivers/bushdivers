@@ -113,7 +113,7 @@ defineProps<{ leg: NextLeg }>()
           size="lg"
           class="h-10 rounded-lg px-5 text-[15px] font-semibold"
         >
-          <Link :href="dispatch()">
+          <Link :href="dispatch()" prefetch="click">
             Dispatch leg {{ leg.legNumber }}
             <ArrowRight aria-hidden="true" />
           </Link>

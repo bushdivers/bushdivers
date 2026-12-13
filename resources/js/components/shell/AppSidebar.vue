@@ -49,6 +49,7 @@ const groups = computed(() => navigationGroups(props.user))
             <Link
               v-else
               :href="item.href"
+              :prefetch="item.prefetch ?? false"
               :aria-current="isActive(item, page.url) ? 'page' : undefined"
               :class="[
                 'relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',

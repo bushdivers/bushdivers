@@ -130,6 +130,7 @@ const nextLeg: NextLeg = {
           :icon="Send"
           tone="accent"
           :href="dispatch.url()"
+          prefetch="click"
         />
         <ActionCard
           title="Find contracts"
@@ -152,6 +153,7 @@ const nextLeg: NextLeg = {
         title="Aircraft near you"
         link-label="My aircraft"
         :link-href="aircraftRoutes.mine.url()"
+        link-prefetch="hover"
         :is-empty="nearbyAircraft.length === 0"
       >
         <li
@@ -186,6 +188,7 @@ const nextLeg: NextLeg = {
         >
           <Link
             :href="dispatch()"
+            prefetch="click"
             class="font-semibold text-primary-text underline-offset-4 hover:underline"
           >
             +{{ nearbyAircraftTotal - nearbyAircraft.length }} more
@@ -208,6 +211,7 @@ const nextLeg: NextLeg = {
         title="Recent flights"
         link-label="Logbook"
         :link-href="logbook.url()"
+        link-prefetch="hover"
         :is-empty="recentFlights.length === 0"
       >
         <li

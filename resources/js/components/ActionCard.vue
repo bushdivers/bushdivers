@@ -13,6 +13,8 @@ const props = defineProps<{
   icon: Component
   tone: 'accent' | 'info' | 'good' | 'warn'
   href?: string
+  /** Inertia prefetching; only for pages whose loading doesn't change data. */
+  prefetch?: 'hover' | 'click'
 }>()
 
 const tones = {
@@ -30,6 +32,7 @@ const base =
   <Link
     v-if="props.href"
     :href="props.href"
+    :prefetch="props.prefetch ?? false"
     :class="[
       base,
       'outline-none hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0',

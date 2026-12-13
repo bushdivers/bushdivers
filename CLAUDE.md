@@ -55,7 +55,7 @@ We're on Inertia 3. Reach for its built-in features where they fit, rather than 
 
 - **Deferred props** (`Inertia::defer`, `<Deferred>`) for slow or secondary data, so the page renders first. Home's weather is the example.
 - **Optional and merge props, `WhenVisible`, infinite scroll** for long lists (logbook, live flights, admin tables) instead of classic pagination where it reads better.
-- **Prefetching** on links people are likely to follow next (sidebar, Home's cards).
+- **Prefetching** on links people are likely to follow next (sidebar, Home's cards). Only for pages whose loading doesn't change data, because prefetching runs the controller: `hover` for light pages, `click` (mouse-down) for heavy ones. The prefetch cache is flushed after any non-GET request (`app.ts`).
 - **`useForm` / `<Form>`** for forms, with server validation errors shown through `FormField`.
 - **`useHttp`** for requests that don't change page (calculations, lookups). Don't use Axios or `fetch` for these.
 - **Optimistic updates** where an action almost always succeeds and waiting would feel slow; make sure failure rolls back and is visible.
@@ -87,4 +87,5 @@ We're on Inertia 3. Reach for its built-in features where they fit, rather than 
 - All work happens on `frontend-upgrade` and is released only when every page is done. It is a redesign, not a port: each page is rethought against `DESIGN.md`, with the plan agreed before it is built.
 - The old React/Chakra files stay in `resources/js` for reference until their Vue replacement exists, then they are deleted in the same change.
 - Keep Inertia page names and controller props stable. If a redesign needs different data, propose the backend change first.
+- Backend follow-up for the airport (Find contracts) redesign: `ShowAirportController` generates and stores contracts when the page is opened with 20 or fewer. Move that out of the page load (e.g. a scheduled job or an explicit action) so the page is safe to prefetch.
 - Trips don't exist in the backend yet. Home shows a hard-coded Next leg card until the trips feature is built separately.

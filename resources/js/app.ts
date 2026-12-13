@@ -1,6 +1,6 @@
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
-import { createInertiaApp } from '@inertiajs/vue3'
+import { createInertiaApp, router } from '@inertiajs/vue3'
 import { setWorkerUrl } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -14,6 +14,13 @@ import AppLayout from './layouts/AppLayout.vue'
 import { postError } from './lib/errors'
 
 setWorkerUrl(maplibreWorkerUrl)
+
+// Prefetched pages carry a snapshot of shared data (balance, location...).
+// After anything that may change data, drop the prefetch cache so the next
+// page is fetched fresh.
+router.on('finish', (event) => {
+  if (event.detail.visit.method !== 'get') router.flushAll()
+})
 
 type PageModule = { default: DefineComponent }
 
