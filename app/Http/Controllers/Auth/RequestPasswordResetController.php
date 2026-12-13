@@ -4,12 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PasswordRequest;
-use App\Models\User;
-use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Ramsey\Uuid\Uuid;
 
 class RequestPasswordResetController extends Controller
 {
@@ -24,17 +21,15 @@ class RequestPasswordResetController extends Controller
     {
         $status = Password::sendResetLink($request->only('email'));
 
-        if ($status == Password::RESET_LINK_SENT) {
-            return redirect()->route('login.index')->with(['success' => 'Password request sent, please check your email.']);
+        // Give the same answer whether or not the email has an account (and
+        // when throttled, which only happens for real accounts), so the form
+        // can't be used to find out who is registered.
+        if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
+            return redirect()->route('login.index')->with([
+                'success' => 'If that email has an account, we\'ve sent a link to reset your password.',
+            ]);
         }
-        else if ($status == Password::INVALID_USER) {
-            return redirect()->back()->with(['error' => 'User not found. Did you mean to register?']);
-        }
-        else if ($status == Password::RESET_THROTTLED) {
-            return redirect()->back()->with(['error' => 'Please wait before trying again.']);
-        }
-        else {
-            return redirect()->back()->with(['error' => 'Error sending password reset.']);
-        }
+
+        return redirect()->back()->with(['error' => 'Error sending password reset.']);
     }
 }
