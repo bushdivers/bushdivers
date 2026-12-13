@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 
-defineOptions({ layout: null })
+// No app shell: this page wraps itself in AuthLayout.
+defineOptions({ layout: [] })
 
 const form = useForm({ name: '', email: '', password: '' })
 

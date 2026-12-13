@@ -1,4 +1,4 @@
-import type { PageProps as InertiaPageProps } from '@inertiajs/core'
+import '@inertiajs/core'
 
 export interface Airport {
   id: number
@@ -34,6 +34,10 @@ export interface SharedProps {
   flash: { success: string | null; error: string | null }
 }
 
+// Inertia 3: shared props are typed through InertiaConfig, so usePage(),
+// router events and createInertiaApp all know about them.
 declare module '@inertiajs/core' {
-  interface PageProps extends InertiaPageProps, SharedProps {}
+  export interface InertiaConfig {
+    sharedPageProps: SharedProps
+  }
 }
