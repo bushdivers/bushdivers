@@ -1,0 +1,84 @@
+# DESIGN.md — Bush Divers UI
+
+The source of truth for how the app looks and behaves. `CLAUDE.md` points here for all UI work.
+
+## App shell
+
+**Sidebar**: always dark navy, whatever the theme. It's a flat list, with thin dividers between groups and no group headings.
+
+- Fly: Home, Dispatch, Find contracts, Plan a trip (badge with the active trip count), Tours, Live map
+- You: Logbook, My aircraft, Finances, Bush Tracker
+- Community: Bush Divers HQ, Community jobs
+- Admin: last item, under its own divider, shown only to admins
+- Bottom: pilot location card (ICAO, airport name, aircraft available, pilot ID) and balance. Nothing else goes there.
+- Active item: slightly lighter navy background, white text, a 3px accent bar on the left edge, and the icon in the light accent.
+
+**Top bar**: sits directly on the page background, with no bar fill and no bottom border.
+
+- Left: global search ("Search ICAO, contract or aircraft", ⌘K).
+- Right: theme toggle (moon/sun), Help (links to docs), notifications, then the avatar button.
+- Avatar menu: name, pilot ID and rank at the top, then Profile, Settings, a divider, Sign out.
+- There is no sim connection status in the web app. Don't add one.
+
+**Home**:
+
+- If a trip is active, the **Next leg** card leads. It shows the route in large mono type (PATK → PAMC), one row of stats (cargo, fuel, ETE, pay), **Dispatch leg 1** as the primary button and "View whole trip" as a link.
+- The Next leg card has a **sectional-chart background**: contour lines, a lat/long grid with tick marks, faint maximum-elevation figures, and a water area. The trip is plotted on the right, with the current leg as a solid accent line and the rest dashed. A left-to-right fade in the chart's paper colour keeps the text readable. The chart is decorative SVG, gets `aria-hidden` on the fade, and uses its own tokens so it follows the theme.
+- Below: three action cards (Quick dispatch, Find contracts, Plan a new trip), then two cards side by side: Aircraft near you and Recent flights (links to the logbook).
+- With no active trip, the three actions are the main content.
+
+## Design system
+
+All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
+
+Themes: `light` (default) and `dark`, set by a class on the root (`th-light` / `th-dark`) and saved per user.
+
+| Token                           | Light (cream)         | Dark (slate)         |
+| ------------------------------- | --------------------- | -------------------- |
+| `--bg`                          | `#F3F1EA`             | `#0B1019`            |
+| `--surface` (cards)             | `#FFFFFF`             | `#131A26`            |
+| `--surface-2`                   | `#FAF8F3`             | `#182131`            |
+| `--sunken` (hover/fills)        | `#EEEAE0`             | `#0F1520`            |
+| `--border`                      | `#E3DED2`             | `#232E40`            |
+| `--border-strong`               | `#CFC8B6`             | `#33415A`            |
+| `--text`                        | `#1B2730`             | `#F3F4F6`            |
+| `--text-2`                      | `#3E4B55`             | `#D1D5DB`            |
+| `--text-3` (muted)              | `#5A6670`             | `#9AA4B2`            |
+| `--accent`                      | `#C2571A`             | `#F0954A`            |
+| `--accent-ink` (text on accent) | `#FFFFFF`             | `#1A0E05`            |
+| `--good` / `--good-soft`        | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
+| `--warn` / `--warn-soft`        | `#A16207` / `#FEF3C7` | `#FBBF24` / 14% tint |
+| `--info` / `--info-soft`        | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
+| `--chart-bg`                    | `#F8F4E6`             | `#16202F`            |
+| `--chart-line` (contours)       | `#DCCFAE`             | `#26344A`            |
+| `--chart-grid`                  | `#C9BC98`             | `#2F3F58`            |
+| `--chart-ink` (labels)          | `#6B5F45`             | `#8FA0B6`            |
+| `--chart-water`                 | `#D7E5E4`             | `#132B3C`            |
+
+Derived tokens (computed with `color-mix`):
+
+- `--accent-soft`: the accent at about 12% over white (light) or 18% over the surface (dark). Used for tinted backgrounds.
+- `--accent-text`: the accent darkened (light) or lightened (dark) so it is readable as text.
+
+Sidebar (fixed): background `#12202B`, active `#22384A`, hover `#1A2E3D`, text `#C3D0DA`, muted `#93A8B8`, dividers `#2D4558`, accent `#F0A64A`.
+
+Light neutrals are warm, to sit on the cream. Don't mix in cool Tailwind greys (`gray-*`, `slate-*`) in light mode.
+
+Rules:
+
+- Accent is for the primary action and the active state only, with one solid accent button per view. If the accent is user-configurable, pick white or dark text on it by luminance.
+- Type: Inter for the UI. JetBrains Mono for ICAO codes, registrations, weights, distances and money, with a slashed zero.
+- Shape: 8–10px radius on controls, 14–18px on cards. 1px borders and soft warm shadows (`0 1px 2px` + `0 6px 16px`, low opacity).
+- Cards: white surface, border and shadow. Lists inside cards use hairline row dividers. Card header: a bold 14px title with an accent "view all" link on the right.
+- Action cards: a 40px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
+- Status colours: good = fits or paid, warn = spare capacity or rental, info = fleet, accent tint = owned, danger = overweight or expired.
+- Load bars: one coloured block per contract, with a hatched pattern for empty space.
+
+## Accessibility
+
+- Text contrast is at least 4.5:1 in both themes. Check any new token pair, and the accent-as-text on tinted backgrounds.
+- Use real `<button>`, `<a>` and `<label>`. Icon-only buttons (theme toggle, help, notifications, avatar) get an `aria-label`. The avatar menu uses `aria-haspopup` and `aria-expanded`, closes on Esc and on a click outside, and returns focus to its button.
+- Everything must be reachable by keyboard with a visible focus ring.
+- Decorative SVG (the chart texture) is `aria-hidden`. The trip it shows is also given in text.
+- Don't rely on colour alone. Pair status colours with text ("Over by 300 lb").
+- Don't use CSS variables inside SVG presentation attributes. Set `style="color: var(--x)"` and use `currentColor`.
