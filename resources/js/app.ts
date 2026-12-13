@@ -6,8 +6,10 @@ import { setWorkerUrl } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { type DefineComponent, createApp, h } from 'vue'
+import 'vue-sonner/style.css'
 
 import '../css/app.css'
+import FlashToaster from './components/FlashToaster.vue'
 import NotRedesigned from './components/NotRedesigned.vue'
 import AppLayout from './layouts/AppLayout.vue'
 import { postError } from './lib/errors'
@@ -34,7 +36,9 @@ createInertiaApp({
     return page
   },
   setup({ el, App, props, plugin }) {
-    const app = createApp({ render: () => h(App, props) })
+    const app = createApp({
+      render: () => [h(App, props), h(FlashToaster)],
+    })
     app.config.errorHandler = (error, _instance, info) => {
       console.error(error)
       postError(error, info)

@@ -57,7 +57,8 @@
         "posthog-js": "^1.116.3",
         "reka-ui": "^2.12.0",
         "showdown": "^2.1.0",
-        "vue": "^3.5.47"
+        "vue": "^3.5.47",
+        "vue-sonner": "^2.1.0"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5"

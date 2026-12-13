@@ -84,6 +84,11 @@
   --side-muted: #93a8b8;
   --side-divider: #2d4558;
   --side-accent: #f0a64a;
+
+  /* shadcn's raw variable names, for generated components that read them directly. */
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --radius: 0.625rem;
 }
 
 /*
