@@ -6,14 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Contract;
-use App\Models\Enums\AircraftState;
-use App\Models\Enums\AircraftStatus;
 use App\Models\Enums\PirepState;
 use App\Models\Pirep;
 use App\Models\PirepCargo;
 use App\Models\Rental;
 use App\Models\Tour;
 use App\Models\TourUser;
+use App\Services\Aircraft\GetAvailableAircraft;
 use App\Services\Dispatch\CalcCargoWeight;
 use App\Services\Dispatch\CalcFuelWeight;
 use App\Services\Dispatch\CalcPassengerCount;
@@ -28,15 +27,18 @@ class ShowDispatchController extends Controller
     protected CalcCargoWeight $calcCargoWeight;
     protected CalcPassengerCount $calcPassengerCount;
     protected CalcFuelWeight $calcFuelWeight;
+    protected GetAvailableAircraft $getAvailableAircraft;
 
     public function __construct(
         CalcCargoWeight $calcCargoWeight,
         CalcPassengerCount $calcPassengerCount,
-        CalcFuelWeight $calcFuelWeight
+        CalcFuelWeight $calcFuelWeight,
+        GetAvailableAircraft $getAvailableAircraft
     ) {
         $this->calcCargoWeight = $calcCargoWeight;
         $this->calcPassengerCount = $calcPassengerCount;
         $this->calcFuelWeight = $calcFuelWeight;
+        $this->getAvailableAircraft = $getAvailableAircraft;
     }
 
     /**
@@ -81,7 +83,7 @@ class ShowDispatchController extends Controller
         $currentAirport = Airport::findOrFail(Auth::user()->current_airport_id);
 
         $cargo = $this->getCargoForDispatch($currentAirport, Auth::user()->id);
-        $aircraft = $this->getAircraftForDispatch($currentAirport);
+        $aircraft = $this->getAvailableAircraft->execute($currentAirport, Auth::user()->id);
         $tours = Tour::with('aircraft.fleet')
             ->whereHas('participants', function ($q) {
                 return $q->where('user_id', Auth::user()->id)->where('is_completed', false);
@@ -129,30 +131,6 @@ class ShowDispatchController extends Controller
             ->get();
 
         return ['cargoAtAirport' => $cargoAtAirport, 'cargoElsewhere' => $cargoElsewhere];
-    }
-
-    /**
-     * @return Collection<int, Aircraft|Rental>
-     */
-    protected function getAircraftForDispatch(Airport $currentLocation): Collection
-    {
-        $aircraft = Aircraft::with(['fleet.variants', 'engines'])
-            ->where('state', AircraftState::AVAILABLE)
-            ->where('status', AircraftStatus::ACTIVE)
-            ->where('current_airport_id', $currentLocation->id)
-            ->where(function ($baseQ) {
-                $baseQ->where(fn ($q) => $q->where('owner_id', 0)->where('is_ferry', false)) // fleet
-                    ->orWhere(fn ($q) => $q->where('owner_id', 0)->where('is_ferry', true)->where('ferry_user_id', Auth::user()->id)) // ferry
-                    ->orWhere(fn ($q) => $q->where('owner_id', Auth::user()->id)); // private
-            })->get();
-
-        $rentalAc = Rental::with('fleet.variants')
-            ->where('user_id', Auth::user()->id)
-            ->where('is_active', true)
-            ->where('current_airport_id', $currentLocation->id)
-            ->get();
-
-        return $aircraft->concat($rentalAc);
     }
 
     /**
