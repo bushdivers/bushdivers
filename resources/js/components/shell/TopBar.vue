@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { CircleHelp, Menu, Moon, Sun } from '@lucide/vue'
+import { CircleHelp, Menu } from '@lucide/vue'
 
-import { useTheme } from '@/composables/useTheme'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import type { AuthUser } from '@/types/inertia'
 
 import AvatarMenu from './AvatarMenu.vue'
 
 defineProps<{ user: AuthUser }>()
 defineEmits<{ openNavigation: [] }>()
-
-const { isDark, toggle } = useTheme()
 
 const iconButton =
   'bg-surface shadow-card hover:bg-sunken focus-visible:ring-ring/50 grid size-8 place-items-center rounded-lg border text-foreground-2 outline-none focus-visible:ring-3'
@@ -27,15 +25,7 @@ const iconButton =
     </button>
 
     <div class="ml-auto flex items-center gap-2">
-      <button
-        type="button"
-        :class="iconButton"
-        :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
-        @click="toggle"
-      >
-        <Sun v-if="isDark" class="size-4" aria-hidden="true" />
-        <Moon v-else class="size-4" aria-hidden="true" />
-      </button>
+      <ThemeToggle />
       <a
         href="https://bush-divers-1.gitbook.io/bush-divers/"
         target="_blank"

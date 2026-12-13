@@ -20,9 +20,6 @@ Route::get('/privacy', function () {
     return \Inertia\Inertia::render('General/Privacy');
 })->name('privacy');
 
-Route::get('/supporters', \App\Http\Controllers\General\ShowSupportersController::class)
-    ->name('supporters');
-
 Route::get('/download', \App\Http\Controllers\Tracker\DownloadTrackerController::class)
     ->name('download');
 

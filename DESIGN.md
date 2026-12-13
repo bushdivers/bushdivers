@@ -30,6 +30,14 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 - Below: three action cards (Quick dispatch, Find contracts, Plan a new trip), then two cards side by side: Aircraft near you and Recent flights (links to the logbook).
 - With no active trip, the three actions are the main content.
 
+## Public pages
+
+Signed-out pages (landing, Privacy) use `PublicLayout`, not the app shell: a 56px header with the logo, the theme toggle and **Log in** / **Join** (or **Back to Home** when signed in), the page, and a footer with Privacy, the bushdivers.com info site and the docs. Content is at most 1140px wide.
+
+- Landing: a hero on the sectional-chart texture (eyebrow, 32px / 40px from `lg` headline, one line of copy, Join and Log in, then the community stats in mono), a three-step "How it works", and "Our story" in a card over a faint chart. No photos.
+- Long text (Privacy) is a single column at most 68 characters wide, 28px title, 18px section headings.
+- The error page keeps the default layout, so signed-in pilots still have the sidebar.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

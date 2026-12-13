@@ -25,6 +25,12 @@ export function nm(value: Numeric): string {
   return n === null ? '—' : `${whole.format(n)} nm`
 }
 
+/** A plain count with thousands separators: `12,480`. */
+export function count(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : whole.format(n)
+}
+
 /** Money in whole dollars: `$4,920`, `-$310`. */
 export function money(value: Numeric): string {
   const n = toNumber(value)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { daysAgo, hhmm, lb, money, nm } from './format'
+import { count, daysAgo, hhmm, lb, money, nm } from './format'
 
 describe('format', () => {
   it('formats weights with thousands separators', () => {
@@ -10,6 +10,11 @@ describe('format', () => {
 
   it('formats distances in nautical miles', () => {
     expect(nm(168)).toBe('168 nm')
+  })
+
+  it('formats counts with thousands separators', () => {
+    expect(count(12480)).toBe('12,480')
+    expect(count('7')).toBe('7')
   })
 
   it('formats money in whole dollars, with the sign before the symbol', () => {
