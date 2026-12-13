@@ -58,6 +58,7 @@ class ShowDashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Crew/Dashboard')
                 ->has('nearbyAircraft', 3)
+                ->where('nearbyAircraftTotal', 3)
                 ->where('nearbyAircraft.0.registration', 'N47BV')
                 ->where('nearbyAircraft.0.type', 'Beaver')
                 ->where('nearbyAircraft.0.source', 'fleet')
@@ -66,6 +67,19 @@ class ShowDashboardTest extends TestCase
                 ->where('nearbyAircraft.2.registration', 'N3PC')
                 ->where('nearbyAircraft.2.source', 'rental')
                 ->where('nearbyAircraft.2.rentalCostPerHour', 310));
+    }
+
+    public function test_shows_three_aircraft_but_counts_them_all(): void
+    {
+        Aircraft::factory()->count(5)->create([
+            'owner_id' => 0,
+            'current_airport_id' => $this->airport->id,
+        ]);
+
+        $this->actingAs($this->user)->get('/dashboard')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('nearbyAircraft', 3)
+                ->where('nearbyAircraftTotal', 5));
     }
 
     public function test_lists_recent_accepted_flights_with_the_pilots_net_total(): void

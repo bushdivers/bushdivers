@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Route, Search, Send } from '@lucide/vue'
-import { Deferred, Head, usePage } from '@inertiajs/vue3'
+import { Deferred, Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 import ActionCard from '@/components/ActionCard.vue'
@@ -34,6 +34,7 @@ interface Weather {
 
 defineProps<{
   nearbyAircraft: NearbyAircraft[]
+  nearbyAircraftTotal: number
   recentFlights: RecentFlight[]
   weather?: Weather | null
 }>()
@@ -120,9 +121,6 @@ const nextLeg: NextLeg = {
     </div>
 
     <section aria-labelledby="actions-title" class="space-y-3">
-      <h2 id="actions-title" class="text-sm font-semibold text-foreground-2">
-        Or start something else
-      </h2>
       <div class="grid gap-3 md:grid-cols-3">
         <ActionCard
           title="Quick dispatch"
@@ -183,6 +181,21 @@ const nextLeg: NextLeg = {
           >
             {{ sourceBadge[aircraft.source].label }}
           </span>
+        </li>
+        <li
+          v-if="nearbyAircraftTotal > nearbyAircraft.length"
+          class="flex h-[42px] items-center px-4 text-sm text-muted-foreground"
+        >
+          <Link
+            href="/dispatch"
+            class="font-semibold text-primary-text underline-offset-4 hover:underline"
+          >
+            +{{ nearbyAircraftTotal - nearbyAircraft.length }} more
+          </Link>
+          <span class="ml-1"
+            >at
+            <span class="font-mono">{{ user.location?.identifier }}</span></span
+          >
         </li>
         <template #empty>
           No aircraft available at

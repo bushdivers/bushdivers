@@ -12,6 +12,7 @@ use App\Services\Aircraft\GetAvailableAircraft;
 use App\Services\Weather\GetMetarForAirport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -36,21 +37,25 @@ class ShowDashboardController extends Controller
         $userId = Auth::id();
         $location = Airport::find(Auth::user()->current_airport_id);
 
+        $available = $location ? $this->getAvailableAircraft->execute($location, $userId) : collect();
+
         return Inertia::render('Crew/Dashboard', [
-            'nearbyAircraft' => $location ? $this->nearbyAircraft($location, $userId) : [],
+            'nearbyAircraft' => $this->nearbyAircraft($available, $userId),
+            'nearbyAircraftTotal' => $available->count(),
             'recentFlights' => $this->recentFlights($userId),
             'weather' => Inertia::defer(fn () => $location ? $this->weather($location) : null),
         ]);
     }
 
     /**
-     * Aircraft the pilot can fly from their current airport.
+     * The first few aircraft the pilot can fly from their current airport.
      *
+     * @param  Collection<int, Aircraft|Rental>  $available
      * @return array<int, array<string, mixed>>
      */
-    protected function nearbyAircraft(Airport $location, int $userId): array
+    protected function nearbyAircraft(Collection $available, int $userId): array
     {
-        return $this->getAvailableAircraft->execute($location, $userId)
+        return $available
             ->take(self::NEARBY_AIRCRAFT_LIMIT)
             ->map(fn (Aircraft|Rental $aircraft) => [
                 'id' => $aircraft->id,
