@@ -9,6 +9,7 @@ import {
   Map,
   NotebookText,
   Plane,
+  Route,
   Send,
   Settings,
   Users,
@@ -17,7 +18,8 @@ import type { Component } from 'vue'
 
 export interface NavItem {
   label: string
-  href: string
+  /** `null` for items that aren't built yet (shown as "Soon"). */
+  href: string | null
   icon: Component
   /** URL prefixes that mark this item as active. Defaults to `href`. */
   activeFor?: string[]
@@ -37,6 +39,8 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
         icon: Map,
         activeFor: ['/airports'],
       },
+      // Trips aren't built yet; see DESIGN.md.
+      { label: 'Plan a trip', href: null, icon: Route },
       { label: 'Tours', href: '/tours', icon: Flag },
       { label: 'Live map', href: '/live-flights', icon: Globe },
     ],
@@ -67,6 +71,7 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
 }
 
 export function isActive(item: NavItem, url: string): boolean {
+  if (item.href === null) return false
   const path = url.split('?')[0]
   return (item.activeFor ?? [item.href]).some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
