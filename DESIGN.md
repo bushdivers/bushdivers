@@ -74,9 +74,20 @@ Rules:
 - Type: Inter for the UI. JetBrains Mono for ICAO codes, registrations, weights, distances and money, with a slashed zero.
 - Shape: 8–10px radius on controls, 14–18px on cards. 1px borders and soft warm shadows (`0 1px 2px` + `0 6px 16px`, low opacity).
 - Cards: white surface, border and shadow. Lists inside cards use hairline row dividers. Card header: a bold 14px title with an accent "view all" link on the right.
-- Action cards: a 40px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
+- Action cards: a 36px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
 - Status colours: good = fits or paid, warn = spare capacity or rental, info = fleet, accent tint = owned, danger = overweight or expired.
 - Load bars: one coloured block per contract, with a hatched pattern for empty space.
+
+## Sizing
+
+The app is fairly dense; size for a 1280px-wide window first.
+
+- Sidebar: 232px wide. Nav items 36px tall, 14px text, 16px icons. Logo 28px, name 16px. Location card ICAO 14px mono, airport name 13px, labels 11px.
+- Top bar: 36px icon buttons and avatar (28px initials disc), 18px icons.
+- Page: H1 28px bold; the line above it 14px. Gaps between sections 24px, between cards 12–16px.
+- Cards: 16px padding (24px on the hero card). Card titles 14px bold; descriptions 13px; eyebrow labels 11px uppercase.
+- Hero route (e.g. PATK → PAMC): 44px mono. Stat values 16px mono under 11px labels. Primary hero button 40px tall, 15px text.
+- List rows: 42px tall, 14px text.
 
 ## Mapping to shadcn
 

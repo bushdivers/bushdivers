@@ -90,9 +90,9 @@ const nextLeg: NextLeg = {
 <template>
   <Head title="Home" />
 
-  <div class="space-y-8">
+  <div class="space-y-6">
     <header>
-      <p class="text-foreground-2">
+      <p class="text-sm text-foreground-2">
         {{ greeting }}, Captain
         <template v-if="user.location">
           · <span class="font-mono">{{ user.location.identifier }}</span>
@@ -109,7 +109,7 @@ const nextLeg: NextLeg = {
           </template>
         </Deferred>
       </p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
+      <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-tight">
         What do you want to do?
       </h1>
     </header>
@@ -120,7 +120,7 @@ const nextLeg: NextLeg = {
       <h2 id="actions-title" class="text-sm font-semibold text-foreground-2">
         Or start something else
       </h2>
-      <div class="grid gap-4 md:grid-cols-3">
+      <div class="grid gap-3 md:grid-cols-3">
         <ActionCard
           title="Quick dispatch"
           description="A one-off leg from here. Aircraft, cargo, go."
@@ -148,7 +148,7 @@ const nextLeg: NextLeg = {
       </div>
     </section>
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid gap-4 lg:grid-cols-2">
       <ListCard
         title="Aircraft near you"
         link-label="My aircraft"
@@ -158,12 +158,12 @@ const nextLeg: NextLeg = {
         <li
           v-for="aircraft in nearbyAircraft"
           :key="`${aircraft.source}-${aircraft.id}`"
-          class="flex items-center gap-5 px-5 py-3.5"
+          class="flex h-[42px] items-center gap-4 px-4 text-sm"
         >
-          <span class="w-20 shrink-0 font-mono font-semibold">
+          <span class="w-[72px] shrink-0 font-mono font-semibold">
             {{ aircraft.registration }}
           </span>
-          <span class="min-w-0 flex-1 truncate text-sm text-foreground-2">
+          <span class="min-w-0 flex-1 truncate text-foreground-2">
             {{ aircraft.type }}
             <template v-if="aircraft.rentalCostPerHour !== null">
               ·
@@ -199,7 +199,7 @@ const nextLeg: NextLeg = {
         <li
           v-for="flight in recentFlights"
           :key="flight.id"
-          class="flex items-center gap-5 px-5 py-3.5"
+          class="flex h-[42px] items-center gap-4 px-4 text-sm"
         >
           <span class="flex-1 font-mono font-semibold">
             {{ flight.departure }} <span aria-label="to">→</span>

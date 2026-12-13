@@ -66,11 +66,7 @@ const LogbookDetail = ({
         </Box>
 
         <Box>
-          <PirepMap
-            pirep={pirep}
-            coords={logs}
-            size="small"
-          />
+          <PirepMap pirep={pirep} coords={logs} size="small" />
           <LandingSummary pirep={pirep} />
         </Box>
       </SimpleGrid>

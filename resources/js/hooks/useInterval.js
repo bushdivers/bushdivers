@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export function useInterval (callback, delay) {
+export function useInterval(callback, delay) {
   const savedCallback = useRef()
 
   useEffect(() => {
@@ -8,7 +8,7 @@ export function useInterval (callback, delay) {
   }, [callback])
 
   useEffect(() => {
-    function tick () {
+    function tick() {
       savedCallback.current()
     }
     if (delay !== null) {

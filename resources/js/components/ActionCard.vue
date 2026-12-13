@@ -23,7 +23,7 @@ const tones = {
 }
 
 const base =
-  'flex h-full flex-col rounded-2xl border bg-card p-5 shadow-card transition'
+  'flex h-full flex-col rounded-2xl border bg-card p-4 shadow-card transition'
 </script>
 
 <template>
@@ -35,21 +35,23 @@ const base =
       'outline-none hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0',
     ]"
   >
-    <span :class="['grid size-10 place-items-center rounded-xl', tones[tone]]">
-      <component :is="icon" class="size-5" aria-hidden="true" />
+    <span :class="['grid size-9 place-items-center rounded-lg', tones[tone]]">
+      <component :is="icon" class="size-[18px]" aria-hidden="true" />
     </span>
-    <span class="mt-4 font-bold">{{ title }}</span>
-    <span class="mt-1 text-sm text-muted-foreground">{{ description }}</span>
+    <span class="mt-3 text-sm font-bold">{{ title }}</span>
+    <span class="mt-0.5 text-[13px] text-muted-foreground">{{
+      description
+    }}</span>
   </Link>
   <div v-else :class="base" aria-disabled="true">
     <span class="flex items-start justify-between">
       <span
         :class="[
-          'grid size-10 place-items-center rounded-xl opacity-70',
+          'grid size-9 place-items-center rounded-lg opacity-70',
           tones[tone],
         ]"
       >
-        <component :is="icon" class="size-5" aria-hidden="true" />
+        <component :is="icon" class="size-[18px]" aria-hidden="true" />
       </span>
       <span
         class="rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
@@ -57,7 +59,9 @@ const base =
         Soon
       </span>
     </span>
-    <span class="mt-4 font-bold text-foreground-2">{{ title }}</span>
-    <span class="mt-1 text-sm text-muted-foreground">{{ description }}</span>
+    <span class="mt-3 text-sm font-bold text-foreground-2">{{ title }}</span>
+    <span class="mt-0.5 text-[13px] text-muted-foreground">{{
+      description
+    }}</span>
   </div>
 </template>

@@ -396,7 +396,7 @@ const Aircraft = ({ aircraft, maintenanceStatus, pireps }) => {
                       <AircraftCondition aircraftCondition={aircraft.wear} />
                     </Box>
                     <TableContainer>
-                      <Table className="table table-compact w-full">
+                      <Table className="table-compact table w-full">
                         <Thead>
                           <Tr>
                             <Th>Engine #</Th>

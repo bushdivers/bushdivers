@@ -144,7 +144,7 @@ const MyFinances = ({ accounts, balance, loanAvailable }) => {
       <Card>
         <CardBody>
           <TableContainer>
-            <Table className="table table-compact w-full overflow-x-auto">
+            <Table className="table-compact table w-full overflow-x-auto">
               <Thead>
                 <Tr>
                   <Th>Amount</Th>
@@ -227,7 +227,7 @@ const MyFinances = ({ accounts, balance, loanAvailable }) => {
           </CardBody>
         </Card>
       </Box>
-      <div className="md:w-1/4 md:mx-2"></div>
+      <div className="md:mx-2 md:w-1/4"></div>
     </SimpleGrid>
   )
 }

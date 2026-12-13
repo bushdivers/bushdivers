@@ -55,7 +55,7 @@ const Logbook = ({ logbook }) => {
                     {logbook.data.map((entry) => (
                       <Tr key={entry.id}>
                         <Td
-                          className="text-primary cursor-pointer"
+                          className="cursor-pointer text-primary"
                           onClick={() => loadPirep(entry)}
                         >
                           <ChakraLink

@@ -309,7 +309,7 @@ const Profile = ({ profile, rank, nextRank, awards }) => {
           <Card>
             <CardBody>
               {!awards.length ? (
-                <div className="mt-1 text-sm text-center">
+                <div className="mt-1 text-center text-sm">
                   No awards yet. <Link href="/ranks#awards">Earn some!</Link>
                 </div>
               ) : (

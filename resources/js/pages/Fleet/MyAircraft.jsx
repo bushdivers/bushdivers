@@ -120,7 +120,7 @@ const MyAircraft = ({ aircraft, rentals }) => {
             <Button size="sm">Go To Rentals</Button>
           </Link>
           <TableContainer className="overflow-x-auto">
-            <Table className="table table-compact w-full my-2">
+            <Table className="table-compact my-2 table w-full">
               <Thead>
                 <Tr>
                   <Th>Registration</Th>

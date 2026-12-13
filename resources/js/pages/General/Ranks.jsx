@@ -5,11 +5,11 @@ import Layout from '../../components/layout/Layout'
 const Ranks = ({ ranks, awards }) => {
   return (
     <div>
-      <div className="rounded shadow bg-white p-4 mt-4">
-        <h2 className="text-xl mb-2">Ranks</h2>
+      <div className="mt-4 rounded bg-white p-4 shadow">
+        <h2 className="mb-2 text-xl">Ranks</h2>
         {ranks &&
           ranks.map((rank) => (
-            <div key={rank.id} className="flex justify-start items-center mb-4">
+            <div key={rank.id} className="mb-4 flex items-center justify-start">
               <img src={rank.image} width="100" />
               <div className="ml-4">
                 <div className="text-lg font-bold">{rank.name}</div>
@@ -21,8 +21,8 @@ const Ranks = ({ ranks, awards }) => {
             </div>
           ))}
       </div>
-      <div className="rounded shadow bg-white p-4 mt-4">
-        <h2 className="text-xl mb-4">Points</h2>
+      <div className="mt-4 rounded bg-white p-4 shadow">
+        <h2 className="mb-4 text-xl">Points</h2>
         <div className="mb-4">
           <div className="font-bold">Completed flight:</div>
           <div className="text-sm">5 Points</div>
@@ -47,15 +47,15 @@ const Ranks = ({ ranks, awards }) => {
           <div className="text-sm">Over 400fpm: -2 Points</div>
         </div>
       </div>
-      <div className="rounded shadow bg-white p-4 mt-4">
-        <h2 id="awards" className="text-xl mb-4">
+      <div className="mt-4 rounded bg-white p-4 shadow">
+        <h2 id="awards" className="mb-4 text-xl">
           Awards
         </h2>
         {awards &&
           awards.map((award) => (
             <div
               key={award.id}
-              className="flex justify-start items-center mb-4"
+              className="mb-4 flex items-center justify-start"
             >
               <img src={award.image} width="100" />
               <div className="ml-4">

@@ -89,7 +89,7 @@ const RentalList = ({ aircraft, myRentals, currentAirport }) => {
           </CardHeader>
           <CardBody>
             <TableContainer className="overflow-x-auto">
-              <Table className="table table-compact w-full">
+              <Table className="table-compact table w-full">
                 <Thead>
                   <Tr>
                     <Th>Registration</Th>

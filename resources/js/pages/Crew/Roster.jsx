@@ -87,8 +87,8 @@ const Roster = ({ roster }) => {
                         </Tooltip>
                       </td>
                       <td>
-                        <div className="flex justify-start items-center space-x-2">
-                          <div className="text-xl text-error">
+                        <div className="flex items-center justify-start space-x-2">
+                          <div className="text-error text-xl">
                             {user.is_supporter ? <>P</> : <></>}
                           </div>
                           <div>

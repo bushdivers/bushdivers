@@ -17,30 +17,30 @@ const groups = computed(() => navigationGroups(props.user))
   <div class="flex h-full flex-col bg-sidebar text-sidebar-foreground">
     <Link
       href="/dashboard"
-      class="flex items-center gap-3 px-6 pt-6 pb-5 text-lg font-bold text-white"
+      class="flex items-center gap-2.5 px-5 pt-5 pb-4 text-base font-bold text-white"
     >
-      <img src="/img/logo.png" alt="" class="size-9" />
+      <img src="/img/logo.png" alt="" class="size-7" />
       Bush Divers
     </Link>
 
-    <nav aria-label="Main" class="flex-1 overflow-y-auto px-4">
+    <nav aria-label="Main" class="flex-1 overflow-y-auto px-3">
       <template v-for="(group, index) in groups" :key="index">
-        <hr v-if="index > 0" class="mx-3 my-3 border-sidebar-border" />
-        <ul class="space-y-1">
+        <hr v-if="index > 0" class="mx-2 my-2 border-sidebar-border" />
+        <ul class="space-y-0.5">
           <li v-for="item in group" :key="item.label">
             <span
               v-if="item.href === null"
               aria-disabled="true"
-              class="flex cursor-default items-center gap-3 rounded-lg px-4 py-2.5 text-[15px] font-medium text-sidebar-muted"
+              class="flex h-9 cursor-default items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-sidebar-muted"
             >
               <component
                 :is="item.icon"
-                class="size-[18px] shrink-0"
+                class="size-4 shrink-0"
                 aria-hidden="true"
               />
               {{ item.label }}
               <span
-                class="ml-auto rounded-full border border-sidebar-border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase"
+                class="ml-auto rounded-full border border-sidebar-border px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase"
               >
                 Soon
               </span>
@@ -50,15 +50,15 @@ const groups = computed(() => navigationGroups(props.user))
               :href="item.href"
               :aria-current="isActive(item, page.url) ? 'page' : undefined"
               :class="[
-                'relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-[15px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                'relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                 isActive(item, page.url)
-                  ? 'bg-sidebar-active text-white before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary'
+                  ? 'bg-sidebar-active text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary'
                   : 'hover:bg-sidebar-accent hover:text-white',
               ]"
             >
               <component
                 :is="item.icon"
-                class="size-[18px] shrink-0"
+                class="size-4 shrink-0"
                 :class="isActive(item, page.url) ? 'text-sidebar-primary' : ''"
                 aria-hidden="true"
               />
@@ -69,26 +69,26 @@ const groups = computed(() => navigationGroups(props.user))
       </template>
     </nav>
 
-    <div class="space-y-3 p-4">
+    <div class="space-y-2.5 p-3">
       <Link
         v-if="user.location"
         :href="`/airports/${user.location.identifier}`"
-        class="block rounded-xl border border-sidebar-border p-3.5 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        class="block rounded-xl border border-sidebar-border p-3 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
         <span
-          class="flex justify-between text-xs tracking-wider text-sidebar-muted uppercase"
+          class="flex justify-between text-[11px] tracking-wider text-sidebar-muted uppercase"
         >
           <span>Pilot location</span>
           <span class="font-mono">{{ user.pilot_id }}</span>
         </span>
-        <span class="mt-1.5 block font-mono text-base font-bold text-white">
+        <span class="mt-1 block font-mono text-sm font-bold text-white">
           {{ user.location.identifier }}
         </span>
-        <span class="block truncate text-sm text-sidebar-foreground">
+        <span class="block truncate text-[13px] text-sidebar-foreground">
           {{ user.location.name }}
         </span>
       </Link>
-      <div class="flex items-center justify-between px-1 text-sm">
+      <div class="flex items-center justify-between px-1 text-[13px]">
         <span class="text-sidebar-muted">Balance</span>
         <span class="font-mono font-bold text-white">{{
           money(user.balance)

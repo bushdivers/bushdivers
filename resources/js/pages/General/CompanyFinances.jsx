@@ -42,11 +42,11 @@ const CompanyFinances = ({
   return (
     <div>
       <div className="flex flex-col space-y-2 md:flex-row md:justify-between">
-        <div className="md:w-1/2 md:mx-2">
+        <div className="md:mx-2 md:w-1/2">
           <Card>
             <CardBody>
               <div className="overflow-x-auto">
-                <table className="table table-compact w-full overflow-x-auto">
+                <table className="table-compact table w-full overflow-x-auto">
                   <thead>
                     <tr>
                       <th>Amount</th>
@@ -93,7 +93,7 @@ const CompanyFinances = ({
             <Pagination pages={accounts} />
           </div>
         </div>
-        <div className="md:w-1/2 md:mx-2 flex flex-col space-y-2">
+        <div className="flex flex-col space-y-2 md:mx-2 md:w-1/2">
           <Card>
             <CardHeader>Account Balance</CardHeader>
             <CardBody>

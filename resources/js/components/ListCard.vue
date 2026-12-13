@@ -16,7 +16,7 @@ defineProps<{
 
 <template>
   <section class="overflow-hidden rounded-2xl border bg-card shadow-card">
-    <header class="flex items-center justify-between border-b px-5 py-4">
+    <header class="flex items-center justify-between border-b px-4 py-3">
       <h2 class="text-sm font-bold">{{ title }}</h2>
       <Link
         v-if="linkHref"
@@ -26,7 +26,7 @@ defineProps<{
         {{ linkLabel }}
       </Link>
     </header>
-    <div v-if="isEmpty" class="px-5 py-8 text-sm text-muted-foreground">
+    <div v-if="isEmpty" class="px-4 py-6 text-sm text-muted-foreground">
       <slot name="empty" />
     </div>
     <ul v-else class="divide-y">

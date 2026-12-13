@@ -19,21 +19,21 @@ onBeforeUnmount(stopListening)
 
 <template>
   <div v-if="user" class="min-h-dvh">
-    <aside class="fixed inset-y-0 left-0 hidden w-[276px] lg:block">
+    <aside class="fixed inset-y-0 left-0 hidden w-[232px] lg:block">
       <AppSidebar :user="user" />
     </aside>
 
     <Sheet v-model:open="navigationOpen">
       <SheetContent
         side="left"
-        class="w-[276px] border-none bg-sidebar p-0 text-white"
+        class="w-[232px] border-none bg-sidebar p-0 text-white"
       >
         <SheetTitle class="sr-only">Navigation</SheetTitle>
         <AppSidebar :user="user" />
       </SheetContent>
     </Sheet>
 
-    <div class="px-5 pb-12 lg:pr-10 lg:pl-[316px]">
+    <div class="px-5 pb-12 lg:pr-8 lg:pl-[264px]">
       <div class="mx-auto max-w-[1340px]">
         <TopBar :user="user" @open-navigation="navigationOpen = true" />
         <main id="main">
