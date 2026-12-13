@@ -31,29 +31,30 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
 
-Themes: `light` (default) and `dark`, set by a class on the root (`th-light` / `th-dark`) and saved per user.
+Themes: `light` (default) and `dark`, set by a class on the root (`th-light` / `th-dark`) and saved in `localStorage` (`bd-theme`), falling back to `prefers-color-scheme`.
 
-| Token                           | Light (cream)         | Dark (slate)         |
-| ------------------------------- | --------------------- | -------------------- |
-| `--bg`                          | `#F3F1EA`             | `#0B1019`            |
-| `--surface` (cards)             | `#FFFFFF`             | `#131A26`            |
-| `--surface-2`                   | `#FAF8F3`             | `#182131`            |
-| `--sunken` (hover/fills)        | `#EEEAE0`             | `#0F1520`            |
-| `--border`                      | `#E3DED2`             | `#232E40`            |
-| `--border-strong`               | `#CFC8B6`             | `#33415A`            |
-| `--text`                        | `#1B2730`             | `#F3F4F6`            |
-| `--text-2`                      | `#3E4B55`             | `#D1D5DB`            |
-| `--text-3` (muted)              | `#5A6670`             | `#9AA4B2`            |
-| `--accent`                      | `#C2571A`             | `#F0954A`            |
-| `--accent-ink` (text on accent) | `#FFFFFF`             | `#1A0E05`            |
-| `--good` / `--good-soft`        | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
-| `--warn` / `--warn-soft`        | `#A16207` / `#FEF3C7` | `#FBBF24` / 14% tint |
-| `--info` / `--info-soft`        | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
-| `--chart-bg`                    | `#F8F4E6`             | `#16202F`            |
-| `--chart-line` (contours)       | `#DCCFAE`             | `#26344A`            |
-| `--chart-grid`                  | `#C9BC98`             | `#2F3F58`            |
-| `--chart-ink` (labels)          | `#6B5F45`             | `#8FA0B6`            |
-| `--chart-water`                 | `#D7E5E4`             | `#132B3C`            |
+| Token                                     | Light (cream)         | Dark (slate)         |
+| ----------------------------------------- | --------------------- | -------------------- |
+| `--bg`                                    | `#F3F1EA`             | `#0B1019`            |
+| `--surface` (cards)                       | `#FFFFFF`             | `#131A26`            |
+| `--surface-2`                             | `#FAF8F3`             | `#182131`            |
+| `--sunken` (hover/fills)                  | `#EEEAE0`             | `#0F1520`            |
+| `--border`                                | `#E3DED2`             | `#232E40`            |
+| `--border-strong`                         | `#CFC8B6`             | `#33415A`            |
+| `--text`                                  | `#1B2730`             | `#F3F4F6`            |
+| `--text-2`                                | `#3E4B55`             | `#D1D5DB`            |
+| `--text-3` (muted)                        | `#5A6670`             | `#9AA4B2`            |
+| `--accent`                                | `#C2571A`             | `#F0954A`            |
+| `--accent-ink` (text on accent)           | `#FFFFFF`             | `#1A0E05`            |
+| `--good` / `--good-soft`                  | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
+| `--warn` / `--warn-soft`                  | `#A16207` / `#FEF3C7` | `#FBBF24` / 14% tint |
+| `--info` / `--info-soft`                  | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
+| `--chart-bg`                              | `#F8F4E6`             | `#16202F`            |
+| `--chart-line` (contours)                 | `#DCCFAE`             | `#26344A`            |
+| `--chart-grid`                            | `#C9BC98`             | `#2F3F58`            |
+| `--chart-ink` (labels)                    | `#6B5F45`             | `#8FA0B6`            |
+| `--chart-water`                           | `#D7E5E4`             | `#132B3C`            |
+| `--danger` / `--danger-soft` _(proposed)_ | `#B91C1C` / `#FEE2E2` | `#F87171` / 14% tint |
 
 Derived tokens (computed with `color-mix`):
 
@@ -73,6 +74,30 @@ Rules:
 - Action cards: a 40px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
 - Status colours: good = fits or paid, warn = spare capacity or rental, info = fleet, accent tint = owned, danger = overweight or expired.
 - Load bars: one coloured block per contract, with a hatched pattern for empty space.
+
+## Mapping to shadcn
+
+The tokens above are defined as CSS variables in `resources/css/app.css` and exposed to Tailwind as colours. shadcn-vue components use shadcn's own colour names, which are pointed at our tokens, so they pick up the palette without being edited.
+
+| Tailwind colour                                                                                                                            | Token                                              | Notes                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------- |
+| `background`                                                                                                                               | `--bg`                                             |                                                               |
+| `foreground` / `foreground-2` / `muted-foreground`                                                                                         | `--text` / `--text-2` / `--text-3`                 |                                                               |
+| `card`, `popover`, `surface`                                                                                                               | `--surface`                                        |                                                               |
+| `surface-2`                                                                                                                                | `--surface-2`                                      |                                                               |
+| `muted`, `secondary`, `sunken`                                                                                                             | `--sunken`                                         |                                                               |
+| `accent`                                                                                                                                   | `--sunken`                                         | shadcn's `accent` is the hover fill, **not** our brand accent |
+| `primary` / `primary-foreground`                                                                                                           | `--accent` / `--accent-ink`                        | the brand accent: primary button, active state                |
+| `primary-soft` / `primary-text`                                                                                                            | `--accent-soft` / `--accent-text`                  |                                                               |
+| `border` / `border-strong` / `input`                                                                                                       | `--border` / `--border-strong` / `--border-strong` |                                                               |
+| `ring`                                                                                                                                     | `--accent`                                         |                                                               |
+| `good`, `warn`, `info`, `danger` (+ `-soft`)                                                                                               | status tokens                                      | `destructive` = `danger`                                      |
+| `chart-bg`, `chart-line`, `chart-grid`, `chart-ink`, `chart-water`                                                                         | chart tokens                                       |                                                               |
+| `sidebar`, `sidebar-foreground`, `sidebar-muted`, `sidebar-accent` (hover), `sidebar-active`, `sidebar-primary` (accent), `sidebar-border` | `--side-*`                                         |                                                               |
+
+Fonts: `font-sans` is Inter, `font-mono` is JetBrains Mono with the slashed zero switched on. Radius: `rounded-lg` (10px) for controls, `rounded-2xl` (16px) for cards. Shadows: `shadow-card` and `shadow-card-hover`.
+
+The `dark:` variant follows the `th-dark` class.
 
 ## Accessibility
 
