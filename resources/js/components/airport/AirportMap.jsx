@@ -5,10 +5,7 @@ import { PlaneLanding, PlaneTakeoff } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
 import Map, { Layer, Marker, Popup, Source } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers'
 import {
   contractFiltersAtom,
   selectedContractAtom,

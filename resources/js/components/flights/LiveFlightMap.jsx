@@ -5,10 +5,7 @@ import { useAtom } from 'jotai'
 import React, { useEffect, useState } from 'react'
 import Map, { Marker } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers'
 import { useInterval } from '../../hooks/useInterval'
 import { selectedFlightAtom } from '../../state/flight.state.js'
 import FlightDetails from './FlightDetails.jsx'

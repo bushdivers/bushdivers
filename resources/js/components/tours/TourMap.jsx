@@ -4,10 +4,7 @@ import { featureCollection, point } from '@turf/helpers'
 import React from 'react'
 import { Layer, Map, Marker, Source } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers.js'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers.js'
 
 const TourMap = ({ checkpoints, start }) => {
   const { colorMode } = useColorMode()

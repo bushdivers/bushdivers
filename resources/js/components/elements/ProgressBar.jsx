@@ -2,8 +2,11 @@ import React from 'react'
 
 const ProgressBar = ({ progress }) => {
   return (
-    <div className="w-full bg-gray-200 rounded h-2.5">
-      <div className="bg-orange-500 h-2.5 rounded" style={{ width: progress + '%' }}></div>
+    <div className="h-2.5 w-full rounded bg-gray-200">
+      <div
+        className="h-2.5 rounded bg-orange-500"
+        style={{ width: progress + '%' }}
+      ></div>
     </div>
   )
 }

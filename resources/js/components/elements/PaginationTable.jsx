@@ -10,10 +10,10 @@ const PaginationTable = (props) => {
           <div>
             <p className="text-sm">
               Page
-              <span className="font-medium mx-1">
+              <span className="mx-1 font-medium">
                 {props.table.getState().pagination.pageIndex + 1} of
               </span>
-              <span className="font-medium mx-1">
+              <span className="mx-1 font-medium">
                 {props.table.getPageCount()}
               </span>
             </p>
@@ -21,7 +21,7 @@ const PaginationTable = (props) => {
           <div className="pl-4">
             {props.table.getPageCount() > 1 && (
               <div
-                className="relative z-0 inline-flex rounded-md shadow-sm space-x-2"
+                className="relative z-0 inline-flex space-x-2 rounded-md shadow-sm"
                 aria-label="Pagination"
               >
                 <button

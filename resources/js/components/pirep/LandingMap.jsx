@@ -2,10 +2,7 @@ import { Box, useColorMode } from '@chakra-ui/react'
 import React from 'react'
 import { Map, Marker } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers'
 
 const LandingMap = (props) => {
   const { colorMode } = useColorMode()

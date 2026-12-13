@@ -19,7 +19,7 @@ const AirportAircraft = ({ aircraft }) => {
     <Card>
       <CardHeader>Available Aircraft</CardHeader>
       <CardBody>
-        <table className="table table-compact w-full overflow-x-auto">
+        <table className="table-compact table w-full overflow-x-auto">
           <thead>
             <tr>
               <th>Registration</th>

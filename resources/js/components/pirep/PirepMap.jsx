@@ -2,10 +2,7 @@ import { Box, Card, CardBody, CardHeader, useColorMode } from '@chakra-ui/react'
 import React from 'react'
 import { Layer, Map, Marker, Source } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers'
 
 const PirepMap = (props) => {
   const { colorMode } = useColorMode()

@@ -2,10 +2,7 @@ import { Box, useColorMode } from '@chakra-ui/react'
 import React, { useEffect, useRef, useState } from 'react'
 import { Map, Marker } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers.js'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers.js'
 import { AirportPopoverPanel } from './AirportLabel.jsx'
 
 const HubMap = ({ hubs, onIsVisible }) => {

@@ -65,7 +65,11 @@ const BaseAirportDialog = () => {
   const handleToggle = () => {
     router.post(
       '/admin/airports/base/edit',
-      { icao: airport.identifier, reassign_to: target || null, closed: !airport.closed },
+      {
+        icao: airport.identifier,
+        reassign_to: target || null,
+        closed: !airport.closed,
+      },
       {
         preserveScroll: true,
         preserveState: true,
@@ -135,7 +139,8 @@ const BaseAirportDialog = () => {
                       <Stack>
                         {airport.nearest.map((a) => (
                           <Radio key={a.id} value={String(a.id)}>
-                            {a.identifier} - {a.name} (size {a.size}, {a.distance} nm)
+                            {a.identifier} - {a.name} (size {a.size},{' '}
+                            {a.distance} nm)
                           </Radio>
                         ))}
                       </Stack>

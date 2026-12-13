@@ -2,10 +2,7 @@ import { Box } from '@chakra-ui/react'
 import React, { useState } from 'react'
 import Map, { Marker } from 'react-map-gl/maplibre'
 
-import {
-  parseMapStyle,
-  transformRequest,
-} from '../../helpers/geo.helpers'
+import { parseMapStyle, transformRequest } from '../../helpers/geo.helpers'
 import { AirportPopoverPanel } from '../airport/AirportLabel'
 
 const CrewMap = (props) => {

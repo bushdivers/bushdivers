@@ -10,6 +10,7 @@ use App\Models\Pirep;
 use App\Models\Rental;
 use App\Services\Aircraft\GetAvailableAircraft;
 use App\Services\Weather\GetMetarForAirport;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -91,7 +92,7 @@ class ShowDashboardController extends Controller
                 'id' => $pirep->id,
                 'departure' => $pirep->depAirport?->identifier,
                 'arrival' => $pirep->arrAirport?->identifier,
-                'submittedAt' => $pirep->submitted_at,
+                'submittedAt' => $pirep->submitted_at ? Carbon::parse($pirep->submitted_at)->toIso8601String() : null,
                 'pilotTotal' => round((float) $pirep->pilot_total, 2),
             ])
             ->all();

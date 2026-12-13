@@ -43,12 +43,12 @@ const ContractDetail = ({ contract, action = null, type }) => {
       px={3}
       cursor="pointer"
       bgColor={
-        selectedContract && selectedContract.id === contract.id
-          ? color
-          : ''
+        selectedContract && selectedContract.id === contract.id ? color : ''
       }
       onClick={() =>
-        setSelectedContract(contract.id === selectedContract?.id ? null : contract)
+        setSelectedContract(
+          contract.id === selectedContract?.id ? null : contract
+        )
       }
     >
       <Box>

@@ -72,7 +72,7 @@ const CompanyFinances = ({ finances }) => {
         </Box>
       </SimpleGrid>
       <TableContainer mt={2}>
-        <Table className="table table-compact w-full overflow-x-auto">
+        <Table className="table-compact table w-full overflow-x-auto">
           <Thead>
             <Tr>
               <Th>Amount</Th>

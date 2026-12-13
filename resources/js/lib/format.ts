@@ -40,3 +40,15 @@ export function hhmm(minutes: Numeric): string {
   const total = Math.round(n)
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
+
+const relativeDays = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+
+/** Calendar days since a date: `today`, `yesterday`, `3 days ago`. */
+export function daysAgo(date: string | Date, now: Date = new Date()): string {
+  const then = new Date(date)
+  if (Number.isNaN(then.getTime())) return '—'
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000)
+  return relativeDays.format(-days, 'day')
+}

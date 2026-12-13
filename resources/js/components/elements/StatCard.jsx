@@ -7,7 +7,7 @@ const StatCard = ({ stat, title, link = false }) => {
     <div className="mr-2">
       <Card>
         <CardBody>
-          <div className="flex flex-col justify-start items-start">
+          <div className="flex flex-col items-start justify-start">
             {!link ? (
               <h4>{stat}</h4>
             ) : (

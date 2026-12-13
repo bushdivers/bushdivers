@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hhmm, lb, money, nm } from './format'
+import { daysAgo, hhmm, lb, money, nm } from './format'
 
 describe('format', () => {
   it('formats weights with thousands separators', () => {
@@ -27,5 +27,13 @@ describe('format', () => {
     expect(lb(null)).toBe('—')
     expect(money(undefined)).toBe('—')
     expect(nm('abc')).toBe('—')
+  })
+
+  it('describes how many calendar days ago a date was', () => {
+    const now = new Date(2026, 11, 13, 9, 0)
+    expect(daysAgo(new Date(2026, 11, 13, 1, 0), now)).toBe('today')
+    expect(daysAgo(new Date(2026, 11, 12, 23, 0), now)).toBe('yesterday')
+    expect(daysAgo(new Date(2026, 11, 10, 12, 0), now)).toBe('3 days ago')
+    expect(daysAgo('not a date', now)).toBe('—')
   })
 })
