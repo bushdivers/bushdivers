@@ -7,7 +7,7 @@ Bush Divers is the web app for a flight-sim community that role-plays bush flyin
 ## Stack
 
 - Backend: Laravel (PHP). Keep PHP thin and boring: controllers, form requests, Eloquent, policies. Put domain logic in services or actions, not in controllers or models.
-- Frontend: Inertia 2 + Vue 3 + TypeScript (`<script setup lang="ts">`). Moving from React + Chakra UI on the `frontend-upgrade` branch; see "Frontend migration" below.
+- Frontend: Inertia 3 + Vue 3 + TypeScript (`<script setup lang="ts">`). Moving from React + Chakra UI on the `frontend-upgrade` branch; see "Frontend migration" below.
 - UI components: shadcn-vue (built on Reka UI), themed from the `DESIGN.md` tokens. Icons: `lucide-vue-next`. Composables: VueUse.
 - Maps: `maplibre-gl` used directly, through a single shared map component.
 - Styling: Tailwind v4, driven by the design tokens in `DESIGN.md`.
@@ -48,6 +48,21 @@ Run the tests and the linters before saying a task is done.
 ## Design
 
 Before any UI work, read `DESIGN.md`. It covers the app shell, Home, design tokens (light and dark), component styling and accessibility rules. Follow it rather than inventing new colours, spacing or patterns. If something you need isn't covered, ask, or propose an addition to `DESIGN.md` in the same change.
+
+## Modern Inertia
+
+We're on Inertia 3. Reach for its built-in features where they fit, rather than hand-rolling the same thing; don't add them where they don't earn their place (KISS still applies). When you plan a page, say which of these you'll use and why.
+
+- **Deferred props** (`Inertia::defer`, `<Deferred>`) for slow or secondary data, so the page renders first. Home's weather is the example.
+- **Optional and merge props, `WhenVisible`, infinite scroll** for long lists (logbook, live flights, admin tables) instead of classic pagination where it reads better.
+- **Prefetching** on links people are likely to follow next (sidebar, Home's cards).
+- **`useForm` / `<Form>`** for forms, with server validation errors shown through `FormField`.
+- **`useHttp`** for requests that don't change page (calculations, lookups). Don't use Axios or `fetch` for these.
+- **Optimistic updates** where an action almost always succeeds and waiting would feel slow; make sure failure rolls back and is visible.
+- **Polling** (`usePoll`) for screens that watch live state, such as the live map.
+- **Layout props** (`useLayoutProps`/`setLayoutProps`) to pass things like a page title or back link up to the shell.
+- **History encryption** is worth revisiting for pages that show private data on shared computers.
+  Check the docs (laravel.com/inertia/docs/v3) for the current API rather than relying on memory.
 
 ## Frontend conventions
 
