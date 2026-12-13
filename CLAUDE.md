@@ -54,6 +54,8 @@ Before any UI work, read `DESIGN.md`. It covers the app shell, Home, design toke
 - Folders are lowercase: pages in `resources/js/pages` (Inertia page names match their paths), shared UI in `resources/js/components`, shadcn-vue primitives in `resources/js/components/ui`, and the app shell in `resources/js/layouts/AppLayout.vue` (sidebar, top bar, avatar menu).
 - Write components as Vue single-file components with `<script setup lang="ts">`. Type page props and shared Inertia props; avoid `any`.
 - Use the shadcn-vue primitive when there is one. Restyle it with tokens rather than forking its markup.
+- Pages get `AppLayout` automatically (see `app.ts`). A page with its own frame sets `defineOptions({ layout: null })` and wraps itself, as the Auth pages do with `AuthLayout`. Shared types for Inertia props live in `resources/js/types/inertia.d.ts`.
+- Existing shared pieces: `SectionalChart` (chart texture and route), `ActionCard`, `ListCard`, `FormField` (label + control + linked error), `NotRedesigned` (placeholder) and the formatters in `lib/format.ts` (`lb`, `nm`, `money`, `hhmm`, `daysAgo`).
 - Build shared primitives once and reuse them: Button, Card, CardHeader, ActionCard, Badge, Table, LoadBar, StatRow, Stepper, ChartRouteCard, AvatarMenu.
 - Format weights, distances and money with shared helpers (`lb`, `nm`, `$`). Don't format inline.
 - Calculations such as load per leg, fuel or takeoff weight run on the server or in one tested helper, never duplicated across components.
