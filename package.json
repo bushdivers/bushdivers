@@ -6,49 +6,64 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "lint": "npx eslint resources/js/ --ext .js,.jsx",
-        "prepare": "husky install || true"
+        "typecheck": "vue-tsc --noEmit",
+        "lint": "eslint resources/js",
+        "format": "prettier --write \"resources/{js,css}/**/*.{ts,vue,css}\"",
+        "test": "vitest run",
+        "prepare": "husky || true"
     },
     "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "@tailwindcss/vite": "^4.3.5",
         "@trivago/prettier-plugin-sort-imports": "^4.3.0",
-        "@vitejs/plugin-react": "^4.2.1",
+        "@types/node": "^26.6.12",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "@vue/eslint-config-typescript": "^14.9.0",
+        "@vue/test-utils": "^2.6.0",
         "axios": "^1.6.4",
-        "eslint": "^8.56.0",
-        "eslint-plugin-react": "^7.33.2",
+        "eslint": "^9.39.5",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-vue": "^10.13.0",
         "husky": "^9.0.11",
+        "jsdom": "^31.3.0",
         "laravel-vite-plugin": "^1.0.1",
         "lint-staged": "^16.0",
-        "prettier": "3.1.1",
-        "vite": "^6.3.5"
+        "prettier": "^3.10.2",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "tailwindcss": "^4.3.5",
+        "tw-animate-css": "^1.4.0",
+        "typescript": "~6.0",
+        "typescript-eslint": "^8.75.0",
+        "vite": "^6.3.5",
+        "vitest": "^5.1.2",
+        "vue-tsc": "^3.4.1"
     },
     "dependencies": {
-        "@chakra-ui/react": "^2.8.2",
-        "@emotion/react": "^11.11.3",
-        "@emotion/styled": "^11.11.0",
-        "@inertiajs/react": "^2.0.0",
+        "@fontsource-variable/inter": "^5.3.2",
+        "@fontsource-variable/jetbrains-mono": "^5.3.1",
+        "@inertiajs/vue3": "^2.3.29",
+        "@lucide/vue": "^1.91.0",
         "@turf/bearing": "^6.5.0",
         "@turf/distance": "^6.5.0",
         "@turf/great-circle": "^6.5.0",
         "@turf/helpers": "^6.5.0",
+        "@vueuse/core": "^15.1.0",
+        "class-variance-authority": "^0.7.1",
+        "cn": "^0.5.2",
         "date-fns": "^3.2.0",
         "dompurify": "^3.1.6",
-        "framer-motion": "^10.17.12",
-        "jotai": "^2.8.0",
-        "lucide-react": "^0.308.0",
         "maplibre-gl": "^6.0",
         "maplibregl-mapbox-request-transformer": "^0.0.2",
         "posthog-js": "^1.116.3",
-        "react": "^18.2.0",
-        "react-dom": "^18.2.0",
-        "react-error-boundary": "^4.0.13",
-        "react-map-gl": "^8.0",
-        "showdown": "^2.1.0"
+        "reka-ui": "^2.12.0",
+        "showdown": "^2.1.0",
+        "vue": "^3.5.47"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5"
     },
     "lint-staged": {
-        "*.{js,jsx}": "eslint --cache --fix",
-        "*.{js,jsx,css,md}": "prettier --write"
+        "*.{ts,vue}": "eslint --cache --fix",
+        "*.{ts,vue,css,md}": "prettier --write"
     }
 }
