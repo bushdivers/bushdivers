@@ -180,6 +180,12 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 
+  /* Tailwind v4 leaves buttons with the arrow cursor; use the hand, like links. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
   /* JetBrains Mono with a slashed zero, for ICAO, registrations, weights and money. */
   .font-mono {
     font-feature-settings: 'zero' 1;
