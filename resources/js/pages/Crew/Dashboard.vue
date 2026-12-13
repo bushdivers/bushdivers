@@ -90,31 +90,34 @@ const nextLeg: NextLeg = {
 <template>
   <Head title="Home" />
 
-  <div class="space-y-6">
-    <header>
-      <p class="text-sm text-foreground-2">
-        {{ greeting }}, Captain
-        <template v-if="user.location">
-          · <span class="font-mono">{{ user.location.identifier }}</span>
-          {{ user.location.name }}
-        </template>
-        <Deferred data="weather">
-          <template #fallback />
-          <template v-if="weather">
-            <template v-if="weather.flightCategory">
-              · {{ weather.flightCategory }}</template
-            ><template v-if="windText(weather)">
-              · <span class="font-mono">{{ windText(weather) }}</span></template
-            >
+  <div class="space-y-5">
+    <div class="space-y-3">
+      <header>
+        <p class="text-sm text-foreground-2">
+          {{ greeting }}, Captain
+          <template v-if="user.location">
+            · <span class="font-mono">{{ user.location.identifier }}</span>
+            {{ user.location.name }}
           </template>
-        </Deferred>
-      </p>
-      <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-tight">
-        What do you want to do?
-      </h1>
-    </header>
+          <Deferred data="weather">
+            <template #fallback />
+            <template v-if="weather">
+              <template v-if="weather.flightCategory">
+                · {{ weather.flightCategory }}</template
+              ><template v-if="windText(weather)">
+                ·
+                <span class="font-mono">{{ windText(weather) }}</span></template
+              >
+            </template>
+          </Deferred>
+        </p>
+        <h1 class="mt-0.5 text-[22px] leading-tight font-bold tracking-tight">
+          What do you want to do?
+        </h1>
+      </header>
 
-    <NextLegCard :leg="nextLeg" />
+      <NextLegCard :leg="nextLeg" />
+    </div>
 
     <section aria-labelledby="actions-title" class="space-y-3">
       <h2 id="actions-title" class="text-sm font-semibold text-foreground-2">

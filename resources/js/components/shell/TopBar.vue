@@ -16,7 +16,7 @@ const iconButton =
 </script>
 
 <template>
-  <header class="flex items-center gap-2 py-4">
+  <header class="flex h-14 items-center gap-2">
     <button
       type="button"
       :class="[iconButton, 'lg:hidden']"

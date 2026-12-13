@@ -83,8 +83,8 @@ Rules:
 The app is fairly dense; size for a 1280px-wide window first.
 
 - Sidebar: 232px wide. Nav items 36px tall, 14px text, 16px icons. Logo 28px, name 16px. Location card ICAO 14px mono, airport name 13px, labels 11px.
-- Top bar: 36px icon buttons and avatar (28px initials disc), 18px icons.
-- Page: H1 28px bold; the line above it 14px. Gaps between sections 24px, between cards 12–16px.
+- Top bar: 56px tall, 36px icon buttons and avatar (28px initials disc), 18px icons.
+- Page: H1 22px bold; the line above it 14px. 12px from the page header to the first card; 20px between sections, 12–16px between cards.
 - Cards: 16px padding (24px on the hero card). Card titles 14px bold; descriptions 13px; eyebrow labels 11px uppercase.
 - Hero route (e.g. PATK → PAMC): 32px mono, 8px below the eyebrow; the tagline 6px under it, stats 12px under that and the button 16px under the stats. Stat values 16px mono under 11px labels. Primary hero button 40px tall, 15px text.
 - List rows: 42px tall, 14px text.
