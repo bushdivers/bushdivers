@@ -33,10 +33,15 @@ onBeforeUnmount(stopListening)
       </SheetContent>
     </Sheet>
 
-    <div class="px-5 pb-12 lg:pr-8 lg:pl-[264px]">
-      <div class="mx-auto max-w-[1340px]">
-        <TopBar :user="user" @open-navigation="navigationOpen = true" />
-        <main id="main">
+    <div class="lg:pl-[232px]">
+      <!-- Sticky top bar. Same colour as the page, so it reads as unfilled. -->
+      <div class="sticky top-0 z-30 bg-background px-5 lg:px-8">
+        <div class="mx-auto max-w-[1340px]">
+          <TopBar :user="user" @open-navigation="navigationOpen = true" />
+        </div>
+      </div>
+      <div class="px-5 pb-12 lg:px-8">
+        <main id="main" class="mx-auto max-w-[1340px]">
           <slot />
         </main>
       </div>

@@ -14,7 +14,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 - Bottom: pilot location card (ICAO, airport name, aircraft available, pilot ID) and balance. Nothing else goes there.
 - Active item: slightly lighter navy background, white text, a 3px accent bar on the left edge, and the icon in the light accent.
 
-**Top bar**: sits directly on the page background, with no bar fill and no bottom border.
+**Top bar**: sits directly on the page background, with no bar fill and no bottom border. It sticks to the top of the window when the page scrolls (its background is the page colour, so it still reads as unfilled).
 
 - Left: global search ("Search ICAO, contract or aircraft", ⌘K).
 - Right: theme toggle (moon/sun), Help (links to docs), notifications, then the avatar button.
@@ -86,7 +86,7 @@ The app is fairly dense; size for a 1280px-wide window first.
 - Top bar: 36px icon buttons and avatar (28px initials disc), 18px icons.
 - Page: H1 28px bold; the line above it 14px. Gaps between sections 24px, between cards 12–16px.
 - Cards: 16px padding (24px on the hero card). Card titles 14px bold; descriptions 13px; eyebrow labels 11px uppercase.
-- Hero route (e.g. PATK → PAMC): 44px mono. Stat values 16px mono under 11px labels. Primary hero button 40px tall, 15px text.
+- Hero route (e.g. PATK → PAMC): 32px mono, 8px below the eyebrow; the tagline 6px under it, stats 12px under that and the button 16px under the stats. Stat values 16px mono under 11px labels. Primary hero button 40px tall, 15px text.
 - List rows: 42px tall, 14px text.
 
 ## Mapping to shadcn

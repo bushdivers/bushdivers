@@ -47,14 +47,14 @@ defineProps<{ leg: NextLeg }>()
 
       <h2
         id="next-leg-title"
-        class="mt-3 flex items-center gap-2.5 font-mono text-[44px] leading-none font-bold tracking-tight"
+        class="mt-2 flex items-center gap-2 font-mono text-[32px] leading-none font-bold tracking-tight"
       >
         {{ leg.from.icao }}
-        <ArrowRight class="size-7 text-primary" aria-label="to" />
+        <ArrowRight class="size-6 text-primary" aria-label="to" />
         {{ leg.to.icao }}
       </h2>
 
-      <p class="mt-3 text-sm text-foreground-2">
+      <p class="mt-1.5 text-sm text-foreground-2">
         {{ leg.from.name }} to {{ leg.to.name }} ·
         <span class="font-mono">{{ leg.aircraft.registration }}</span>
         {{ leg.aircraft.type }} · {{ leg.tripName }}
@@ -63,7 +63,7 @@ defineProps<{ leg: NextLeg }>()
         Trip stops: {{ leg.stops.map((s) => s.code).join(', ') }}.
       </p>
 
-      <dl class="mt-4 flex flex-wrap gap-y-3 divide-x divide-border-strong">
+      <dl class="mt-3 flex flex-wrap gap-y-3 divide-x divide-border-strong">
         <div class="pr-5">
           <dt
             class="text-[11px] tracking-wider text-muted-foreground uppercase"
@@ -106,7 +106,7 @@ defineProps<{ leg: NextLeg }>()
         </div>
       </dl>
 
-      <div class="mt-5 flex flex-wrap items-center gap-5">
+      <div class="mt-4 flex flex-wrap items-center gap-5">
         <Button
           as-child
           size="lg"
