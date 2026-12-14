@@ -38,6 +38,15 @@ Signed-out pages (landing, Privacy) use `PublicLayout`, not the app shell: a 56p
 - Long text (Privacy) is a single column at most 68 characters wide, 28px title, 18px section headings.
 - The error page keeps the default layout, so signed-in pilots still have the sidebar.
 
+## Maps
+
+Every map uses `BaseMap` (`components/map`): maplibre on OpenFreeMap's positron tiles (OpenStreetMap data, no key), recoloured from the chart tokens so maps read as a sectional chart in light and dark: land `--chart-bg`, water `--chart-water`, roads and land cover `--chart-line`, boundaries `--chart-grid`, labels `--chart-ink`. Roads, buildings and province names are hidden. Controls (zoom, fullscreen) sit top right in surface cards; no map-type switch.
+
+- Map pages are full bleed (`setLayoutProps({ fullBleed: true })`), with panels floating over the map: a 360px card top left on `md` and up, a bottom sheet (max 45% height) on phones.
+- Aircraft markers: a white (surface) disc with the plane icon rotated to the heading, coloured by phase: on ground `--text-3`, climb `--info`, cruise `--accent`, descent `--warn`. Selected: larger with a ring; the rest fade to 40%.
+- Routes: flown solid 3px, still to fly dashed 1.75px, in the flight's phase colour. Airports: a ring in `--chart-ink` with the ICAO in bold.
+- A key along the bottom explains the colours and lines.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

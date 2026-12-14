@@ -7,6 +7,10 @@ import AppSidebar from '@/components/shell/AppSidebar.vue'
 import TopBar from '@/components/shell/TopBar.vue'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 
+// Layout props (setLayoutProps): fullBleed drops the page padding and
+// fills the viewport under the top bar.
+defineProps<{ fullBleed?: boolean }>()
+
 const page = usePage()
 const user = computed(() => page.props.auth?.user ?? null)
 
@@ -50,7 +54,10 @@ const scrolled = computed(() => scrollY.value > 0)
           <TopBar :user="user" @open-navigation="navigationOpen = true" />
         </div>
       </div>
-      <div class="px-5 pb-12 lg:px-8">
+      <main v-if="fullBleed" id="main" class="relative h-[calc(100dvh-3rem)]">
+        <slot />
+      </main>
+      <div v-else class="px-5 pb-12 lg:px-8">
         <main id="main" class="mx-auto max-w-[1340px]">
           <slot />
         </main>

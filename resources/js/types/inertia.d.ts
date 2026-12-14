@@ -4,6 +4,9 @@ export interface Airport {
   id: number
   identifier: string
   name: string
+  /** Decimal columns arrive as strings. */
+  lat: number | string
+  lon: number | string
   [key: string]: unknown
 }
 
@@ -39,5 +42,10 @@ export interface SharedProps {
 declare module '@inertiajs/core' {
   export interface InertiaConfig {
     sharedPageProps: SharedProps
+    /** Set by pages with setLayoutProps(); reset on every new page. */
+    layoutProps: {
+      /** Edge-to-edge content under the top bar (the live map). */
+      fullBleed?: boolean
+    }
   }
 }

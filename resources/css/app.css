@@ -196,3 +196,28 @@
     scrollbar-color: var(--border-strong) transparent;
   }
 }
+
+/* Maplibre controls, in our tokens (BaseMap). */
+.maplibregl-ctrl-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  @apply shadow-card;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+.maplibregl-ctrl-group button:hover {
+  background-color: var(--sunken);
+}
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--surface);
+  color: var(--text-3);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--text-2);
+}
+.th-dark .maplibregl-ctrl-icon {
+  filter: invert(1);
+}

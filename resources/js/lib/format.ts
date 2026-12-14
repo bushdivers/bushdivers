@@ -39,6 +39,59 @@ export function money(value: Numeric): string {
   return n < 0 ? `-${formatted}` : formatted
 }
 
+/** Altitude in feet: `9,500 ft`. */
+export function ft(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : `${whole.format(n)} ft`
+}
+
+/** Speed in knots: `142 kt`. */
+export function kt(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : `${whole.format(n)} kt`
+}
+
+/** Vertical speed, signed when climbing: `+800 fpm`, `-600 fpm`, `0 fpm`. */
+export function fpm(value: Numeric): string {
+  const n = toNumber(value)
+  if (n === null) return '—'
+  const rounded = Math.round(n)
+  return `${rounded > 0 ? '+' : ''}${whole.format(rounded)} fpm`
+}
+
+/** Heading in whole degrees: `312°`, `005°`. */
+export function deg(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : `${String(Math.round(n) % 360).padStart(3, '0')}°`
+}
+
+/** Clock time in UTC (Zulu): `14:52Z`. */
+export function zulu(date: string | Date | null | undefined): string {
+  if (!date) return '—'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '—'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}Z`
+}
+
+/** Time elapsed since a moment: `just now`, `58 min ago`, `2 h 5 min ago`. */
+export function elapsed(
+  date: string | Date | null | undefined,
+  now: Date = new Date()
+): string {
+  if (!date) return '—'
+  const then = new Date(date)
+  if (Number.isNaN(then.getTime())) return '—'
+  const minutes = Math.max(
+    0,
+    Math.floor((now.getTime() - then.getTime()) / 60_000)
+  )
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  const rest = minutes % 60
+  return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''} ago`
+}
+
 /** Duration in minutes as hours:minutes: `1:01`. */
 export function hhmm(minutes: Numeric): string {
   const n = toNumber(minutes)

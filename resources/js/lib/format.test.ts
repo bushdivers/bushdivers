@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { count, daysAgo, hhmm, lb, money, nm } from './format'
+import {
+  count,
+  daysAgo,
+  deg,
+  elapsed,
+  fpm,
+  ft,
+  hhmm,
+  kt,
+  lb,
+  money,
+  nm,
+  zulu,
+} from './format'
 
 describe('format', () => {
   it('formats weights with thousands separators', () => {
@@ -26,6 +39,26 @@ describe('format', () => {
   it('formats minutes as h:mm', () => {
     expect(hhmm(61)).toBe('1:01')
     expect(hhmm(5)).toBe('0:05')
+  })
+
+  it('formats flight data', () => {
+    expect(ft(9500)).toBe('9,500 ft')
+    expect(kt('142.4')).toBe('142 kt')
+    expect(fpm(800)).toBe('+800 fpm')
+    expect(fpm(-612.6)).toBe('-613 fpm')
+    expect(fpm(0)).toBe('0 fpm')
+    expect(deg(5)).toBe('005°')
+    expect(deg(360)).toBe('000°')
+  })
+
+  it('formats times in Zulu and time elapsed', () => {
+    expect(zulu('2026-12-14T14:52:30+00:00')).toBe('14:52Z')
+    expect(zulu(null)).toBe('—')
+    const now = new Date('2026-12-14T14:10:00Z')
+    expect(elapsed('2026-12-14T14:09:40Z', now)).toBe('just now')
+    expect(elapsed('2026-12-14T13:12:00Z', now)).toBe('58 min ago')
+    expect(elapsed('2026-12-14T12:05:00Z', now)).toBe('2 h 5 min ago')
+    expect(elapsed('2026-12-14T12:10:00Z', now)).toBe('2 h ago')
   })
 
   it('shows a dash for missing values', () => {
