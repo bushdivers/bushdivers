@@ -7,11 +7,14 @@ import {
   elapsed,
   fpm,
   ft,
+  gal,
   hhmm,
   kt,
   lb,
   money,
   nm,
+  perGallon,
+  timeLeft,
   zulu,
 } from './format'
 
@@ -73,5 +76,24 @@ describe('format', () => {
     expect(daysAgo(new Date(2026, 11, 12, 23, 0), now)).toBe('yesterday')
     expect(daysAgo(new Date(2026, 11, 10, 12, 0), now)).toBe('3 days ago')
     expect(daysAgo('not a date', now)).toBe('—')
+  })
+
+  it('describes the time left before a deadline', () => {
+    const now = new Date(Date.UTC(2026, 11, 14, 12, 0))
+    const later = (minutes: number) =>
+      new Date(now.getTime() + minutes * 60_000)
+    expect(timeLeft(later(40), now)).toBe('40 min left')
+    expect(timeLeft(later(5 * 60 + 10), now)).toBe('5 h left')
+    expect(timeLeft(later(30 * 60), now)).toBe('1 day left')
+    expect(timeLeft(later(8 * 24 * 60 + 1), now)).toBe('8 days left')
+    expect(timeLeft(later(-1), now)).toBe('Expired')
+    expect(timeLeft(null, now)).toBe('—')
+  })
+
+  it('formats fuel prices and volumes', () => {
+    expect(perGallon('6.85')).toBe('$6.85/gal')
+    expect(perGallon(4)).toBe('$4.00/gal')
+    expect(gal(1371)).toBe('1,371 gal')
+    expect(perGallon(null)).toBe('—')
   })
 })

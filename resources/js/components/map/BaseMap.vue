@@ -23,6 +23,9 @@ import { BASE_STYLE_URL, themedStyle } from '@/lib/mapStyle'
  *
  * `styleload` fires after every style load (first load and each theme
  * change), which wipes custom sources and layers: add them in that handler.
+ *
+ * The `controls` slot adds the page's own buttons to the control column,
+ * under zoom and fullscreen, in the same surface card style.
  */
 const props = withDefaults(
   defineProps<{
@@ -36,6 +39,7 @@ const emit = defineEmits<{ ready: [map: Map]; styleload: [map: Map] }>()
 
 const container = useTemplateRef<HTMLDivElement>('container')
 const map = shallowRef<Map | null>(null)
+const controlColumn = shallowRef<HTMLElement | null>(null)
 const { isDark } = useTheme()
 
 onMounted(() => {
@@ -53,6 +57,9 @@ onMounted(() => {
     'top-right'
   )
   instance.addControl(new FullscreenControl(), 'top-right')
+  controlColumn.value = instance
+    .getContainer()
+    .querySelector<HTMLElement>('.maplibregl-ctrl-top-right')
   instance.addControl(new AttributionControl({ compact: true }), 'bottom-right')
   instance.on('style.load', () => emit('styleload', instance))
   instance.setStyle(BASE_STYLE_URL, { transformStyle: themedStyle })
@@ -78,4 +85,9 @@ defineExpose({ map })
 
 <template>
   <div ref="container" class="size-full" />
+  <Teleport v-if="controlColumn && $slots.controls" :to="controlColumn">
+    <div class="maplibregl-ctrl maplibregl-ctrl-group">
+      <slot name="controls" />
+    </div>
+  </Teleport>
 </template>

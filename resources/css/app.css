@@ -210,6 +210,17 @@
 .maplibregl-ctrl-group button:hover {
   background-color: var(--sunken);
 }
+/* Our own buttons in the control column (BaseMap's `controls` slot). */
+.maplibregl-ctrl-group button {
+  color: var(--text-2);
+}
+.maplibregl-ctrl-group button[aria-expanded='true'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+.maplibregl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 .maplibregl-ctrl-attrib,
 .maplibregl-ctrl-attrib.maplibregl-compact {
   background: var(--surface);

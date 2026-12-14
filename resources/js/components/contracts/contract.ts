@@ -1,0 +1,169 @@
+import type { AirportInfo } from '@/components/airport/airport'
+import { count, lb } from '@/lib/format'
+
+/** A contract as `ShowAirportController` sends it. Decimals are strings. */
+export interface Contract {
+  id: number
+  dep_airport_id: number
+  arr_airport_id: number
+  current_airport_id: number
+  distance: number | string
+  heading: number
+  /** Cargo weight in lb; null for passengers. */
+  payload: number | string | null
+  pax: number | null
+  contract_value: number | string
+  expires_at: string
+  /** 1 cargo, 2 passengers (`App\Models\Enums\CargoType`). */
+  cargo_type: 1 | 2
+  cargo: string
+  cargo_qty: number | string
+  user_id: number | null
+  is_shared: boolean
+  dep_airport: AirportInfo
+  current_airport: AirportInfo
+  arr_airport: AirportInfo
+}
+
+/** Matches `App\Models\Enums\WeightConsts::PERSON_WEIGHT`. */
+export const PERSON_WEIGHT_LB = 170
+
+export const isPassenger = (c: Contract) => c.cargo_type === 2
+
+/** `Building materials`, or `5 Tourists` for passengers. */
+export function contractTitle(c: Contract): string {
+  return isPassenger(c) ? `${Number(c.cargo_qty)} ${c.cargo}` : c.cargo
+}
+
+/** Weight on board in lb, counting each passenger at the standard weight. */
+export function loadLb(c: Contract): number {
+  return isPassenger(c)
+    ? Number(c.cargo_qty) * PERSON_WEIGHT_LB
+    : Number(c.payload ?? c.cargo_qty)
+}
+
+/** What's on board, as people say it: `2,400 lb` or `3 pax`. */
+export function loadText(c: Contract): string {
+  return isPassenger(c)
+    ? `${count(c.cargo_qty)} pax`
+    : lb(c.payload ?? c.cargo_qty)
+}
+
+export type ContractKind = 'all' | 'cargo' | 'passenger'
+export type ContractSort = 'distance' | 'pay' | 'payPerNm' | 'expiry'
+
+export interface ContractFilters {
+  kind: ContractKind
+  /** Upper limits; `null` for any. */
+  maxDistance: number | null
+  maxLoad: number | null
+  sort: ContractSort
+}
+
+export const defaultFilters: ContractFilters = {
+  kind: 'all',
+  maxDistance: null,
+  maxLoad: null,
+  sort: 'distance',
+}
+
+/**
+ * An aircraft as the airport page sends it: fleet and owned aircraft, plus
+ * the pilot's active rentals (which have `rental_airport_id` and no last
+ * position).
+ */
+export interface MapAircraft {
+  registration: string
+  owner_id?: number
+  user_id?: number | null
+  rental_airport_id?: number
+  last_lat?: number | string | null
+  last_lon?: number | string | null
+  location?: AirportInfo | null
+  fleet: { type: string; manufacturer: string; name: string }
+}
+
+export type AircraftKind = 'fleet' | 'owned' | 'rental'
+
+export function aircraftKind(ac: MapAircraft, userId: number): AircraftKind {
+  if (ac.rental_airport_id !== undefined) return 'rental'
+  return ac.owner_id === userId ? 'owned' : 'fleet'
+}
+
+/** Where to draw it: its last reported position, else where it's parked. */
+export function aircraftPosition(
+  ac: MapAircraft
+): { lat: number | string; lon: number | string } | null {
+  if (ac.last_lat && ac.last_lon) return { lat: ac.last_lat, lon: ac.last_lon }
+  return ac.location ?? null
+}
+
+/** What else the Find contracts map shows. */
+export interface MapLayers {
+  fleet: boolean
+  myAircraft: boolean
+  myContracts: boolean
+  sharedContracts: boolean
+}
+
+export const defaultLayers: MapLayers = {
+  fleet: false,
+  myAircraft: true,
+  myContracts: false,
+  sharedContracts: false,
+}
+
+/** Slider ranges. The top of each slider means "any". */
+export const distanceRange = { min: 25, max: 300, step: 25 }
+export const loadRange = { min: 500, max: 10_000, step: 500 }
+
+/** How many filters are hiding contracts (sort doesn't count). */
+export function activeFilterCount(f: ContractFilters): number {
+  return (
+    Number(f.kind !== 'all') +
+    Number(f.maxDistance !== null) +
+    Number(f.maxLoad !== null)
+  )
+}
+
+const pay = (c: Contract) => Number(c.contract_value)
+const distance = (c: Contract) => Number(c.distance)
+
+const sorters: Record<ContractSort, (a: Contract, b: Contract) => number> = {
+  distance: (a, b) => distance(a) - distance(b),
+  pay: (a, b) => pay(b) - pay(a),
+  payPerNm: (a, b) =>
+    pay(b) / Math.max(distance(b), 1) - pay(a) / Math.max(distance(a), 1),
+  expiry: (a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at),
+}
+
+/** The contracts that pass the filters, in the chosen order. */
+export function applyFilters(
+  contracts: Contract[],
+  f: ContractFilters
+): Contract[] {
+  return contracts
+    .filter(
+      (c) =>
+        (f.kind === 'all' || (f.kind === 'passenger') === isPassenger(c)) &&
+        (f.maxDistance === null || distance(c) <= f.maxDistance) &&
+        (f.maxLoad === null || loadLb(c) <= f.maxLoad)
+    )
+    .sort(sorters[f.sort])
+}
+
+export interface Destination {
+  airport: AirportInfo
+  count: number
+}
+
+/** Each destination once, with how many of the contracts go there. */
+export function destinations(contracts: Contract[]): Destination[] {
+  const byId = new Map<number, Destination>()
+  for (const c of contracts) {
+    const entry = byId.get(c.arr_airport_id)
+    if (entry) entry.count++
+    else byId.set(c.arr_airport_id, { airport: c.arr_airport, count: 1 })
+  }
+  return [...byId.values()]
+}

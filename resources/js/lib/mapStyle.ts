@@ -16,7 +16,11 @@ export const BASE_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 export const MAP_FONT = ['Noto Sans Regular']
 export const MAP_FONT_BOLD = ['Noto Sans Bold']
 
-/** Read a colour token (e.g. `--chart-bg`) as the theme currently sets it. */
+/**
+ * Read a colour token (e.g. `--chart-bg`) as the theme currently sets it.
+ * Only base tokens: maplibre can't parse the derived `color-mix()` ones
+ * (`--accent-soft`, `--accent-text`, the dark `-soft` tints).
+ */
 export function token(name: string): string {
   return getComputedStyle(document.documentElement)
     .getPropertyValue(name)

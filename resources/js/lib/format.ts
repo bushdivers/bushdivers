@@ -111,3 +111,35 @@ export function daysAgo(date: string | Date, now: Date = new Date()): string {
   const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000)
   return relativeDays.format(-days, 'day')
 }
+
+/**
+ * Time until a deadline, coarse: `8 days left`, `1 day left`, `5 h left`,
+ * `40 min left`, `Expired`.
+ */
+export function timeLeft(
+  date: string | Date | null | undefined,
+  now: Date = new Date()
+): string {
+  if (!date) return '—'
+  const then = new Date(date)
+  if (Number.isNaN(then.getTime())) return '—'
+  const minutes = Math.floor((then.getTime() - now.getTime()) / 60_000)
+  if (minutes <= 0) return 'Expired'
+  if (minutes < 60) return `${minutes} min left`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} h left`
+  const days = Math.floor(hours / 24)
+  return `${days} ${days === 1 ? 'day' : 'days'} left`
+}
+
+/** Fuel price per US gallon, in cents: `$6.85/gal`. */
+export function perGallon(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : `$${n.toFixed(2)}/gal`
+}
+
+/** A volume of fuel in US gallons: `1,371 gal`. */
+export function gal(value: Numeric): string {
+  const n = toNumber(value)
+  return n === null ? '—' : `${whole.format(n)} gal`
+}
