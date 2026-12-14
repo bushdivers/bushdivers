@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3'
-import { watch } from 'vue'
+import { router, usePage } from '@inertiajs/vue3'
+import { onBeforeUnmount } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { Toaster } from '@/components/ui/sonner'
+import type { SharedProps } from '@/types/inertia'
 
-// Shows the server's flash messages (session `success` / `error`) as toasts.
-// Each visit gives a new flash object, so the same message shown twice in a
-// row still toasts twice.
-const page = usePage()
+// Shows the server's flash messages (session `success` / `error`) as toasts:
+// once for the page we start on, then once per Inertia response. Watching
+// `page.props.flash` missed some partial reloads (Take contract's optimistic
+// post on Find contracts), so it listens for responses instead.
+function show(flash: SharedProps['flash'] | undefined) {
+  if (flash?.success) toast.success(flash.success)
+  if (flash?.error) toast.error(flash.error)
+}
 
-watch(
-  () => page.props.flash,
-  (flash) => {
-    if (flash?.success) toast.success(flash.success)
-    if (flash?.error) toast.error(flash.error)
-  },
-  { immediate: true }
+show(usePage().props.flash)
+const stop = router.on('success', (event) =>
+  show(event.detail.page.props.flash as SharedProps['flash'] | undefined)
 )
+onBeforeUnmount(stop)
 </script>
 
 <template>
