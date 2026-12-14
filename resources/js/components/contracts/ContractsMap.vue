@@ -122,20 +122,33 @@ function ringData() {
   ])
 }
 
+/**
+ * Your contracts (and shared ones) as routes: the line, plus each end once,
+ * labelled, so "from" and "to" are clear where several share an airport.
+ */
 function userContractData() {
-  const features: Feature[] = []
+  const lines: Feature[] = []
+  const ends = new globalThis.Map<string, Feature>()
   for (const c of props.userContracts) {
     const mine = c.user_id === props.userId
     if (mine ? !props.layers.myContracts : !props.layers.sharedContracts) {
       continue
     }
     const kind = mine ? 'mine' : 'shared'
-    features.push(line(c.current_airport, c.arr_airport, { kind }))
-    features.push(
-      point(c.arr_airport, { kind, icao: c.arr_airport.identifier })
-    )
+    lines.push(line(c.current_airport, c.arr_airport, { kind }))
+    for (const [end, airport] of [
+      ['from', c.current_airport],
+      ['to', c.arr_airport],
+    ] as const) {
+      // This airport already has the departure marker.
+      if (airport.id === props.airport.id) continue
+      ends.set(
+        `${kind}-${end}-${airport.id}`,
+        point(airport, { kind, end, icao: airport.identifier })
+      )
+    }
   }
-  return collection(features)
+  return collection([...lines, ...ends.values()])
 }
 
 function fuelData() {
@@ -160,7 +173,7 @@ function label(
   id: string,
   source: string,
   field: ExpressionSpecification | string,
-  colour: string,
+  colour: ExpressionSpecification | string,
   extra: Record<string, unknown> = {}
 ) {
   return {
@@ -186,6 +199,21 @@ function label(
 // The first view shows every destination; theme changes keep the view.
 let fitted = false
 
+/** A small arrowhead pointing along the line (east before rotation). */
+function arrowImage(colour: string): ImageData {
+  const size = 24
+  const ctx = document.createElement('canvas').getContext('2d')!
+  ctx.canvas.width = ctx.canvas.height = size
+  ctx.fillStyle = colour
+  ctx.beginPath()
+  ctx.moveTo(7, 5)
+  ctx.lineTo(19, 12)
+  ctx.lineTo(7, 19)
+  ctx.closePath()
+  ctx.fill()
+  return ctx.getImageData(0, 0, size, size)
+}
+
 function addLayers(m: Map) {
   for (const [id, data] of Object.entries(sources)) {
     m.addSource(id, { type: 'geojson', data: data() })
@@ -193,12 +221,13 @@ function addLayers(m: Map) {
 
   const ink = token('--chart-ink')
   const accent = token('--accent')
+  const userColours = { mine: token('--info'), shared: ink }
   const userColour: ExpressionSpecification = [
     'match',
     ['get', 'kind'],
     'mine',
-    token('--good'),
-    ink,
+    userColours.mine,
+    userColours.shared,
   ]
   const dimmed = (on: number, off: number): ExpressionSpecification => [
     'case',
@@ -226,24 +255,56 @@ function addLayers(m: Map) {
       'text-size': 12,
     })
   )
+  for (const [kind, colour] of Object.entries(userColours)) {
+    const id = `fc-arrow-${kind}`
+    if (!m.hasImage(id)) m.addImage(id, arrowImage(colour), { pixelRatio: 2 })
+  }
   m.addLayer({
     id: 'fc-user-lines',
     type: 'line',
     source: 'fc-user',
     filter: ['==', ['geometry-type'], 'LineString'],
-    paint: { 'line-color': userColour, 'line-width': 2, 'line-opacity': 0.8 },
+    layout: { 'line-cap': 'round' },
+    paint: { 'line-color': userColour, 'line-width': 2 },
   })
   m.addLayer({
-    id: 'fc-user-points',
+    id: 'fc-user-arrows',
+    type: 'symbol',
+    source: 'fc-user',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 90,
+      'icon-image': ['concat', 'fc-arrow-', ['get', 'kind']],
+      'icon-rotation-alignment': 'map',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+    },
+  })
+  m.addLayer({
+    id: 'fc-user-ends',
     type: 'circle',
     source: 'fc-user',
     filter: ['==', ['geometry-type'], 'Point'],
     paint: {
-      'circle-radius': 4,
-      'circle-color': token('--chart-bg'),
+      // A filled dot where it is now, a ring where it's going.
+      'circle-radius': ['match', ['get', 'end'], 'from', 4, 5],
+      'circle-color': [
+        'match',
+        ['get', 'end'],
+        'from',
+        userColour,
+        token('--chart-bg'),
+      ],
       'circle-stroke-color': userColour,
       'circle-stroke-width': 2,
     },
+  })
+  m.addLayer({
+    ...label('fc-user-labels', 'fc-user', ['get', 'icao'], userColour, {
+      'text-size': 12,
+    }),
+    filter: ['==', ['geometry-type'], 'Point'],
   })
   m.addLayer({
     id: 'fc-spokes',

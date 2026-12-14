@@ -58,7 +58,7 @@ The airport page (`Airports/AirportDetail`), on the Maps layout above.
 - **Map:** the departure airport is an accent disc with a surface ring. Each destination is a surface ring in `--text` with its ICAO and, in accent, how many contracts go there; clicking one picks its first contract. Dashed `--chart-ink` lines join them to the departure. A picked contract is a solid 3px accent line with a `29 NM · 051°` label card at its midpoint; other destinations fade to 35%.
 - **Range ring:** a max distance limit is drawn as a dashed `--chart-ink` circle labelled with the distance at its north point, and the map fits to it. No limit, no ring.
 - **Tools** (the top-centre toolbar): Weather (the full METAR), Nearby fuel (also drawn on the map as `--good` rings while open), Filters (max distance, max load with passengers at 170 lb, sort; a count badge shows active limits) and Map layers. Filters and layers are remembered in `localStorage`.
-- **Layers:** fleet aircraft `--info`, my aircraft `--accent`, rentals `--warn` (surface discs with the plane icon); my contracts `--good` lines, shared contracts `--chart-ink` lines.
+- **Layers:** fleet aircraft `--info`, my aircraft `--accent`, rentals `--warn` (surface discs with the plane icon); my contracts `--info` and shared contracts `--chart-ink`, drawn as routes: a filled dot where the cargo is now, a ring at the destination, both labelled with the ICAO, and arrowheads along the line towards the destination.
 
 ## Design system
 

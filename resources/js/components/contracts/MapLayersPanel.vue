@@ -9,7 +9,7 @@ const layers = defineModel<MapLayers>({ required: true })
 const options: { key: keyof MapLayers; label: string; swatch: string }[] = [
   { key: 'fleet', label: 'Fleet aircraft', swatch: 'bg-info' },
   { key: 'myAircraft', label: 'My aircraft and rentals', swatch: 'bg-primary' },
-  { key: 'myContracts', label: 'My contracts', swatch: 'bg-good' },
+  { key: 'myContracts', label: 'My contracts', swatch: 'bg-info' },
   { key: 'sharedContracts', label: 'Shared contracts', swatch: 'bg-chart-ink' },
 ]
 

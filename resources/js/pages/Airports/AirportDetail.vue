@@ -180,7 +180,7 @@ const key = computed(() => {
     { label: 'Rental', swatch: `${dotSwatch} bg-warn`, on: l.myAircraft },
     {
       label: 'My contracts',
-      swatch: `${lineSwatch} bg-good`,
+      swatch: `${lineSwatch} bg-info`,
       on: l.myContracts,
     },
     {
