@@ -61,7 +61,7 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
         href: airport.url(user.location?.identifier),
         icon: Map,
         activeFor: [airport.url()],
-        // No prefetch: opening the airport page can generate contracts.
+        prefetch: 'click',
       },
       // Trips aren't built yet; see DESIGN.md.
       { label: 'Plan a trip', href: null, icon: Route },

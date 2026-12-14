@@ -138,6 +138,7 @@ const nextLeg: NextLeg = {
           :icon="Search"
           tone="info"
           :href="airport.url(user.location?.identifier)"
+          prefetch="click"
         />
         <ActionCard
           title="Plan a new trip"

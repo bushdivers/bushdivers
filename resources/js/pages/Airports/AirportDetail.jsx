@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { router } from '@inertiajs/react'
+import React, { useEffect, useState } from 'react'
 
 import AirportMap from '../../components/airport/AirportMap'
 import AppLayout from '../../components/layout/AppLayout'
@@ -10,8 +11,20 @@ const AirportDetail = ({
   metar,
   fuel,
   userContracts,
+  needsContracts,
 }) => {
   const [currentMapStyle] = useState('')
+
+  // Opening the page doesn't generate contracts; ask for them here.
+  useEffect(() => {
+    if (needsContracts) {
+      router.post(
+        `/airports/${airport.identifier}/contracts`,
+        {},
+        { preserveScroll: true, preserveState: true, only: ['contracts', 'needsContracts'] }
+      )
+    }
+  }, [airport.identifier])
 
   return (
     <div className="relative">
