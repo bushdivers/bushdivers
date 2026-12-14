@@ -82,7 +82,10 @@ const problems = computed(() =>
 </script>
 
 <template>
-  <section aria-labelledby="fuel-title" class="space-y-2">
+  <section
+    aria-labelledby="fuel-title"
+    class="flex flex-col gap-2 columns:min-h-0"
+  >
     <h2
       id="fuel-title"
       class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
@@ -90,7 +93,9 @@ const problems = computed(() =>
       3 · Fuel &amp; weight
     </h2>
 
-    <div class="rounded-2xl border bg-card shadow-card">
+    <div
+      class="rounded-2xl border bg-card shadow-card columns:min-h-0 columns:overflow-y-auto"
+    >
       <p v-if="!aircraft || !variant" class="p-4 text-sm text-muted-foreground">
         Pick an aircraft to plan its fuel and weight.
       </p>

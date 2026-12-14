@@ -46,6 +46,8 @@ declare module '@inertiajs/core' {
     layoutProps: {
       /** Edge-to-edge content under the top bar (the live map). */
       fullBleed?: boolean
+      /** Sized to the window, with a small bottom margin (Dispatch). */
+      fitViewport?: boolean
     }
   }
 }

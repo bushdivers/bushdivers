@@ -86,7 +86,10 @@ const emptyLegTime = (distance: number) =>
 </script>
 
 <template>
-  <section aria-labelledby="cargo-title" class="space-y-2">
+  <section
+    aria-labelledby="cargo-title"
+    class="flex flex-col gap-2 columns:min-h-0"
+  >
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <h2
         id="cargo-title"
@@ -126,7 +129,9 @@ const emptyLegTime = (distance: number) =>
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border bg-card shadow-card">
+    <div
+      class="overflow-hidden rounded-2xl border bg-card shadow-card columns:min-h-0 columns:overflow-y-auto"
+    >
       <div v-if="panel" class="relative border-b bg-surface-2 p-4">
         <Button
           variant="ghost"

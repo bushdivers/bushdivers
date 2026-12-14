@@ -8,8 +8,9 @@ import TopBar from '@/components/shell/TopBar.vue'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 
 // Layout props (setLayoutProps): fullBleed drops the page padding and
-// fills the viewport under the top bar.
-defineProps<{ fullBleed?: boolean }>()
+// fills the viewport under the top bar; fitViewport keeps the padding but
+// trims the bottom, for pages sized to the window (Dispatch).
+defineProps<{ fullBleed?: boolean; fitViewport?: boolean }>()
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user ?? null)
@@ -57,7 +58,7 @@ const scrolled = computed(() => scrollY.value > 0)
       <main v-if="fullBleed" id="main" class="relative h-[calc(100dvh-3rem)]">
         <slot />
       </main>
-      <div v-else class="px-5 pb-12 lg:px-8">
+      <div v-else :class="['px-5 lg:px-8', fitViewport ? 'pb-4' : 'pb-12']">
         <main id="main" class="mx-auto max-w-[1340px]">
           <slot />
         </main>

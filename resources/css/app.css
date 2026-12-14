@@ -3,6 +3,9 @@
 
 /* Dark mode is a class on <html>: th-light / th-dark (see DESIGN.md). */
 @custom-variant dark (&:where(.th-dark, .th-dark *));
+/* Wide and tall enough for side-by-side columns that scroll on their own
+   (Dispatch). Smaller windows scroll the page instead. */
+@custom-variant columns (@media (width >= 80rem) and (height >= 40rem));
 
 /*
  * Design tokens. Names and values come straight from DESIGN.md.

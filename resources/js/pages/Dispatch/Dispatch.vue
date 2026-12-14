@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Head, useForm, useHttp, usePage } from '@inertiajs/vue3'
+import {
+  Head,
+  setLayoutProps,
+  useForm,
+  useHttp,
+  usePage,
+} from '@inertiajs/vue3'
 import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
@@ -46,6 +52,10 @@ const props = defineProps<{
   suggestions: Suggestion[]
   nearestWork?: NearestWork | null
 }>()
+
+// On wide, tall windows the page fits the window and each column scrolls
+// on its own (the `columns` variant); otherwise the page scrolls.
+setLayoutProps({ fitViewport: true })
 
 const page = usePage()
 const userId = computed(() => page.props.auth.user?.id ?? 0)
@@ -248,10 +258,11 @@ if (props.lastPirep) {
 <template>
   <Head title="Dispatch" />
 
-  <div class="space-y-4">
+  <div class="flex flex-col gap-4 columns:h-[calc(100dvh-4rem)]">
     <RouteHeader
       v-model:flight-type="flightType"
       v-model:tour-id="tourId"
+      class="shrink-0"
       :departure="airport"
       :destination="destination"
       :destination-info="destinationInfo"
@@ -264,7 +275,7 @@ if (props.lastPirep) {
     />
 
     <div
-      class="grid items-start gap-4 lg:grid-cols-[minmax(240px,280px)_1fr] xl:grid-cols-[minmax(240px,280px)_1fr_300px]"
+      class="grid items-start gap-4 lg:grid-cols-[minmax(240px,280px)_1fr] xl:grid-cols-[minmax(240px,280px)_1fr_300px] columns:min-h-0 columns:flex-1 columns:grid-rows-[minmax(0,1fr)] columns:items-stretch"
     >
       <AircraftPicker
         v-model:selected="selected"
@@ -300,6 +311,7 @@ if (props.lastPirep) {
     </div>
 
     <DispatchFooter
+      class="shrink-0"
       :checks="checks"
       :pay="pay"
       :processing="form.processing"
