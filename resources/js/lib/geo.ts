@@ -21,6 +21,17 @@ export function bearing(from: LatLon, to: LatLon): number {
   return (Math.round(degrees(Math.atan2(y, x))) + 360) % 360
 }
 
+/** Great-circle distance between two points, in whole nautical miles. */
+export function distance(from: LatLon, to: LatLon): number {
+  const φ1 = rad(Number(from.lat))
+  const φ2 = rad(Number(to.lat))
+  const Δφ = φ2 - φ1
+  const Δλ = rad(Number(to.lon) - Number(from.lon))
+  const h =
+    Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2
+  return Math.round(2 * EARTH_RADIUS_NM * Math.asin(Math.sqrt(h)))
+}
+
 /** The point a distance away on a bearing, as [lon, lat]. */
 export function destination(
   from: LatLon,

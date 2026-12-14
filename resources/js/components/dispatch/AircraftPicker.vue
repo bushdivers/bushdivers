@@ -19,6 +19,7 @@ import {
   defaultVariant,
   fuelName,
   needsMaintenance,
+  sourceBadge,
   sourceOf,
 } from './dispatch'
 
@@ -35,12 +36,6 @@ const selected = defineModel<DispatchAircraft | null>('selected', {
   required: true,
 })
 const variant = defineModel<Variant | null>('variant', { required: true })
-
-const sourceBadge = {
-  fleet: { label: 'Fleet', class: 'bg-info-soft text-info' },
-  owned: { label: 'Owned', class: 'bg-primary-soft text-primary-text' },
-  rental: { label: 'Rental', class: 'bg-warn-soft text-warn' },
-}
 
 const conditionBar = (condition: number) =>
   condition >= 85

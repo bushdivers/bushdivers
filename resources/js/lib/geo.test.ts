@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bearing, destination, rangeRing } from './geo'
+import { bearing, destination, distance, rangeRing } from './geo'
 
 describe('geo', () => {
   const jacksons = { lat: '-9.44028', lon: '147.21861' }
@@ -11,6 +11,14 @@ describe('geo', () => {
     expect(bearing({ lat: 0, lon: 0 }, { lat: 0, lon: -1 })).toBe(270)
     // Jacksons (AYPY) to Girua (AYGR): north-east.
     expect(bearing(jacksons, { lat: -8.80886, lon: 148.3065 })).toBe(60)
+  })
+
+  it('gives the great-circle distance in nautical miles', () => {
+    // One degree of latitude is 60 nm.
+    expect(distance({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBe(60)
+    expect(distance(jacksons, jacksons)).toBe(0)
+    // Jacksons (AYPY) to Girua (AYGR).
+    expect(distance(jacksons, { lat: -8.80886, lon: 148.3065 })).toBe(75)
   })
 
   it('finds the point a distance away on a bearing', () => {

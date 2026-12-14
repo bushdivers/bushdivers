@@ -73,6 +73,15 @@ One leg from the pilot's airport (`Dispatch/Dispatch`), in the app shell.
 - **Scrolling:** from 1280px wide and 640px tall (the `columns` Tailwind variant), the page fits the window (`setLayoutProps({ fitViewport: true })`): the route header and footer stay put and each column scrolls on its own under its heading (the cargo toolbar stays with the heading). Smaller windows scroll the page as usual. Use the same rule for other pages with side-by-side working columns.
 - **Footer** (sticky to the bottom of the window): the checklist (Aircraft, Destination, Cargo, Fuel, Weight; good check when done, danger cross with the reason when something is wrong), Est. pay in good mono (contracts delivered on this flight only) and the page's one accent button. Until everything is done the button is disabled and says what's next ("Add destination").
 
+### Active dispatch
+
+The filed flight (`Dispatch/ActiveDispatch`), shown at Dispatch until it's flown or cancelled. Read-only, in the same look:
+
+- **Route header**: eyebrow "Dispatch · active flight" with a status badge (info **Filed**, good **In flight**) and an accent-tint tour badge, then the same from / route line / to as Dispatch.
+- **On board** (list card): title, destination and load in mono, pay in good. Cargo going further says it's unloaded at the destination, to go on later. A deadhead says it's flying empty.
+- **Aircraft** card: registration, source badge, type, variant and fuel loaded, then the takeoff weight bar (`TakeoffWeight`, shared with Dispatch).
+- **Next** card: Est. pay, what to do now (start Bush Tracker, or a link to the Live map once in flight; the page doesn't poll), an outline "Submit a manual pirep" and a danger ghost "Cancel dispatch" that asks first in an AlertDialog whose confirm button is danger.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

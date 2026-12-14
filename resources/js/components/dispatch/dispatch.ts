@@ -114,6 +114,16 @@ export interface Suggestion {
 export const sourceOf = (ac: DispatchAircraft, userId: number): AircraftKind =>
   aircraftKind(ac, userId)
 
+/** How each aircraft source is labelled (DESIGN.md status colours). */
+export const sourceBadge: Record<
+  AircraftKind,
+  { label: string; class: string }
+> = {
+  fleet: { label: 'Fleet', class: 'bg-info-soft text-info' },
+  owned: { label: 'Owned', class: 'bg-primary-soft text-primary-text' },
+  rental: { label: 'Rental', class: 'bg-warn-soft text-warn' },
+}
+
 /** The variant to start with: the aircraft's own, else the default. */
 export function defaultVariant(ac: DispatchAircraft): Variant | null {
   const variants = ac.fleet.variants
@@ -435,7 +445,7 @@ export function checklist(s: DispatchState): Check[] {
 
 /** Pay for the contracts delivered on this flight (to its destination). */
 export function estimatedPay(
-  cargo: DispatchContract[],
+  cargo: Pick<DispatchContract, 'arr_airport' | 'contract_value'>[],
   destination: string
 ): number {
   return cargo

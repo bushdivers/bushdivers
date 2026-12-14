@@ -3,10 +3,9 @@ import { TriangleAlert } from '@lucide/vue'
 import { computed } from 'vue'
 
 import type { AirportInfo } from '@/components/airport/airport'
-import LoadBar, { type LoadPart } from '@/components/LoadBar.vue'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { count, gal, lb, money } from '@/lib/format'
+import { gal, money } from '@/lib/format'
 
 import {
   type DispatchAircraft,
@@ -17,8 +16,8 @@ import {
   fuelCost,
   fuelName,
   suggestedFuel,
-  weightProblems,
 } from './dispatch'
+import TakeoffWeight from './TakeoffWeight.vue'
 
 /**
  * Fuel to load, against the plan for the leg (taxi, trip, reserve), and the
@@ -62,22 +61,6 @@ const landing = computed(() =>
 )
 const belowMinimum = computed(
   () => props.plan !== null && fuel.value < props.plan.minimum
-)
-
-const parts = computed<LoadPart[]>(() => {
-  const t = props.takeoff
-  if (!t) return []
-  return [
-    { label: 'Empty', value: t.empty, class: 'bg-muted-foreground' },
-    { label: 'Pilot', value: t.pilot, class: 'bg-foreground-2' },
-    { label: 'Cargo', value: t.cargo, class: 'bg-primary' },
-    { label: 'Fuel', value: t.fuel, class: 'bg-info' },
-  ]
-})
-const problems = computed(() =>
-  props.variant && props.takeoff
-    ? weightProblems(props.variant, props.takeoff, props.pax)
-    : []
 )
 </script>
 
@@ -185,45 +168,13 @@ const problems = computed(() =>
         </div>
 
         <!-- Weight -->
-        <div v-if="takeoff" class="space-y-3 border-t p-4">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="text-sm font-semibold">Takeoff weight</span>
-            <span
-              :class="[
-                'font-mono text-sm font-semibold',
-                takeoff.total > takeoff.max ? 'text-danger' : '',
-              ]"
-            >
-              {{ count(takeoff.total) }} /
-              {{ lb(takeoff.max) }}
-            </span>
-          </div>
-          <LoadBar :parts="parts" :max="takeoff.max" label="Takeoff weight" />
-          <ul
-            class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-xs text-foreground-2"
-          >
-            <li
-              v-for="part in parts"
-              :key="part.label"
-              class="flex items-center gap-1.5"
-            >
-              <span
-                :class="['size-2 rounded-xs', part.class]"
-                aria-hidden="true"
-              />
-              {{ part.label }} {{ count(part.value) }}
-            </li>
-          </ul>
-          <ul v-if="problems.length" class="space-y-1">
-            <li
-              v-for="problem in problems"
-              :key="problem"
-              class="text-sm font-semibold text-danger"
-            >
-              {{ problem }}
-            </li>
-          </ul>
-        </div>
+        <TakeoffWeight
+          v-if="takeoff && variant"
+          class="border-t p-4"
+          :takeoff="takeoff"
+          :variant="variant"
+          :pax="pax"
+        />
       </template>
     </div>
   </section>

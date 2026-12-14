@@ -10,7 +10,9 @@ use App\Models\Enums\AircraftStatus;
 use App\Models\Enums\FuelType;
 use App\Models\Enums\PirepState;
 use App\Models\Fleet;
+use App\Models\FleetVariant;
 use App\Models\Pirep;
+use App\Models\PirepCargo;
 use App\Models\Tour;
 use App\Models\TourUser;
 use App\Models\User;
@@ -236,6 +238,42 @@ class ShowDispatchTest extends TestCase
                 ->has('pirep')
                 ->has('cargo')
                 ->has('aircraft')
+        );
+    }
+
+    public function test_active_dispatch_sends_the_route_variant_and_load(): void
+    {
+        $variant = FleetVariant::factory()->create(['fleet_id' => $this->fleet->id]);
+        $pirep = Pirep::factory()->create([
+            'user_id' => $this->user->id,
+            'aircraft_id' => $this->aircraft->id,
+            'fleet_variant_id' => $variant->id,
+            'departure_airport_id' => $this->origin->id,
+            'arrival_airport_id' => $this->destination->id,
+            'state' => PirepState::DISPATCH,
+            'planned_fuel' => 40,
+        ]);
+        $passengers = Contract::factory()->create([
+            'dep_airport_id' => $this->origin->id,
+            'current_airport_id' => $this->origin->id,
+            'arr_airport_id' => $this->destination->id,
+            'cargo_type' => 2,
+            'cargo_qty' => 2,
+            'active_pirep' => $pirep->id,
+        ]);
+        PirepCargo::factory()->create(['pirep_id' => $pirep->id, 'contract_cargo_id' => $passengers->id]);
+
+        $this->actingAs($this->user)->get('/dispatch')->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->component('Dispatch/ActiveDispatch')
+                ->where('pirep.dep_airport.identifier', 'YSSY')
+                ->where('pirep.arr_airport.identifier', 'YMML')
+                ->where('pirep.variant.id', $variant->id)
+                ->where('aircraft.fleet.fuel_type', FuelType::AVGAS)
+                ->has('cargo', 1)
+                ->where('cargo.0.arr_airport.identifier', 'YMML')
+                ->where('passengerCount', 2)
+                ->etc()
         );
     }
 
