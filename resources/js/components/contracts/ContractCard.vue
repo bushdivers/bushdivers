@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useHttp } from '@inertiajs/vue3'
-import { X } from '@lucide/vue'
+import { Link, useHttp } from '@inertiajs/vue3'
+import { CircleAlert, CircleCheck, X } from '@lucide/vue'
 import { computed, watch } from 'vue'
 
 import {
@@ -13,12 +13,23 @@ import MetarSummary from '@/components/airport/MetarSummary.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { deg, ft, money, nm, timeLeft } from '@/lib/format'
+import { dispatch } from '@/routes'
 import { metar as metarRoute } from '@/routes/airport'
 
 import { type Contract, contractTitle, isPassenger, loadText } from './contract'
 
-/** A picked contract: route, load, pay, the destination, and Take. */
-const props = defineProps<{ contract: Contract; now: Date }>()
+/**
+ * A picked contract: route, load, pay, the destination, and Take. After
+ * Take it confirms (`taken`, with Dispatch next) or says why it didn't work
+ * (`failed`, with Try again when the contract is still free).
+ */
+const props = defineProps<{
+  contract: Contract
+  now: Date
+  state?: 'taken' | 'failed'
+  message?: string
+  canRetry?: boolean
+}>()
 defineEmits<{ close: []; take: [id: number] }>()
 
 const destination = computed(() => props.contract.arr_airport)
@@ -62,6 +73,23 @@ const runway = computed(() => {
 
 <template>
   <section :aria-labelledby="`contract-${contract.id}`" class="space-y-4 p-4">
+    <div role="status" aria-live="polite">
+      <p
+        v-if="state === 'taken'"
+        class="flex items-center gap-2 rounded-lg bg-good-soft px-3 py-2 text-sm font-semibold text-good"
+      >
+        <CircleCheck class="size-4 shrink-0" aria-hidden="true" />
+        Added to My contracts
+      </p>
+      <p
+        v-else-if="state === 'failed'"
+        class="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm font-semibold text-danger"
+      >
+        <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {{ message }}
+      </p>
+    </div>
+
     <header class="flex items-start justify-between gap-3">
       <div class="min-w-0 space-y-1.5">
         <Badge
@@ -157,11 +185,27 @@ const runway = computed(() => {
       <FuelOffers :airport="destination" />
     </div>
 
+    <div v-if="state === 'taken'" class="flex gap-2">
+      <Button
+        as-child
+        class="h-10 flex-1 cursor-pointer text-[15px] font-semibold"
+      >
+        <Link :href="dispatch()" prefetch="click">Dispatch</Link>
+      </Button>
+      <Button
+        variant="outline"
+        class="h-10 cursor-pointer"
+        @click="$emit('close')"
+      >
+        Keep browsing
+      </Button>
+    </div>
     <Button
+      v-else-if="state !== 'failed' || canRetry"
       class="h-10 w-full cursor-pointer text-[15px] font-semibold"
       @click="$emit('take', contract.id)"
     >
-      Take contract
+      {{ state === 'failed' ? 'Try again' : 'Take contract' }}
     </Button>
   </section>
 </template>

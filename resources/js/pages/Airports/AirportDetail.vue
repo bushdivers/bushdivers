@@ -81,17 +81,38 @@ watch(selected, (c) => {
   if (!c) selectedId.value = null
 })
 
+// After Take, the card stays on that contract (now gone from the list) to
+// confirm it, or to say why it didn't work.
+interface TakeOutcome {
+  contract: Contract
+  state: 'taken' | 'failed'
+  message?: string
+}
+const outcome = ref<TakeOutcome | null>(null)
+const cardContract = computed(() => outcome.value?.contract ?? selected.value)
+const canRetry = computed(
+  () =>
+    outcome.value !== null &&
+    props.contracts.some((c) => c.id === outcome.value!.contract.id)
+)
+
 function select(id: number | null) {
+  outcome.value = null
   selectedId.value = id === selectedId.value ? null : id
 }
 function selectDestination(airportId: number) {
+  outcome.value = null
   selectedId.value =
     shown.value.find((c) => c.arr_airport_id === airportId)?.id ?? null
+}
+function closeCard() {
+  outcome.value = null
+  selectedId.value = null
 }
 // Escape in a toolbar popover only closes the popover.
 onKeyStroke('Escape', (event) => {
   if ((event.target as Element | null)?.closest('[role="dialog"]')) return
-  selectedId.value = null
+  closeCard()
 })
 
 // --- Server actions ---------------------------------------------------------
@@ -118,9 +139,17 @@ watch(
   { immediate: true }
 )
 
-// Taking almost always works: drop it from the list at once. Inertia puts
-// it back if the request fails; the flash toast says what happened.
+// Taking almost always works: confirm at once and drop it from the list.
+// If the request fails, Inertia puts it back and the card says so; if
+// another pilot got there first, the server's flash error explains.
 function takeContract(id: number) {
+  const contract = cardContract.value
+  if (!contract) return
+  outcome.value = { contract, state: 'taken' }
+  selectedId.value = null
+  const failed = (message: string) => {
+    outcome.value = { contract, state: 'failed', message }
+  }
   router.post(
     take.url(id),
     {},
@@ -131,6 +160,12 @@ function takeContract(id: number) {
       optimistic: (current) => ({
         contracts: (current.contracts as Contract[]).filter((c) => c.id !== id),
       }),
+      onSuccess: (page) => {
+        const error = page.props.flash?.error
+        if (error) failed(error)
+      },
+      onHttpException: () => failed("Couldn't take this contract. Try again."),
+      onNetworkError: () => failed("Couldn't reach Bush Divers. Try again."),
     }
   )
 }
@@ -204,7 +239,7 @@ const key = computed(() => {
     <ContractsMap
       :airport="airport"
       :contracts="shown"
-      :selected="selected"
+      :selected="cardContract"
       :max-distance="filters.maxDistance"
       :layers="layers"
       :aircraft="aircraft"
@@ -285,11 +320,14 @@ const key = computed(() => {
   <div
     class="absolute inset-x-3 bottom-3 flex max-h-[45%] flex-col overflow-hidden rounded-2xl border bg-card shadow-card md:inset-x-auto md:top-4 md:bottom-auto md:left-4 md:max-h-[calc(100%-2rem)] md:w-[360px]"
   >
-    <div v-if="selected && !wide" class="overflow-y-auto">
+    <div v-if="cardContract && !wide" class="overflow-y-auto">
       <ContractCard
-        :contract="selected"
+        :contract="cardContract"
         :now="now"
-        @close="selectedId = null"
+        :state="outcome?.state"
+        :message="outcome?.message"
+        :can-retry="canRetry"
+        @close="closeCard"
         @take="takeContract"
       />
     </div>
@@ -313,11 +351,14 @@ const key = computed(() => {
     class="absolute top-4 right-14 max-h-[calc(100%-5rem)] w-[300px] overflow-y-auto rounded-2xl border bg-card shadow-card"
   >
     <ContractCard
-      v-if="selected"
-      :key="selected.id"
-      :contract="selected"
+      v-if="cardContract"
+      :key="cardContract.id"
+      :contract="cardContract"
       :now="now"
-      @close="selectedId = null"
+      :state="outcome?.state"
+      :message="outcome?.message"
+      :can-retry="canRetry"
+      @close="closeCard"
       @take="takeContract"
     />
     <AirportCard v-else :airport="airport" :metar="metar" />
