@@ -46,7 +46,7 @@ Every map uses `BaseMap` (`components/map`): maplibre on OpenFreeMap's positron 
 - Aircraft markers: a white (surface) disc with the plane icon rotated to the heading, coloured by phase: on ground `--text-3`, climb `--info`, cruise `--accent`, descent `--warn`. Selected: larger with a ring; the rest fade to 40%.
 - Routes: flown solid 3px, still to fly dashed 1.75px, in the flight's phase colour. Airports: a ring in `--chart-ink` with the ICAO in bold.
 - A key along the bottom explains the colours and lines.
-- Page tools (weather, filters, layers) go in the map's control column, under zoom and fullscreen, through `BaseMap`'s `controls` slot: 29px icon buttons in the same surface card. Each opens a popover to its left; one at a time. An open tool's button is tinted accent.
+- Page tools (weather, filters, layers) sit in a toolbar card at the top centre of the free map area, between the panels: 32px buttons with icon and label, icons only (with tooltips) below 1440px wide. Each opens a popover below it; one at a time. An open tool's button is tinted accent.
 - Map layer colours come from base tokens only: maplibre can't read the derived `color-mix()` ones (`--accent-soft`, `--accent-text`, the dark `-soft` tints).
 
 ### Find contracts
@@ -54,10 +54,10 @@ Every map uses `BaseMap` (`components/map`): maplibre on OpenFreeMap's positron 
 The airport page (`Airports/AirportDetail`), on the Maps layout above.
 
 - **Left panel:** an ICAO search, the airport line (`AYPY · Jacksons · 9,022 ft asphalt`), the count with any limits ("19 of 50 contracts · within 100 nm"), the type chips (Cargo + pax / Cargo / Passengers), then contract rows: title and pay, then destination, distance, load and time left in mono. Under 24 hours left is warn text. The picked row gets the accent tint and a 3px accent bar.
-- **Right card** (300px, top right, left of the controls; hidden on phones): the airport (name, ICAO and country, runway and elevation, tags, wind/visibility/QNH and the raw METAR, fuel here). With a contract picked it shows the contract instead: type badge, title, route, distance and heading, load, pay (good), expiry, the destination (runway, weather, fuel) and **Take contract**, the page's one accent button. On phones the contract replaces the list in the bottom sheet.
+- **Right card** (300px, top right, left of the zoom buttons; hidden on phones): the airport (name, ICAO and country, runway and elevation, tags, wind/visibility/QNH and the raw METAR, fuel here). With a contract picked it shows the contract instead: type badge, title, route, distance and heading, load, pay (good), expiry, the destination (runway, weather, fuel) and **Take contract**, the page's one accent button. On phones the contract replaces the list in the bottom sheet.
 - **Map:** the departure airport is an accent disc with a surface ring. Each destination is a surface ring in `--text` with its ICAO and, in accent, how many contracts go there; clicking one picks its first contract. Dashed `--chart-ink` lines join them to the departure. A picked contract is a solid 3px accent line with a `29 NM · 051°` label card at its midpoint; other destinations fade to 35%.
 - **Range ring:** a max distance limit is drawn as a dashed `--chart-ink` circle labelled with the distance at its north point, and the map fits to it. No limit, no ring.
-- **Tools:** Weather (the full METAR), Nearby fuel (also drawn on the map as `--good` rings while open), Filters (max distance, max load with passengers at 170 lb, sort; a count badge shows active limits) and Map layers. Filters and layers are remembered in `localStorage`.
+- **Tools** (the top-centre toolbar): Weather (the full METAR), Nearby fuel (also drawn on the map as `--good` rings while open), Filters (max distance, max load with passengers at 170 lb, sort; a count badge shows active limits) and Map layers. Filters and layers are remembered in `localStorage`.
 - **Layers:** fleet aircraft `--info`, my aircraft `--accent`, rentals `--warn` (surface discs with the plane icon); my contracts `--good` lines, shared contracts `--chart-ink` lines.
 
 ## Design system

@@ -139,11 +139,17 @@ function takeContract(id: number) {
 
 type Tool = 'weather' | 'fuel' | 'filters' | 'layers'
 const openTool = ref<Tool | null>(null)
-const tools: { id: Tool; label: string; icon: Component }[] = [
-  { id: 'weather', label: 'Weather', icon: CloudSun },
-  { id: 'fuel', label: 'Nearby fuel', icon: Fuel },
-  { id: 'filters', label: 'Filters', icon: SlidersHorizontal },
-  { id: 'layers', label: 'Map layers', icon: Layers },
+// Labels show from 1440px wide; below that, icons with tooltips.
+const tools: { id: Tool; label: string; title: string; icon: Component }[] = [
+  { id: 'weather', label: 'Weather', title: 'Weather', icon: CloudSun },
+  { id: 'fuel', label: 'Fuel', title: 'Nearby fuel', icon: Fuel },
+  {
+    id: 'filters',
+    label: 'Filters',
+    title: 'Filters',
+    icon: SlidersHorizontal,
+  },
+  { id: 'layers', label: 'Layers', title: 'Map layers', icon: Layers },
 ]
 const filterCount = computed(() => activeFilterCount(filters.value))
 
@@ -208,56 +214,71 @@ const key = computed(() => {
       :padding="padding"
       @select="select"
       @select-destination="selectDestination"
+    />
+  </div>
+
+  <!-- Map tools: top centre, between the panels. -->
+  <div
+    class="pointer-events-none absolute inset-x-3 top-4 flex justify-center md:right-[352px] md:left-[376px]"
+  >
+    <div
+      class="pointer-events-auto flex gap-0.5 rounded-xl border bg-card p-1 shadow-card"
+      role="toolbar"
+      aria-label="Map tools"
     >
-      <template #controls>
-        <Popover
-          v-for="tool in tools"
-          :key="tool.id"
-          :open="openTool === tool.id"
-          @update:open="(open) => (openTool = open ? tool.id : null)"
-        >
-          <PopoverTrigger as-child>
-            <button
-              type="button"
-              class="relative"
-              :aria-label="tool.label"
-              :title="tool.label"
-            >
-              <component :is="tool.icon" class="mx-auto size-4" />
-              <span
-                v-if="tool.id === 'filters' && filterCount > 0"
-                class="absolute -top-1 -left-1 grid size-4 place-items-center rounded-full bg-primary font-mono text-[10px] font-bold text-primary-foreground"
-                aria-hidden="true"
-              >
-                {{ filterCount }}
-              </span>
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="left"
-            align="start"
-            :side-offset="10"
-            class="max-h-[70vh] w-80 overflow-y-auto rounded-2xl shadow-card"
+      <Popover
+        v-for="tool in tools"
+        :key="tool.id"
+        :open="openTool === tool.id"
+        @update:open="(open) => (openTool = open ? tool.id : null)"
+      >
+        <PopoverTrigger as-child>
+          <button
+            type="button"
+            :aria-label="tool.label"
+            :title="tool.title"
+            :class="[
+              'flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              openTool === tool.id
+                ? 'bg-primary-soft text-primary-text'
+                : 'text-foreground-2 hover:bg-sunken',
+            ]"
           >
-            <WeatherPanel
-              v-if="tool.id === 'weather'"
-              :metar="metar"
-              :icao="airport.identifier"
-            />
-            <FuelPanel
-              v-else-if="tool.id === 'fuel'"
-              :airport="airport"
-              :fuel="fuel"
-            />
-            <ContractFiltersPanel
-              v-else-if="tool.id === 'filters'"
-              v-model="filters"
-            />
-            <MapLayersPanel v-else v-model="layers" />
-          </PopoverContent>
-        </Popover>
-      </template>
-    </ContractsMap>
+            <component :is="tool.icon" class="size-4" aria-hidden="true" />
+            <span class="hidden min-[1440px]:inline">{{ tool.label }}</span>
+            <span
+              v-if="tool.id === 'filters' && filterCount > 0"
+              class="grid size-4 place-items-center rounded-full bg-primary font-mono text-[10px] font-bold text-primary-foreground"
+              aria-hidden="true"
+            >
+              {{ filterCount }}
+            </span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="bottom"
+          align="center"
+          :side-offset="8"
+          class="max-h-[70vh] w-80 overflow-y-auto rounded-2xl shadow-card"
+        >
+          <WeatherPanel
+            v-if="tool.id === 'weather'"
+            :metar="metar"
+            :icao="airport.identifier"
+          />
+          <FuelPanel
+            v-else-if="tool.id === 'fuel'"
+            :airport="airport"
+            :fuel="fuel"
+          />
+          <ContractFiltersPanel
+            v-else-if="tool.id === 'filters'"
+            v-model="filters"
+          />
+          <MapLayersPanel v-else v-model="layers" />
+        </PopoverContent>
+      </Popover>
+    </div>
   </div>
 
   <!-- Contracts: top left on wider screens, a bottom sheet on phones. -->
@@ -286,7 +307,7 @@ const key = computed(() => {
     />
   </div>
 
-  <!-- The airport, or the picked contract: top right, left of the controls. -->
+  <!-- The airport, or the picked contract: top right, left of the zoom. -->
   <div
     v-if="wide"
     class="absolute top-4 right-14 max-h-[calc(100%-5rem)] w-[300px] overflow-y-auto rounded-2xl border bg-card shadow-card"

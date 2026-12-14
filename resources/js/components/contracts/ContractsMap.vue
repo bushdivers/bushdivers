@@ -47,8 +47,6 @@ const props = defineProps<{
   padding: Required<PaddingOptions>
 }>()
 
-defineSlots<{ controls(): unknown }>()
-
 const emit = defineEmits<{
   select: [id: number | null]
   selectDestination: [airportId: number]
@@ -487,7 +485,5 @@ onBeforeUnmount(() => {
     :zoom="7"
     @ready="onReady"
     @styleload="addLayers"
-  >
-    <template #controls><slot name="controls" /></template>
-  </BaseMap>
+  />
 </template>
