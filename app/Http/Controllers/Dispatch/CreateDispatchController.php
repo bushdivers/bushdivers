@@ -16,6 +16,7 @@ use App\Models\FleetVariant;
 use App\Models\Pirep;
 use App\Models\PirepCargo;
 use App\Models\Rental;
+use App\Services\Dispatch\CalcFuelCost;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class CreateDispatchController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request, AddUserTransaction $addUserTransaction, AddAirlineTransaction $addAirlineTransaction): RedirectResponse
+    public function __invoke(Request $request, AddUserTransaction $addUserTransaction, AddAirlineTransaction $addAirlineTransaction, CalcFuelCost $calcFuelCost): RedirectResponse
     {
         // check aircraft is available
         $isRental = false;
@@ -134,13 +135,14 @@ class CreateDispatchController extends Controller
         }
 
         if ($actualFuelAdded != 0.0) {
-            // charge fuel
+            // charge fuel at this airport's price (never a price sent by the browser)
+            $fuelCost = $calcFuelCost->execute($currentLocation, $aircraft->fleet->fuel_type, $actualFuelAdded);
             if ($isRental) {
-                $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$request->fuel_price);
+                $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$fuelCost);
             } elseif ($aircraft->owner_id != 0) {
-                $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$request->fuel_price);
+                $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$fuelCost);
             } else {
-                $addAirlineTransaction->execute(AirlineTransactionTypes::FuelFees, -$request->fuel_price, 'Fuel '.$actualFuelAdded.' at '.Auth::user()->location->identifier, null, 'debit');
+                $addAirlineTransaction->execute(AirlineTransactionTypes::FuelFees, -$fuelCost, 'Fuel '.$actualFuelAdded.' at '.Auth::user()->location->identifier, null, 'debit');
             }
             // decrement fuel from airport
             $currentLocation->adjustFuel($aircraft->fleet->fuel_type, (int)round(-$actualFuelAdded));

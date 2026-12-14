@@ -4,6 +4,7 @@ namespace Tests\Feature\Dispatch;
 
 use App\Models\Aircraft;
 use App\Models\Airport;
+use App\Models\Contract;
 use App\Models\Enums\AircraftState;
 use App\Models\Enums\AircraftStatus;
 use App\Models\Enums\FuelType;
@@ -376,5 +377,37 @@ class ShowDispatchTest extends TestCase
                     return collect($suggestions)->where('type', 'fuel')->isEmpty();
                 })
         );
+    }
+
+    public function test_nearest_work_is_the_closest_other_airport_with_contracts(): void
+    {
+        $this->origin->update(['lat' => 10, 'lon' => 10]);
+        $near = Airport::factory()->create(['identifier' => 'NEAR', 'lat' => 10, 'lon' => 11]);
+        $far = Airport::factory()->create(['identifier' => 'FARR', 'lat' => 10, 'lon' => 12]);
+
+        Contract::factory()->count(2)->create(['dep_airport_id' => $near->id, 'arr_airport_id' => $this->destination->id]);
+        Contract::factory()->create(['dep_airport_id' => $far->id, 'arr_airport_id' => $this->destination->id]);
+        // Taken work doesn't count.
+        Contract::factory()->create(['dep_airport_id' => $near->id, 'arr_airport_id' => $this->destination->id, 'is_available' => false]);
+
+        $this->actingAs($this->user)->get('/dispatch')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('nearestWork')
+                ->loadDeferredProps(fn (AssertableInertia $reload) => $reload
+                    ->where('nearestWork.airport.identifier', 'NEAR')
+                    ->where('nearestWork.contracts', 2)
+                    ->where('nearestWork.distance', 59)));
+    }
+
+    public function test_nearest_work_is_null_when_nothing_is_in_range(): void
+    {
+        $this->origin->update(['lat' => 10, 'lon' => 10]);
+        $remote = Airport::factory()->create(['lat' => 10, 'lon' => 40]);
+        Contract::factory()->create(['dep_airport_id' => $remote->id, 'arr_airport_id' => $this->destination->id]);
+
+        $this->actingAs($this->user)->get('/dispatch')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->loadDeferredProps(fn (AssertableInertia $reload) => $reload
+                    ->where('nearestWork', null)));
     }
 }

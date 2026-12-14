@@ -28,22 +28,25 @@ export interface Contract {
 /** Matches `App\Models\Enums\WeightConsts::PERSON_WEIGHT`. */
 export const PERSON_WEIGHT_LB = 170
 
-export const isPassenger = (c: Contract) => c.cargo_type === 2
+/** The fields that say what a contract carries. */
+type Lading = Pick<Contract, 'cargo_type' | 'cargo' | 'cargo_qty' | 'payload'>
+
+export const isPassenger = (c: Pick<Lading, 'cargo_type'>) => c.cargo_type === 2
 
 /** `Building materials`, or `5 Tourists` for passengers. */
-export function contractTitle(c: Contract): string {
+export function contractTitle(c: Lading): string {
   return isPassenger(c) ? `${Number(c.cargo_qty)} ${c.cargo}` : c.cargo
 }
 
 /** Weight on board in lb, counting each passenger at the standard weight. */
-export function loadLb(c: Contract): number {
+export function loadLb(c: Lading): number {
   return isPassenger(c)
     ? Number(c.cargo_qty) * PERSON_WEIGHT_LB
     : Number(c.payload ?? c.cargo_qty)
 }
 
 /** What's on board, as people say it: `2,400 lb` or `3 pax`. */
-export function loadText(c: Contract): string {
+export function loadText(c: Lading): string {
   return isPassenger(c)
     ? `${count(c.cargo_qty)} pax`
     : lb(c.payload ?? c.cargo_qty)

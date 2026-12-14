@@ -6,6 +6,7 @@ use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Contract;
 use App\Models\Enums\FuelType;
+use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
 use App\Models\FleetVariant;
 use App\Models\Pirep;
@@ -311,5 +312,32 @@ class CreateDispatchTest extends TestCase
 
         $response = $this->actingAs($otherUser)->post(route('dispatch.create'), $otherBody);
         $response->assertSessionHas('error');
+    }
+
+    public function test_fuel_is_charged_at_the_airport_price_not_the_requested_one(): void
+    {
+        $this->aircraftOrigin->owner_id = $this->user->id;
+        $this->aircraftOrigin->save();
+
+        $this->origin->avgas_qty = 500;
+        $this->origin->avgas_price = 6.50;
+        $this->origin->save();
+
+        $response = $this->actingAs($this->user)->post(route('dispatch.create'), [
+            'aircraft' => $this->aircraftOrigin->registration,
+            'fleet_variant_id' => $this->variantOrigin->id,
+            'fuel' => 100,
+            'fuel_price' => 0.01,
+            'destination' => $this->destination->identifier,
+            'is_empty' => true,
+            'tour' => null,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('user_accounts', [
+            'user_id' => $this->user->id,
+            'type' => TransactionTypes::FlightFeesFuel,
+            'total' => -650.00,
+        ]);
     }
 }

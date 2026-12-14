@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import { Link, useHttp } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import { CircleAlert, CircleCheck, X } from '@lucide/vue'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 
-import {
-  type Metar,
-  categoryBadge,
-  runwaySurface,
-} from '@/components/airport/airport'
+import { categoryBadge, runwaySurface } from '@/components/airport/airport'
 import FuelOffers from '@/components/airport/FuelOffers.vue'
 import MetarSummary from '@/components/airport/MetarSummary.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useMetar } from '@/composables/useMetar'
 import { deg, ft, money, nm, timeLeft } from '@/lib/format'
 import { dispatch } from '@/routes'
-import { metar as metarRoute } from '@/routes/airport'
 
 import { type Contract, contractTitle, isPassenger, loadText } from './contract'
 
@@ -35,24 +31,7 @@ defineEmits<{ close: []; take: [id: number] }>()
 const destination = computed(() => props.contract.arr_airport)
 
 // The destination's weather, looked up when the contract changes.
-const weather = useHttp<Record<string, never>, { metar: Metar | null }>(
-  'get',
-  () => metarRoute.url(destination.value.identifier),
-  {}
-)
-watch(
-  () => destination.value.identifier,
-  () => {
-    weather.cancel()
-    weather.submit().catch(() => {
-      // Shown as "No weather report" below; nothing else to do.
-    })
-  },
-  { immediate: true }
-)
-const metar = computed(() =>
-  weather.processing ? undefined : (weather.response?.metar ?? null)
-)
+const metar = useMetar(() => destination.value.identifier)
 
 const stats = computed(() => [
   {

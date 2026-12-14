@@ -20,15 +20,27 @@ class GetAvailableContracts
      */
     public function execute(Airport $airport, User $user): Collection
     {
-        return Contract::with(['depAirport', 'currentAirport', 'arrAirport'])
+        return $this->query($user)
+            ->with(['depAirport', 'currentAirport', 'arrAirport'])
+            ->where('dep_airport_id', $airport->id)
+            ->orderBy('distance')
+            ->get();
+    }
+
+    /**
+     * Unexpired, untaken contracts to destinations the pilot can fly to,
+     * from any airport.
+     *
+     * @return Builder<Contract>
+     */
+    public function query(User $user): Builder
+    {
+        return Contract::query()
             ->whereHas('arrAirport', function (Builder $q) use ($user) {
                 /** @var Builder<Airport> $q */
                 return $q->forUser($user);
             })
-            ->where('dep_airport_id', $airport->id)
             ->where('is_available', true)
-            ->whereRaw('expires_at >= Now()')
-            ->orderBy('distance')
-            ->get();
+            ->whereRaw('expires_at >= Now()');
     }
 }

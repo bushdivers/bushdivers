@@ -13,6 +13,7 @@ use App\Models\Rental;
 use App\Models\Tour;
 use App\Models\TourUser;
 use App\Services\Aircraft\GetAvailableAircraft;
+use App\Services\Contracts\FindNearestWork;
 use App\Services\Dispatch\CalcCargoWeight;
 use App\Services\Dispatch\CalcFuelWeight;
 use App\Services\Dispatch\CalcPassengerCount;
@@ -33,7 +34,8 @@ class ShowDispatchController extends Controller
         CalcCargoWeight $calcCargoWeight,
         CalcPassengerCount $calcPassengerCount,
         CalcFuelWeight $calcFuelWeight,
-        GetAvailableAircraft $getAvailableAircraft
+        GetAvailableAircraft $getAvailableAircraft,
+        protected FindNearestWork $findNearestWork,
     ) {
         $this->calcCargoWeight = $calcCargoWeight;
         $this->calcPassengerCount = $calcPassengerCount;
@@ -98,12 +100,21 @@ class ShowDispatchController extends Controller
 
         $suggestions = $this->buildSuggestions($currentAirport, $lastPirep, $tours, Auth::user()->id);
 
-        return Inertia::render('Dispatch/Dispatch', ['cargo' => $cargo, 'aircraft' => $aircraft, 'airport' => $currentAirport, 'tours' => $tours, 'lastPirep' => $lastPirep, 'suggestions' => $suggestions]);
+        return Inertia::render('Dispatch/Dispatch', [
+            'cargo' => $cargo,
+            'aircraft' => $aircraft,
+            'airport' => $currentAirport,
+            'tours' => $tours,
+            'lastPirep' => $lastPirep,
+            'suggestions' => $suggestions,
+            // Only shown when there's no cargo here, so it doesn't hold up the page.
+            'nearestWork' => Inertia::defer(fn () => $this->findNearestWork->execute($currentAirport, Auth::user())),
+        ]);
     }
 
     /**
      * Find available cargo options
-     * @return array{cargoAtAirport: mixed, cargoElsewhere: mixed}
+     * @return array{cargoAtAirport: mixed}
      */
     protected function getCargoForDispatch(Airport $currentLocation, int $userId): array
     {
@@ -118,19 +129,7 @@ class ShowDispatchController extends Controller
             ->orderBy('arr_airport_id', 'asc')
             ->get();
 
-        $cargoElsewhere = Contract::with('currentAirport', 'arrAirport')
-            ->where('current_airport_id', '<>', $currentLocation->id)
-            ->where('is_completed', false)
-            ->where(function ($q) use ($userId) {
-                $q->where('is_shared', true)
-                    ->orWhere('user_id', $userId);
-            })
-            ->where('active_pirep', null)
-            ->orderBy('heading')
-            ->orderBy('arr_airport_id')
-            ->get();
-
-        return ['cargoAtAirport' => $cargoAtAirport, 'cargoElsewhere' => $cargoElsewhere];
+        return ['cargoAtAirport' => $cargoAtAirport];
     }
 
     /**

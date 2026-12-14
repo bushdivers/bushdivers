@@ -61,6 +61,17 @@ The airport page (`Airports/AirportDetail`), on the Maps layout above.
 - **Tools** (the top-centre toolbar): Weather (the full METAR), Nearby fuel (also drawn on the map as `--good` rings while open), Filters (max distance, max load with passengers at 170 lb, sort; a count badge shows active limits) and Map layers. Filters and layers are remembered in `localStorage`.
 - **Layers:** fleet aircraft `--info`, my aircraft `--accent`, rentals `--warn` (surface discs with the plane icon); my contracts `--info` and shared contracts `--chart-ink`, drawn as routes: a filled dot where the cargo is now, a ring at the destination, both labelled with the ICAO, and arrowheads along the line towards the destination.
 
+## Dispatch
+
+One leg from the pilot's airport (`Dispatch/Dispatch`), in the app shell.
+
+- **Route header** (card): eyebrow "Dispatch · next flight", a Standard / Tour toggle (with a tour picker on Tour), the departure ICAO in 32px mono with its name, flight category and wind, then the route line (`82 nm · 127° · 0:16 h`, solid accent once there's a destination, dashed `--border-strong` before) and the destination. With no destination it's a dashed ICAO field whose suggestions are the chosen cargo's destinations, then the previous departure, nearest base, tour checkpoint and fuel. Ticking the first cargo sets the destination.
+- **Three columns** from `xl` (two from `lg`, the fuel card under the cargo), each with a numbered 11px uppercase heading:
+  1. **Aircraft**: one card per aircraft (registration in mono, source badge, type, condition bar, fuel on board and capacity in mono). The picked card has an accent border; variants appear under it when there are several. Needs maintenance is a warn line, and forces Fly empty.
+  2. **Cargo**: Fly empty, "+ Custom contract" and a ⋯ menu (Create fuel cargo) above a list card. Rows: checkbox, title, then destination, distance, load and time left in mono (under 24 hours in warn), a fit badge (good **Fits**, warn **No room**, danger **Too heavy · Split**, which opens the split form under the row), pay in good, and a ⋯ menu (Split, Share, Remove from my contracts). A picked row gets the accent tint. Contracts to other airports aren't disabled: a ticked one says it's unloaded at the destination, to go on later. With nothing waiting: Fly empty, the nearest work (an accent-tinted card with Reposition) and Create a custom contract.
+  3. **Fuel & weight**: fuel to load (slider, gallons in mono), then taxi, trip, a 45 minute reserve, landing fuel and the cost to fill. Below the planned minimum is a warn line, never a block. "Set minimum + 15 min" fills to the plan. Takeoff weight is a load bar (empty `--text-3`, pilot `--text-2`, cargo accent, fuel info; hatched to the MTOW) with a legend in mono and any overweight reasons in danger text.
+- **Footer** (sticky to the bottom of the window): the checklist (Aircraft, Destination, Cargo, Fuel, Weight; good check when done, danger cross with the reason when something is wrong), Est. pay in good mono (contracts delivered on this flight only) and the page's one accent button. Until everything is done the button is disabled and says what's next ("Add destination").
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
@@ -107,7 +118,7 @@ Rules:
 - Cards: white surface, border and shadow. Lists inside cards use hairline row dividers. Card header: a bold 14px title with an accent "view all" link on the right.
 - Action cards: a 36px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
 - Status colours: good = fits or paid, warn = spare capacity or rental, info = fleet, accent tint = owned, danger = overweight or expired.
-- Load bars: one coloured block per contract, with a hatched pattern for empty space.
+- Load bars (`LoadBar`): one coloured block per part, with a hatched pattern (`bg-hatch`) for empty space, and a danger ring when over the limit.
 
 ## Sizing
 

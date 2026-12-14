@@ -197,6 +197,16 @@
   }
 }
 
+/* Empty space in load bars (DESIGN.md: hatched, not a flat fill). */
+@utility bg-hatch {
+  background-color: var(--sunken);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--border-strong) 0 1px,
+    transparent 1px 6px
+  );
+}
+
 /* Maplibre controls, in our tokens (BaseMap). */
 .maplibregl-ctrl-group {
   background: var(--surface);
