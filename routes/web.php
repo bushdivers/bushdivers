@@ -92,6 +92,10 @@ Route::middleware('auth')->group(function () {
         ->name('airport.metar');
     Route::post('/contracts/{contract}/take', \App\Http\Controllers\Contracts\TakeContractController::class)
         ->name('contracts.take');
+    Route::post('/contracts/{contract}/share', \App\Http\Controllers\Contracts\ShareContractController::class)
+        ->name('contracts.share');
+    Route::post('/contracts/{contract}/release', \App\Http\Controllers\Contracts\ReleaseContractController::class)
+        ->name('contracts.release');
 
     Route::middleware('role:airport_manager')->group(function () {
         Route::post('/airports/maintenance/rename', \App\Http\Controllers\Airports\RenameAirportController::class)

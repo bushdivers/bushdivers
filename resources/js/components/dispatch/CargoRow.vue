@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Slider } from '@/components/ui/slider'
 import { count, money, nm, timeLeft } from '@/lib/format'
-import { bid, share, split } from '@/routes/contracts'
+import { release, share, split } from '@/routes/contracts'
 
 import {
   type DispatchContract,
@@ -67,12 +67,24 @@ const tags = computed(() =>
     c.value.is_fuel && 'Fuel',
   ].filter(Boolean)
 )
-const canGiveBack = computed(
+// Only the pilot's own contracts can be shared or given back.
+const isMine = computed(
   () => !c.value.is_shared && c.value.user_id === userId.value
 )
 
 // --- Server actions ------------------------------------------------------------
 
+// Share and give back answer with a flash message, like Take does.
+function post(route: typeof share | typeof release) {
+  if (checked.value) checked.value = false
+  router.post(
+    route(c.value.id),
+    {},
+    { preserveScroll: true, preserveState: true }
+  )
+}
+
+// Split answers with JSON, so it goes over useHttp.
 const request = useHttp<Record<string, string | number>>({})
 
 async function send(url: string, data: Record<string, string | number>) {
@@ -211,16 +223,10 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
             <DropdownMenuItem :disabled="!canSplit" @select="openSplit">
               Split…
             </DropdownMenuItem>
-            <DropdownMenuItem
-              v-if="!c.is_shared"
-              @select="send(share.url(), { id: c.id })"
-            >
+            <DropdownMenuItem v-if="isMine" @select="post(share)">
               Share with other pilots
             </DropdownMenuItem>
-            <DropdownMenuItem
-              v-if="canGiveBack"
-              @select="send(bid.url(), { id: c.id, userId, action: 'remove' })"
-            >
+            <DropdownMenuItem v-if="isMine" @select="post(release)">
               Remove from my contracts
             </DropdownMenuItem>
           </DropdownMenuContent>
