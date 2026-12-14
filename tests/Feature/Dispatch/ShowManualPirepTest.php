@@ -32,7 +32,13 @@ class ShowManualPirepTest extends TestCase
             ->get(route('pireps.submit'));
 
         $response->assertInertia(
-            fn (AssertableInertia $page) => $page->where('pirep.id', $pirep->id)
+            fn (AssertableInertia $page) => $page
+                ->component('Pireps/Submission')
+                ->where('pirep.id', $pirep->id)
+                ->where('pirep.dep_airport.id', $pirep->departure_airport_id)
+                ->where('pirep.arr_airport.id', $pirep->arrival_airport_id)
+                ->where('aircraft.id', $pirep->aircraft_id)
+                ->has('aircraft.fleet')
         );
     }
 

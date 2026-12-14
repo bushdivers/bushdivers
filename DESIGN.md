@@ -82,6 +82,13 @@ The filed flight (`Dispatch/ActiveDispatch`), shown at Dispatch until it's flown
 - **Aircraft** card: registration, source badge, type, variant and fuel loaded, then the takeoff weight bar (`TakeoffWeight`, shared with Dispatch).
 - **Next** card: Est. pay, what to do now (start Bush Tracker, or a link to the Live map once in flight; the page doesn't poll), an outline "Submit a manual pirep" and a danger ghost "Cancel dispatch" that asks first in an AlertDialog whose confirm button is danger.
 
+### Manual pirep
+
+Filing the active flight by hand when Bush Tracker couldn't (`Pireps/Submission`), in a single centred column (`max-w-xl`):
+
+- **Flight** card: eyebrow "Manual pirep", `AYMH → AYOW` in 24px mono with an accent arrow, then the airport names and the aircraft.
+- **Form** card: a line saying it lands the aircraft at the destination and management reviews it, then fuel used, distance flown and flight time. Each is a mono text field with a decimal keypad and its unit inside on the right, and a `FormField` hint below (the fuel loaded, the direct distance, the time read back as `1:25 h`). A field's error clears when it's edited. "Back to dispatch" (ghost) and "Submit for review" (accent) at the bottom right.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

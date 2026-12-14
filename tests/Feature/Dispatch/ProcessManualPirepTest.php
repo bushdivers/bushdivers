@@ -86,4 +86,25 @@ class ProcessManualPirepTest extends TestCase
 
         $response->assertSessionHas('error');
     }
+
+    public function test_needs_at_least_a_minute_and_a_mile(): void
+    {
+        $pirep = Pirep::factory()->inProgress()->create([
+            'user_id' => $this->user->id,
+        ]);
+
+        $response = $this
+            ->actingAs($this->user)
+            ->postJson(route('pireps.process'), [
+                'pirep_id' => $pirep->id,
+                'fuel_used' => 0,
+                'flight_time_mins' => 0,
+                'distance' => 0,
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['flight_time_mins', 'distance'])
+            ->assertJsonMissingValidationErrors(['fuel_used']);
+        $this->assertDatabaseHas('pireps', ['id' => $pirep->id, 'is_manual' => false]);
+    }
 }
