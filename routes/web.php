@@ -88,6 +88,8 @@ Route::middleware('auth')->group(function () {
         ->name('airport');
     Route::post('/airports/{icao}/contracts', \App\Http\Controllers\Contracts\GenerateAirportContractsController::class)
         ->name('contracts.generate');
+    Route::post('/contracts/{contract}/take', \App\Http\Controllers\Contracts\TakeContractController::class)
+        ->name('contracts.take');
 
     Route::middleware('role:airport_manager')->group(function () {
         Route::post('/airports/maintenance/rename', \App\Http\Controllers\Airports\RenameAirportController::class)
