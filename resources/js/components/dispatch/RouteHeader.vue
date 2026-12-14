@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { Plane } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import { type Metar, windText } from '@/components/airport/airport'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useMetar } from '@/composables/useMetar'
 import { deg, hhmm, nm } from '@/lib/format'
 
+import DestinationField from './DestinationField.vue'
 import type { Suggestion, Tour } from './dispatch'
 
 /**
@@ -49,33 +57,21 @@ const weatherLine = (m: Metar | null | undefined): string[] =>
 
 // The destination field: shown when there isn't one, or when changing it.
 const editing = ref(!props.destination)
-const typed = ref(props.destination)
-const field = ref<HTMLInputElement | null>(null)
+const field = ref<InstanceType<typeof DestinationField> | null>(null)
 watch(
   () => props.destination,
   (icao) => {
-    typed.value = icao
     if (icao) editing.value = false
   }
 )
 
-function commit() {
-  const icao = typed.value.trim().toUpperCase()
-  if (icao && icao !== props.destination) emit('destination', icao)
-  else if (props.destination) editing.value = false
+function commit(icao: string) {
+  if (icao !== props.destination) emit('destination', icao)
+  else editing.value = false
 }
 function change() {
   editing.value = true
-  typed.value = ''
-  setTimeout(() => field.value?.focus())
-}
-
-const suggestionLabel: Record<Suggestion['type'], string> = {
-  cargo: 'your cargo',
-  previous: 'where you came from',
-  hub: 'nearest base',
-  tour: 'tour checkpoint',
-  fuel: 'fuel',
+  nextTick(() => field.value?.focus())
 }
 
 const routeStats = computed(() => {
@@ -130,17 +126,16 @@ const routeStats = computed(() => {
           </span>
         </label>
       </fieldset>
-      <label v-if="flightType === 'tour'" class="block">
-        <span class="sr-only">Tour</span>
-        <select
-          v-model="tourId"
-          class="h-8 w-full rounded-lg border bg-surface px-2 text-sm"
-        >
-          <option v-for="tour in tours" :key="tour.id" :value="tour.id">
+      <Select v-if="flightType === 'tour'" v-model="tourId">
+        <SelectTrigger size="sm" class="w-full bg-surface" aria-label="Tour">
+          <SelectValue placeholder="Pick a tour" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="tour in tours" :key="tour.id" :value="tour.id">
             {{ tour.title }}
-          </option>
-        </select>
-      </label>
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </div>
 
     <!-- From -->
@@ -185,44 +180,14 @@ const routeStats = computed(() => {
 
     <!-- To -->
     <div class="lg:text-right">
-      <form v-if="editing" class="space-y-1" @submit.prevent="commit">
-        <label
-          for="destination"
-          class="block text-xs font-medium text-muted-foreground"
-        >
-          Destination
-        </label>
-        <input
-          id="destination"
-          ref="field"
-          v-model="typed"
-          list="destination-suggestions"
-          autocomplete="off"
-          spellcheck="false"
-          maxlength="7"
-          placeholder="ICAO"
-          :aria-invalid="lookupError ? true : undefined"
-          :aria-describedby="lookupError ? 'destination-error' : undefined"
-          class="h-10 w-52 rounded-lg border border-dashed border-border-strong bg-surface-2 px-3 font-mono text-lg uppercase placeholder:text-base placeholder:normal-case aria-invalid:border-danger"
-          @change="commit"
-        />
-        <datalist id="destination-suggestions">
-          <option
-            v-for="s in suggestions"
-            :key="`${s.type}-${s.identifier}`"
-            :value="s.identifier"
-          >
-            {{ s.name }} · {{ suggestionLabel[s.type] }}
-          </option>
-        </datalist>
-        <p
-          v-if="lookupError"
-          id="destination-error"
-          class="text-sm text-danger"
-        >
-          {{ lookupError }}
-        </p>
-      </form>
+      <DestinationField
+        v-if="editing"
+        ref="field"
+        class="lg:inline-block lg:text-left"
+        :suggestions="suggestions"
+        :error="lookupError"
+        @commit="commit"
+      />
       <div v-else>
         <p class="font-mono text-[32px] leading-none font-semibold">
           <span class="sr-only">To </span

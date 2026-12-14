@@ -3,6 +3,13 @@ import { Ship, Wrench } from '@lucide/vue'
 
 import { simTypeNames } from '@/components/airport/airport'
 import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { count, gal, lb } from '@/lib/format'
 
 import {
@@ -65,8 +72,7 @@ const capacity = (ac: DispatchAircraft) => {
     : null
 }
 
-function pickVariant(event: Event) {
-  const id = Number((event.target as HTMLSelectElement).value)
+function pickVariant(id: unknown) {
   variant.value =
     selected.value?.fleet.variants.find((v) => v.id === id) ?? null
 }
@@ -180,16 +186,24 @@ function pickVariant(event: Event) {
         >
           Variant
         </label>
-        <select
-          :id="`variant-${key(ac)}`"
-          :value="variant?.id"
-          class="mt-1 h-8 w-full rounded-lg border bg-surface px-2 text-sm"
-          @change="pickVariant"
-        >
-          <option v-for="v in ac.fleet.variants" :key="v.id" :value="v.id">
-            {{ variantLabel(v) }}
-          </option>
-        </select>
+        <Select :model-value="variant?.id" @update:model-value="pickVariant">
+          <SelectTrigger
+            :id="`variant-${key(ac)}`"
+            size="sm"
+            class="mt-1 w-full bg-surface"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="v in ac.fleet.variants"
+              :key="v.id"
+              :value="v.id"
+            >
+              {{ variantLabel(v) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   </section>

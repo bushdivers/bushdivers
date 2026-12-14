@@ -15,6 +15,7 @@ import {
   fuelCost,
   fuelPlan,
   loadOf,
+  matchSuggestions,
   maxFuelLoad,
   needsMaintenance,
   splitStart,
@@ -326,5 +327,35 @@ describe('pay and suggestions', () => {
         (s) => s.identifier
       )
     ).toEqual(['AYHG', 'AYNC'])
+  })
+})
+
+describe('matchSuggestions', () => {
+  const suggestions = [
+    { type: 'cargo' as const, identifier: 'AYGD', name: 'Gimi Airstrip' },
+    { type: 'hub' as const, identifier: 'AYMH', name: 'Mount Hagen' },
+    { type: 'fuel' as const, identifier: 'AYGD', name: 'Gimi Airstrip' },
+  ]
+
+  it('lists each airport once when nothing is typed', () => {
+    expect(matchSuggestions(suggestions, '')).toEqual({
+      typed: null,
+      matches: suggestions.slice(0, 2),
+    })
+  })
+
+  it('matches ICAO prefix or name', () => {
+    expect(
+      matchSuggestions(suggestions, 'ayg').matches.map((s) => s.identifier)
+    ).toEqual(['AYGD'])
+    expect(
+      matchSuggestions(suggestions, 'hagen').matches.map((s) => s.identifier)
+    ).toEqual(['AYMH'])
+  })
+
+  it('offers what was typed unless it is a suggestion', () => {
+    expect(matchSuggestions(suggestions, ' aygn ').typed).toBe('AYGN')
+    expect(matchSuggestions(suggestions, 'aygd').typed).toBeNull()
+    expect(matchSuggestions(suggestions, 'ay').typed).toBeNull()
   })
 })

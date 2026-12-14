@@ -459,3 +459,30 @@ export function cargoSuggestions(cargo: DispatchContract[]): Suggestion[] {
       name: c.arr_airport.name,
     }))
 }
+
+export interface SuggestionMatches {
+  /** What was typed, offered first when it isn't a suggestion itself. */
+  typed: string | null
+  matches: Suggestion[]
+}
+
+/**
+ * The destination suggestions that match what's typed (by ICAO prefix or
+ * name), each airport once, in the order given.
+ */
+export function matchSuggestions(
+  suggestions: Suggestion[],
+  typed: string
+): SuggestionMatches {
+  const q = typed.trim().toUpperCase()
+  const seen = new Set<string>()
+  const matches = suggestions.filter((s) => {
+    if (seen.has(s.identifier)) return false
+    seen.add(s.identifier)
+    return !q || s.identifier.startsWith(q) || s.name.toUpperCase().includes(q)
+  })
+  return {
+    typed: q.length >= 3 && !seen.has(q) ? q : null,
+    matches,
+  }
+}
