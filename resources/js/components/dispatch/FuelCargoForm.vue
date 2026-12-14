@@ -54,7 +54,6 @@ function submit() {
       destination: data.destination.trim().toUpperCase(),
       fuel_type: data.fuel_type,
       qty: Math.round(Number(data.qty)),
-      weight: weight.value,
     }))
     .submit(fuelRoute(), {
       preserveScroll: true,

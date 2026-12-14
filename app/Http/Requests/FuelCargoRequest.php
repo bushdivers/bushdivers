@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enums\FuelType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FuelCargoRequest extends FormRequest
@@ -21,11 +22,11 @@ class FuelCargoRequest extends FormRequest
      */
     public function rules(): array
     {
+        // The weight (and so the pay) is worked out from qty on the server.
         return [
             'destination' => 'required',
-            'qty' => 'required|min:1',
-            'weight' => 'required',
-            'fuel_type' => 'required'
+            'qty' => 'required|integer|min:1',
+            'fuel_type' => 'required|in:'.FuelType::AVGAS.','.FuelType::JET,
         ];
     }
 }
