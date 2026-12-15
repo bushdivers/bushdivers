@@ -179,4 +179,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pirep::class)->orderBy('submitted_at', 'desc');
     }
+
+    /**
+     * The pilot's loan that isn't paid off yet, if any.
+     *
+     * @return HasOne<Loan, $this>
+     */
+    public function activeLoan(): HasOne
+    {
+        return $this->hasOne(Loan::class)->where('is_paid', false);
+    }
 }

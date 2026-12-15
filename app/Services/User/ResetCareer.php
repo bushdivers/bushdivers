@@ -6,6 +6,7 @@ use App\Models\Aircraft;
 use App\Models\Enums\FinancialConsts;
 use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
+use App\Models\Loan;
 use App\Models\Rental;
 use App\Models\User;
 use App\Services\Finance\AddUserTransaction;
@@ -27,6 +28,7 @@ class ResetCareer
         $user->loan = 0.00;
         $user->is_defaulted = false;
         $user->save();
+        Loan::where('user_id', $userId)->delete();
 
         // user aircraft reset
         $aircraft = Aircraft::where('owner_id', $userId)->get();

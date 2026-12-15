@@ -96,6 +96,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('va:update-fuel-burn')->weekly();
         $schedule->command('va:return-late-rentals')->daily();
         $schedule->command('va:top-up-marketplace')->hourly()->withoutOverlapping();
+        $schedule->command('va:process-loan-payments')->hourly()->withoutOverlapping();
 
         if (config('telescope.enabled', false)) {
             $schedule->command('telescope:prune --hours=48')->daily();

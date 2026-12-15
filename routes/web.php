@@ -76,7 +76,10 @@ Route::middleware('auth')->group(function () {
         ->name('jumpseat.process');
     Route::get('/my-finances', \App\Http\Controllers\Crew\ShowUserFinancesController::class)
         ->name('crew.finances');
-    Route::post('/loans', \App\Http\Controllers\Loans\ApplyForLoanController::class);
+    Route::post('/loans', \App\Http\Controllers\Loans\ApplyForLoanController::class)
+        ->name('loans.apply');
+    Route::patch('/loans/auto-pay', \App\Http\Controllers\Loans\UpdateLoanAutoPayController::class)
+        ->name('loans.auto-pay');
 
     Route::get('/resources', \App\Http\Controllers\Resources\ShowResourcesController::class)
         ->name('resources');

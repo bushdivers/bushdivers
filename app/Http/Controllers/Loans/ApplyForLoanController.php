@@ -4,34 +4,27 @@ namespace App\Http\Controllers\Loans;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoanRequest;
-use App\Models\Enums\TransactionTypes;
-use App\Models\User;
-use App\Services\Finance\AddUserTransaction;
-use Carbon\Carbon;
+use App\Services\Finance\Loans\BorrowMoney;
+use App\Services\Finance\Loans\RepayLoan;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 
 class ApplyForLoanController extends Controller
 {
     /**
-     * Handle the incoming request.
+     * Borrow money or repay some of the loan.
      */
-    public function __invoke(LoanRequest $request, AddUserTransaction $addUserTransaction): RedirectResponse
+    public function __invoke(LoanRequest $request, BorrowMoney $borrowMoney, RepayLoan $repayLoan): RedirectResponse
     {
-        $user = User::find(Auth::user()->id);
-        $amount = abs(floatval($request->loanAmount));
-        if ($request->transaction === 'borrow') {
-            $user->loan = $user->loan + $amount;
-            $addUserTransaction->execute(Auth::user()->id, TransactionTypes::Loan, $amount);
-            $message = 'Loan amount added to balance';
-        } else {
-            $user->loan = $user->loan - $amount;
-            $addUserTransaction->execute(Auth::user()->id, TransactionTypes::Loan, -$amount);
-            $message = 'Loan amount repaid';
+        $amount = round((float) $request->validated('loanAmount'), 2);
+
+        if ($request->validated('transaction') === 'borrow') {
+            $borrowMoney->execute($request->user(), $amount);
+
+            return redirect()->back()->with(['success' => 'Loan amount added to balance']);
         }
 
-        $user->save();
+        $repayLoan->execute($request->user()->activeLoan, $amount);
 
-        return redirect()->back()->with(['success' => $message]);
+        return redirect()->back()->with(['success' => 'Loan amount repaid']);
     }
 }
