@@ -68,6 +68,35 @@ class FleetListTest extends TestCase
         $this->assertModelMissing($fleet);
     }
 
+    public function test_the_type_page_has_its_variants_and_the_form_choices(): void
+    {
+        $maker = Manufacturer::factory()->create(['name' => 'Cessna']);
+        $fleet = Fleet::factory()->create(['type' => 'C208', 'manufacturer_id' => $maker->id, 'tbo_mins' => 3600 * 60]);
+
+        $this->actingAs($this->fleetAdmin)->get("/admin/fleet/edit/{$fleet->id}")
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/FleetEdit')
+                ->where('fleet.type', 'C208')
+                ->where('fleet.manufacturerId', $maker->id)
+                ->where('fleet.tboHours', 3600)
+                ->has('fleet.variants', 1)
+                ->where('fleet.variants.0.isDefault', true)
+                ->has('fleet.liveries', 0)
+                ->where('manufacturers.0.name', 'Cessna')
+                ->has('categories'));
+
+        $this->actingAs($this->fleetAdmin)->get('/admin/fleet/create')
+            ->assertInertia(fn (Assert $page) => $page->component('Admin/FleetEdit')->where('fleet', null));
+    }
+
+    public function test_deleting_a_type_returns_to_the_types_list(): void
+    {
+        $fleet = Fleet::factory()->create();
+
+        $this->actingAs($this->fleetAdmin)->delete("/admin/fleet/{$fleet->id}")
+            ->assertRedirect(route('admin.fleet', ['tab' => 'types']));
+    }
+
     public function test_pilots_cannot_open_it(): void
     {
         $this->actingAs(User::factory()->create())->get('/admin/fleet')->assertRedirect();

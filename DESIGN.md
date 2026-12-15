@@ -203,6 +203,8 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 - **Aircraft types**: name and ICAO code, maker, category, seats and payload (default variant), price new, and badges for what it's used for (No variants warn, Fleet · count info, Rental warn, Sold new accent). **Edit** opens the type's page.
 - **Manufacturers**: logo, name, number of types; a sheet to add or edit (name, logo) and delete one with no types.
 
+`Admin/FleetEdit` adds or edits an aircraft type: one form card in fieldsets (Identity, Performance, Where it's used, Marketplace prices) beside a 20rem column of Pictures (flight and showroom image, each with a credit) and Liveries (a sheet adds a link or file, or edits name, author and sims). Below, the Variants table; the default can't be deleted. A type with no variants gets a warn notice. `Admin/FleetVariantEdit` is one form card for a variant's numbers and sims.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

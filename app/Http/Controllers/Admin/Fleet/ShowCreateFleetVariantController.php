@@ -4,18 +4,18 @@ namespace App\Http\Controllers\Admin\Fleet;
 
 use App\Http\Controllers\Controller;
 use App\Models\Fleet;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ShowCreateFleetVariantController extends Controller
 {
-    public function __invoke(Request $request, int $id): Response
+    /** A blank variant of an aircraft type. */
+    public function __invoke(int $id): Response
     {
-        $fleet = Fleet::findOrFail($id);
+        $fleet = Fleet::withCount('variants')->findOrFail($id);
 
         return Inertia::render('Admin/FleetVariantEdit', [
-            'fleet' => $fleet,
+            'fleet' => ['id' => $fleet->id, 'type' => $fleet->type, 'name' => $fleet->displayName(), 'variants' => (int) $fleet->variants_count],
             'variant' => null,
         ]);
     }

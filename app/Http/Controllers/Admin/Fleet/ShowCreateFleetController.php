@@ -3,17 +3,22 @@
 namespace App\Http\Controllers\Admin\Fleet;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\Admin\DescribeFleetForEdit;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ShowCreateFleetController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request): Response
+    public function __construct(protected DescribeFleetForEdit $describe)
     {
-        return Inertia::render('Admin/FleetEdit', ['manufacturers' => \App\Models\Manufacturer::all()]);
+    }
+
+    /** A blank aircraft type; variants and images come after it's saved. */
+    public function __invoke(): Response
+    {
+        return Inertia::render('Admin/FleetEdit', [
+            'fleet' => null,
+            ...$this->describe->options(),
+        ]);
     }
 }
