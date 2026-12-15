@@ -33,6 +33,16 @@ class SellAircraftController extends Controller
     public function __invoke($id, $seller): RedirectResponse
     {
         $ac = Aircraft::with('fleet')->findOrFail($id);
+        $user = Auth::user();
+
+        $canSell = $seller === 'admin'
+            ? $ac->owner_id === 0 && $user->hasRole('fleet_admin')
+            : $ac->owner_id === $user->id;
+
+        if (!$canSell) {
+            return redirect()->back()->with(['error' => 'You do not own this aircraft']);
+        }
+
         $price = $this->calcAircraftSalePrice->execute($ac);
         $ac->sale_price = $price;
         $ac->owner_id = null;
