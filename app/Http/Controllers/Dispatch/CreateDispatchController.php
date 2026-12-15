@@ -16,6 +16,8 @@ use App\Models\FleetVariant;
 use App\Models\Pirep;
 use App\Models\PirepCargo;
 use App\Models\Rental;
+use App\Models\Tour;
+use App\Models\TourUser;
 use App\Services\Dispatch\CalcFuelCost;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
@@ -56,6 +58,25 @@ class CreateDispatchController extends Controller
             ->first();
         if (!$variant) {
             return redirect()->back()->with(['error' => 'Invalid aircraft variant selected']);
+        }
+
+        // A tour flight: the pilot is flying that tour, in an eligible type
+        // they own or rent. Fleet aircraft can't fly tours.
+        if ($request->tour) {
+            $tour = Tour::with('aircraft')->find($request->tour);
+            $onTour = $tour && TourUser::where('tour_id', $tour->id)
+                ->where('user_id', Auth::user()->id)
+                ->where('is_completed', false)
+                ->exists();
+            if (!$onTour) {
+                return redirect()->back()->with(['error' => 'You are not flying this tour']);
+            }
+            if (!$isRental && $aircraft->owner_id == 0) {
+                return redirect()->back()->with(['error' => 'Fleet aircraft cannot fly tours']);
+            }
+            if (!$tour->aircraft->contains('fleet_id', $aircraft->fleet_id)) {
+                return redirect()->back()->with(['error' => 'This aircraft type is not eligible for ' . $tour->title]);
+            }
         }
 
         $destAirport = Airport::forUser(Auth::user())->whereClosed(false)->where('identifier', $request->destination)->first();

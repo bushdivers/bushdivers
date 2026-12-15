@@ -10,6 +10,10 @@ use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
 use App\Models\FleetVariant;
 use App\Models\Pirep;
+use App\Models\Rental;
+use App\Models\Tour;
+use App\Models\TourAircraft;
+use App\Models\TourUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -339,5 +343,104 @@ class CreateDispatchTest extends TestCase
             'type' => TransactionTypes::FlightFeesFuel,
             'total' => -650.00,
         ]);
+    }
+
+    /** A tour that allows the origin aircraft's type, optionally joined by the pilot. */
+    protected function tourFor(bool $joined = true, bool $completed = false): Tour
+    {
+        $tour = Tour::factory()->create(['start_airport_id' => $this->origin->id]);
+        TourAircraft::factory()->create(['tour_id' => $tour->id, 'fleet_id' => $this->aircraftOrigin->fleet_id]);
+        if ($joined) {
+            TourUser::factory()->create([
+                'tour_id' => $tour->id,
+                'user_id' => $this->user->id,
+                'next_airport_id' => $this->destination->id,
+                'is_completed' => $completed,
+            ]);
+        }
+
+        return $tour;
+    }
+
+    /** @return array<string, mixed> */
+    protected function tourBody(Tour $tour, string $registration, int $variantId): array
+    {
+        return [
+            'aircraft' => $registration,
+            'fleet_variant_id' => $variantId,
+            'fuel' => 0,
+            'fuel_price' => 1.00,
+            'destination' => $this->destination->identifier,
+            'is_empty' => true,
+            'tour' => $tour->id,
+        ];
+    }
+
+    public function test_tour_flight_in_an_owned_eligible_aircraft_is_dispatched(): void
+    {
+        $tour = $this->tourFor();
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->tourBody($tour, 'VH-XYZ', $this->variantOrigin->id))
+            ->assertSessionHas('success');
+        $this->assertDatabaseHas('pireps', ['user_id' => $this->user->id, 'tour_id' => $tour->id]);
+    }
+
+    public function test_tour_flight_in_a_rented_eligible_aircraft_is_dispatched(): void
+    {
+        $tour = $this->tourFor();
+        $rental = Rental::factory()->create([
+            'fleet_id' => $this->aircraftOrigin->fleet_id,
+            'user_id' => $this->user->id,
+            'registration' => 'VH-RNT',
+            'current_airport_id' => $this->origin->id,
+            'rental_airport_id' => $this->origin->id,
+            'fuel_onboard' => 0,
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->tourBody($tour, $rental->registration, $this->variantOrigin->id))
+            ->assertSessionHas('success');
+    }
+
+    public function test_fleet_aircraft_cannot_fly_a_tour(): void
+    {
+        $tour = $this->tourFor();
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->tourBody($tour, 'VH-XYZ', $this->variantOrigin->id))
+            ->assertSessionHas('error', 'Fleet aircraft cannot fly tours');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_ineligible_aircraft_type_cannot_fly_a_tour(): void
+    {
+        $tour = $this->tourFor();
+        $other = Fleet::factory()->create(['fuel_type' => FuelType::AVGAS, 'type' => 'AA03']);
+        Aircraft::factory()->create([
+            'fleet_id' => $other->id,
+            'registration' => 'VH-OWN',
+            'owner_id' => $this->user->id,
+            'fuel_onboard' => 0,
+            'current_airport_id' => $this->origin->id,
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->tourBody($tour, 'VH-OWN', $other->variants()->first()->id))
+            ->assertSessionHas('error', 'This aircraft type is not eligible for ' . $tour->title);
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_tour_must_be_one_the_pilot_is_flying(): void
+    {
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+
+        foreach ([$this->tourFor(joined: false), $this->tourFor(completed: true)] as $tour) {
+            $this->actingAs($this->user)
+                ->post(route('dispatch.create'), $this->tourBody($tour, 'VH-XYZ', $this->variantOrigin->id))
+                ->assertSessionHas('error', 'You are not flying this tour');
+        }
+        $this->assertDatabaseCount('pireps', 0);
     }
 }
