@@ -32,22 +32,24 @@ class ShowMarketPlaceControllerTest extends TestCase
             fn ($assert) => $assert
                 ->component('Marketplace/Index')
                 ->has('fleet', 1)
-                ->has('manufacturers', 1)
                 ->where('buyer', 'user')
+                ->has('balance')
         );
     }
 
-    public function test_marketplace_index_eager_loads_manufacturer_and_default_variant(): void
+    public function test_marketplace_index_sends_the_manufacturer_and_capacities(): void
     {
-        Fleet::factory()->create(['manufacturer_id' => $this->manufacturer->id]);
+        Fleet::factory()->create(['manufacturer_id' => $this->manufacturer->id, 'can_purchase_new' => true, 'new_price' => 395000]);
 
         $response = $this->actingAs($this->user)->get('/marketplace/user');
 
         $response->assertInertia(
             fn ($assert) => $assert
                 ->component('Marketplace/Index')
-                ->has('fleet.0.manufacturer')
-                ->has('fleet.0.default_variant')
+                ->where('fleet.0.manufacturer', 'Cessna')
+                ->where('fleet.0.newPrice', 395000)
+                ->has('fleet.0.payload')
+                ->has('fleet.0.seats')
         );
     }
 
