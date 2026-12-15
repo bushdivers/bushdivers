@@ -6,11 +6,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Pilots' loans move from users.loan to the (until now unused) loans table:
- * one active row per pilot, with interest, a monthly payment and auto-pay.
- * users.loan stays in place, unused, until after the release.
+ * Pilots' loans move from users.loan to the loans table: one active row per
+ * pilot, with interest, a monthly payment and auto-pay. users.loan stays in
+ * place, unused, until after the release.
+ *
+ * The table still holds rows from the 2022 loan system, which users.loan
+ * replaced in 2023. They are kept as history but marked paid, so nothing
+ * treats them as active loans.
  */
 return new class () extends Migration {
+    /** Rows created from here on belong to the new loans; older ones are history. */
+    private const NEW_LOANS_FROM = '2026-12-15 00:00:00';
+
     public function up(): void
     {
         Schema::table('loans', function (Blueprint $table) {
@@ -27,7 +34,11 @@ return new class () extends Migration {
             $table->index(['user_id', 'is_paid']);
         });
 
-        $nextPayment = now()->addMonthNoOverflow()->startOfMonth();
+        DB::table('loans')->where('is_paid', false)->update(['is_paid' => true]);
+
+        // A grace month: existing loans skip the first payment date, so the
+        // first payment and interest fall on the 1st of the month after next.
+        $nextPayment = now()->addMonthsNoOverflow(2)->startOfMonth();
 
         DB::table('users')->where('loan', '>', 0)->orderBy('id')->each(function ($user) use ($nextPayment) {
             $owed = round((float) $user->loan, 2);
@@ -51,9 +62,13 @@ return new class () extends Migration {
         });
     }
 
+    /**
+     * Removes the new loans only. The old rows stay marked paid: which of
+     * them were unpaid before isn't recorded.
+     */
     public function down(): void
     {
-        DB::table('loans')->delete();
+        DB::table('loans')->where('created_at', '>=', self::NEW_LOANS_FROM)->delete();
 
         Schema::table('loans', function (Blueprint $table) {
             $table->dropIndex(['user_id', 'is_paid']);
