@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Enums\TourDifficulty;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +15,11 @@ class Tour extends Model
      * @use HasFactory<\Database\Factories\TourFactory>
      */
     use HasFactory;
+
+    protected $casts = [
+        'difficulty' => TourDifficulty::class,
+        'tags' => 'array',
+    ];
 
     /**
      * @return HasMany<TourCheckpoint, $this>
@@ -52,5 +59,19 @@ class Tour extends Model
     public function startingAirport(): BelongsTo
     {
         return $this->belongsTo(Airport::class, 'start_airport_id');
+    }
+
+    /**
+     * What DescribeTour needs: the route's airports and the pilot counts.
+     *
+     * @param Builder<Tour> $query
+     */
+    public function scopeWithTourData(Builder $query): void
+    {
+        $query->with(['startingAirport', 'checkpoints.airport'])
+            ->withCount([
+                'participants',
+                'participants as completed_count' => fn ($q) => $q->where('is_completed', true),
+            ]);
     }
 }

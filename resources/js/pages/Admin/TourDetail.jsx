@@ -9,6 +9,7 @@ import {
   Heading,
   Icon,
   Input,
+  Select,
   SimpleGrid,
   Text,
   Textarea,
@@ -39,6 +40,9 @@ const TourDetail = ({ tour, fleet }) => {
     title: tour.title,
     description: tour.description,
     start: tour.starting_airport.identifier,
+    region: tour.region ?? '',
+    difficulty: tour.difficulty ?? '',
+    tags: (tour.tags ?? []).join(', '),
   })
 
   function handleTourChange(e) {
@@ -106,6 +110,39 @@ const TourDetail = ({ tour, fleet }) => {
                     value={tourDetails.start}
                     onChange={handleTourChange}
                     id="start"
+                  />
+                </FormControl>
+                <FormControl>
+                  <FormLabel>Region</FormLabel>
+                  <Input
+                    value={tourDetails.region}
+                    onChange={handleTourChange}
+                    id="region"
+                    placeholder="Oceania"
+                  />
+                </FormControl>
+                <FormControl>
+                  <FormLabel>Difficulty</FormLabel>
+                  <Select
+                    value={tourDetails.difficulty}
+                    onChange={handleTourChange}
+                    id="difficulty"
+                    placeholder="Not set"
+                  >
+                    {['Easy', 'Medium', 'Hard', 'Expert'].map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </Select>
+                </FormControl>
+                <FormControl>
+                  <FormLabel>Tags (comma separated)</FormLabel>
+                  <Input
+                    value={tourDetails.tags}
+                    onChange={handleTourChange}
+                    id="tags"
+                    placeholder="STOL strips, Floats OK"
                   />
                 </FormControl>
                 <Flex mt={2} justifyContent="end">
