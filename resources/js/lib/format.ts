@@ -100,6 +100,17 @@ export function hhmm(minutes: Numeric): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
+const tenth = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+/** Hours from minutes, to a tenth: `1,023.7 h` (airframe and engine times). */
+export function hours(minutes: Numeric): string {
+  const n = toNumber(minutes)
+  return n === null ? '—' : `${tenth.format(n / 60)} h`
+}
+
 const relativeDays = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
 
 /** Calendar days since a date: `today`, `yesterday`, `3 days ago`. */
@@ -158,4 +169,19 @@ export function dayDate(date: string | Date | null | undefined): string {
   const d = new Date(date)
   if (Number.isNaN(d.getTime())) return '—'
   return dayDateFormat.format(d).replace(',', '')
+}
+
+const shortDateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** A calendar date without the weekday: `13 Aug 2026`. */
+export function shortDate(date: string | Date | null | undefined): string {
+  if (!date) return '—'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '—'
+  return shortDateFormat.format(d)
 }

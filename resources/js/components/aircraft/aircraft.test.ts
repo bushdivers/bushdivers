@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  type AircraftHealth,
+  aircraftStatus,
+  conditionTone,
+  healthNotes,
+  next100hr,
+  nextOverhaul,
+} from './aircraft'
+
+const now = new Date('2026-12-15T12:00:00Z')
+
+const health = (overrides: Partial<AircraftHealth> = {}): AircraftHealth => ({
+  condition: 96,
+  needsMaintenance: false,
+  annual: {
+    lastAt: '2026-08-13T00:00:00Z',
+    dueAt: '2027-08-13T00:00:00Z',
+    overdue: false,
+  },
+  engines: [
+    {
+      id: 1,
+      number: 1,
+      condition: 100,
+      minsSince100hr: 612,
+      minsSinceTbo: 61422,
+      tboMins: 108000,
+    },
+  ],
+  ...overrides,
+})
+
+describe('aircraft helpers', () => {
+  it('colours condition like Dispatch does', () => {
+    expect(conditionTone(96)).toBe('good')
+    expect(conditionTone(71)).toBe('warn')
+    expect(conditionTone(25)).toBe('danger')
+  })
+
+  it('puts a flight ahead of maintenance in the status', () => {
+    expect(aircraftStatus('flying', true).label).toBe('In flight')
+    expect(aircraftStatus('filed', false).label).toBe('Dispatched')
+    expect(aircraftStatus(null, true).label).toBe('Needs maintenance')
+    expect(aircraftStatus(null, false).label).toBe('Parked')
+  })
+
+  it('finds the engine closest to each check', () => {
+    const engines = [
+      { ...health().engines[0], minsSince100hr: 600, minsSinceTbo: 1000 },
+      {
+        ...health().engines[0],
+        id: 2,
+        minsSince100hr: 5900,
+        minsSinceTbo: 107000,
+      },
+    ]
+    expect(next100hr(engines)).toBe(100)
+    expect(nextOverhaul(engines)).toBe(1000)
+    expect(next100hr([])).toBeNull()
+  })
+
+  it('describes a healthy aircraft', () => {
+    expect(healthNotes(health(), now)).toEqual([
+      { tone: 'good', text: 'Annual inspection done 13 Aug 2026' },
+      { tone: 'muted', text: '100-hour check in 89.8 h' },
+    ])
+  })
+
+  it('warns ahead of the annual and the 100-hour check', () => {
+    const notes = healthNotes(
+      health({
+        annual: {
+          lastAt: '2025-12-24T00:00:00Z',
+          dueAt: '2026-12-24T00:00:00Z',
+          overdue: false,
+        },
+        engines: [{ ...health().engines[0], minsSince100hr: 5700 }],
+      }),
+      now
+    )
+    expect(notes).toEqual([
+      { tone: 'warn', text: 'Annual inspection due in 9 days' },
+      { tone: 'warn', text: '100-hour check in 5.0 h' },
+    ])
+  })
+
+  it('puts overdue checks and low condition first', () => {
+    const notes = healthNotes(
+      health({
+        condition: 20,
+        annual: {
+          lastAt: '2025-01-01T00:00:00Z',
+          dueAt: '2026-01-01T00:00:00Z',
+          overdue: true,
+        },
+        engines: [
+          {
+            ...health().engines[0],
+            minsSince100hr: 6100,
+            minsSinceTbo: 108000,
+          },
+        ],
+      }),
+      now
+    )
+    expect(notes.map((n) => n.tone)).toEqual([
+      'danger',
+      'danger',
+      'danger',
+      'danger',
+    ])
+    expect(notes[0].text).toMatch(/can only fly empty/)
+  })
+
+  it('notes when maintenance starts costing more', () => {
+    expect(healthNotes(health({ condition: 65 }), now)[0]).toEqual({
+      tone: 'warn',
+      text: 'Condition 65%: maintenance costs more below 70%',
+    })
+  })
+})

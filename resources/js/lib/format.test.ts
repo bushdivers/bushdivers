@@ -10,11 +10,13 @@ import {
   ft,
   gal,
   hhmm,
+  hours,
   kt,
   lb,
   money,
   nm,
   perGallon,
+  shortDate,
   timeLeft,
   zulu,
 } from './format'
@@ -101,5 +103,16 @@ describe('format', () => {
   it('formats a calendar date in UTC', () => {
     expect(dayDate('2025-07-02T23:52:00Z')).toBe('Wed 2 Jul 2025')
     expect(dayDate(null)).toBe('—')
+  })
+
+  it('formats minutes as hours to a tenth', () => {
+    expect(hours(61422)).toBe('1,023.7 h')
+    expect(hours(0)).toBe('0.0 h')
+    expect(hours(null)).toBe('—')
+  })
+
+  it('formats a date without the weekday', () => {
+    expect(shortDate('2026-08-13T10:00:00Z')).toBe('13 Aug 2026')
+    expect(shortDate(null)).toBe('—')
   })
 })
