@@ -211,6 +211,10 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/AirportEdit` is one form card: Where it is (ICAO, position, country; only when adding) and Details (name, place, size, elevation, variation, runway, surface, fuel switches). Editing shows the fixed values in the header and has **Delete airport**.
 
+### Hubs
+
+`Admin/HubsList`, admins only, read-only: one table of hubs, open first, then those being built (warn badge "Being built"); ICAO (links to the airport page) and name, place, company aircraft based there, company aircraft there now, pilots there now. Hubs are opened through hub missions, not here.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
