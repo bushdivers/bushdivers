@@ -221,9 +221,9 @@ Route::middleware('auth')->group(function () {
             ->name('admin.fleet.edit');
         Route::post('/admin/fleet/edit/{id}', \App\Http\Controllers\Admin\Fleet\UpdateFleetController::class)
             ->name('admin.fleet.update');
-        Route::get('/admin/fleet/delete/{id}', \App\Http\Controllers\Admin\Fleet\DeleteFleetController::class)
+        Route::delete('/admin/fleet/{id}', \App\Http\Controllers\Admin\Fleet\DeleteFleetController::class)
             ->name('admin.fleet.delete');
-        Route::get('/admin/aircraft/delete/{id}', \App\Http\Controllers\Admin\Fleet\DeleteAircraftController::class)
+        Route::delete('/admin/aircraft/{id}', \App\Http\Controllers\Admin\Fleet\DeleteAircraftController::class)
             ->name('admin.aircraft.delete');
         Route::post('/admin/fleet/upload', \App\Http\Controllers\Admin\Fleet\FleetUploadController::class)
             ->name('admin.fleet.upload');
@@ -249,7 +249,7 @@ Route::middleware('auth')->group(function () {
             ->name('admin.fleet.variant.edit');
         Route::post('/admin/fleet/{id}/variants/{variantId}', \App\Http\Controllers\Admin\Fleet\UpdateFleetVariantController::class)
             ->name('admin.fleet.variant.update');
-        Route::get('/admin/fleet/{id}/variants/{variantId}/delete', \App\Http\Controllers\Admin\Fleet\DeleteFleetVariantController::class)
+        Route::delete('/admin/fleet/{id}/variants/{variantId}', \App\Http\Controllers\Admin\Fleet\DeleteFleetVariantController::class)
             ->name('admin.fleet.variant.delete');
     });
 

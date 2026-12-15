@@ -30,6 +30,6 @@ class StoreManufacturerController extends Controller
             'logo_url' => $logoUrl,
         ]);
 
-        return redirect()->route('admin.fleet')->with(['success' => 'Manufacturer added']);
+        return redirect()->route('admin.fleet', ['tab' => 'manufacturers'])->with(['success' => 'Manufacturer added']);
     }
 }

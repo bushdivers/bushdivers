@@ -122,7 +122,7 @@ class FleetVariantTest extends TestCase
         $second = FleetVariant::factory()->create(['fleet_id' => $this->fleet->id, 'is_default' => false]);
 
         $response = $this->actingAs($this->user)
-            ->get(route('admin.fleet.variant.delete', [$this->fleet->id, $second->id]));
+            ->delete(route('admin.fleet.variant.delete', [$this->fleet->id, $second->id]));
 
         $response->assertSessionHas('success');
         $this->assertDatabaseMissing('fleet_variants', ['id' => $second->id]);
@@ -131,7 +131,7 @@ class FleetVariantTest extends TestCase
     public function test_cannot_delete_last_variant(): void
     {
         $response = $this->actingAs($this->user)
-            ->get(route('admin.fleet.variant.delete', [$this->fleet->id, $this->variant->id]));
+            ->delete(route('admin.fleet.variant.delete', [$this->fleet->id, $this->variant->id]));
 
         $response->assertSessionHas('error');
         $this->assertDatabaseHas('fleet_variants', ['id' => $this->variant->id]);
@@ -151,7 +151,7 @@ class FleetVariantTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)
-            ->get(route('admin.fleet.variant.delete', [$this->fleet->id, $second->id]));
+            ->delete(route('admin.fleet.variant.delete', [$this->fleet->id, $second->id]));
 
         $response->assertSessionHas('error');
         $this->assertDatabaseHas('fleet_variants', ['id' => $second->id]);

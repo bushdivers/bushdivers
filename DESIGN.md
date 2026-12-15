@@ -195,6 +195,14 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/CargoTypes`, for dispatchers. **New cargo type** (accent) in the header; a `SegmentedControl` (All, Cargo, Passengers) and a search, both on the page. Table: name, kind (Cargo accent tint, Passenger info tint), smallest split ("Any" when 1), open contracts carrying it, and an Edit button that opens the sheet (name, kind on create only, smallest load or group; Save, Cancel, Delete with a confirm). Contracts keep the type's name, so edits and deletes don't touch open contracts.
 
+### Aircraft
+
+`Admin/FleetList`, for fleet admins, as three tabs in a `SegmentedControl` with counts (`?tab=fleet|types|manufacturers`); the header's accent button follows the tab: **Buy aircraft for the company** (the marketplace as the company), **Add aircraft type**, **Add manufacturer**. Filtering is on the page.
+
+- **Company fleet**: hub chips and a search; registration and type, hub, now at, status badge (as HQ), airframe hours, condition (toned). **Manage** opens a sheet: status, any flight, hub / location, airframe, condition, sale price; the home hub (fleet managers and admins); **Sell** (danger outline, confirmed with the price; available or in maintenance only).
+- **Aircraft types**: name and ICAO code, maker, category, seats and payload (default variant), price new, and badges for what it's used for (No variants warn, Fleet · count info, Rental warn, Sold new accent). **Edit** opens the type's page.
+- **Manufacturers**: logo, name, number of types; a sheet to add or edit (name, logo) and delete one with no types.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

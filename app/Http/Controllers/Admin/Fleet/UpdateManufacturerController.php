@@ -27,6 +27,6 @@ class UpdateManufacturerController extends Controller
 
         $manufacturer->save();
 
-        return redirect()->route('admin.fleet')->with(['success' => 'Manufacturer updated']);
+        return redirect()->route('admin.fleet', ['tab' => 'manufacturers'])->with(['success' => 'Manufacturer updated']);
     }
 }
