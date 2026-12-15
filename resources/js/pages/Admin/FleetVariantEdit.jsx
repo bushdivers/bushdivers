@@ -52,6 +52,7 @@ const FleetVariantEdit = ({ fleet, variant }) => {
     range: variant?.range ?? '',
     mtow: variant?.mtow ?? '',
     zfw: variant?.zfw ?? '',
+    extra_price: variant?.extra_price ?? '',
   })
 
   function handleChange(e) {
@@ -97,6 +98,7 @@ const FleetVariantEdit = ({ fleet, variant }) => {
       range: values.range,
       mtow: values.mtow,
       zfw: values.zfw,
+      extra_price: values.extra_price === '' ? null : values.extra_price,
     })
   }
 
@@ -244,6 +246,21 @@ const FleetVariantEdit = ({ fleet, variant }) => {
               type="text"
             />
             {errors.zfw && <FormErrorMessage>{errors.zfw}</FormErrorMessage>}
+          </FormControl>
+          <FormControl isInvalid={errors.extra_price} mb={3}>
+            <FormLabel htmlFor="extra_price">
+              Extra price when bought new ($)
+            </FormLabel>
+            <Input
+              id="extra_price"
+              value={values.extra_price}
+              onChange={handleChange}
+              type="text"
+              placeholder="Leave empty if it can't be bought new"
+            />
+            {errors.extra_price && (
+              <FormErrorMessage>{errors.extra_price}</FormErrorMessage>
+            )}
           </FormControl>
           <Flex justifyContent="right">
             <Button type="submit">Save Variant</Button>

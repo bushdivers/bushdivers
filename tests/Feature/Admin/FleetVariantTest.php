@@ -57,6 +57,7 @@ class FleetVariantTest extends TestCase
                 'range' => 900,
                 'mtow' => 2900,
                 'zfw' => 2000,
+                'extra_price' => 48000,
             ]
         );
 
@@ -65,6 +66,7 @@ class FleetVariantTest extends TestCase
             'fleet_id' => $this->fleet->id,
             'name' => 'Float Version',
             'pax_capacity' => 5,
+            'extra_price' => 48000,
         ]);
     }
 

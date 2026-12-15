@@ -23,6 +23,7 @@ class AdminFleetVariantRequest extends FormRequest
         return [
             'name' => 'required|string|max:100',
             'is_default' => 'required|boolean',
+            'extra_price' => 'nullable|numeric|min:0',
             'pax_capacity' => 'required|numeric|min:0',
             'cargo_capacity' => 'required|numeric|min:0',
             'fuel_capacity' => 'required|numeric|min:1',

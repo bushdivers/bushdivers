@@ -59,6 +59,16 @@ class Aircraft extends Model implements IsLocatable
     }
 
     /**
+     * Who sold it to the marketplace (null for the fleet, id 0, or never sold).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function previousOwner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'previous_owner_id');
+    }
+
+    /**
      * @return BelongsTo<Airport, $this>
      */
     public function location(): BelongsTo

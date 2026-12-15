@@ -31,7 +31,7 @@ class SellAircraftTest extends TestCase
         $this->actingAs($this->user)->post("/marketplace/sell/{$aircraft->id}/user")
             ->assertSessionHas('success', 'Aircraft sold');
 
-        $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => null, 'sale_price' => 100000]);
+        $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => null, 'previous_owner_id' => $this->user->id, 'sale_price' => 100000]);
         $this->assertDatabaseHas('user_accounts', [
             'user_id' => $this->user->id,
             'type' => TransactionTypes::AircraftSale,
@@ -70,6 +70,6 @@ class SellAircraftTest extends TestCase
         $this->actingAs($this->user)->post("/marketplace/sell/{$aircraft->id}/admin")
             ->assertSessionHas('success', 'Aircraft sold');
 
-        $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => null]);
+        $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => null, 'previous_owner_id' => 0]);
     }
 }

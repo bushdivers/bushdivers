@@ -6,6 +6,7 @@ use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
+use App\Models\FleetVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -166,5 +167,25 @@ class PurchaseTest extends TestCase
         ])->assertSessionHas('error', 'This aircraft is not for sale');
 
         $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => $owner->id]);
+    }
+
+    public function test_new_purchase_with_a_variant_adds_its_price(): void
+    {
+        $this->fund(10000000);
+        $floats = FleetVariant::factory()->create(['fleet_id' => $this->fleet->id, 'is_default' => false, 'name' => 'Floats', 'extra_price' => 4800]);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['variant' => $floats->id]));
+
+        $this->assertDatabaseHas('user_accounts', ['user_id' => $this->user->id, 'type' => TransactionTypes::AircraftPurchase, 'total' => -14800]);
+        $this->assertDatabaseHas('aircraft', ['registration' => 'N1234', 'fleet_variant_id' => $floats->id]);
+    }
+
+    public function test_cannot_buy_a_variant_without_a_price(): void
+    {
+        $this->fund(10000000);
+        $other = FleetVariant::factory()->create(['fleet_id' => $this->fleet->id, 'is_default' => false, 'extra_price' => null]);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['variant' => $other->id]))
+            ->assertSessionHas('error', 'This version cannot be bought new');
     }
 }

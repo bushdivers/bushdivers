@@ -9,6 +9,7 @@ use App\Models\Airport;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
+use App\Models\FleetVariant;
 use App\Services\Aircraft\CalcAircraftPurchase;
 use App\Services\Aircraft\CreateAircraft;
 use App\Services\Aircraft\GenerateAircraft;
@@ -70,7 +71,14 @@ class PurchaseController extends Controller
             if (!$currentAirport) {
                 return redirect()->back()->with(['error' => 'Delivery airport does not exist']);
             }
-            $invoice = $this->calcAircraftPurchase->forNew($fleet, $currentAirport);
+            $variant = null;
+            if ($request->variant) {
+                $variant = FleetVariant::where('fleet_id', $fleet->id)->find($request->variant);
+                if (!$variant || (!$variant->is_default && $variant->extra_price === null)) {
+                    return redirect()->back()->with(['error' => 'This version cannot be bought new']);
+                }
+            }
+            $invoice = $this->calcAircraftPurchase->forNew($fleet, $currentAirport, $variant);
         } else {
             $aircraft = Aircraft::with('location')->findOrFail($request->id);
             if ($aircraft->owner_id !== null) {
@@ -94,6 +102,10 @@ class PurchaseController extends Controller
 
         if ($request->purchaseType == 'new') {
             $aircraft = $this->createAircraft->execute($request->all(), $buyer === 'admin' ? null : Auth::user(), $currentAirport);
+            if ($variant) {
+                $aircraft->fleet_variant_id = $variant->id;
+                $aircraft->save();
+            }
         } else {
             $aircraft->last_lat = $aircraft->location->lat;
             $aircraft->last_lon = $aircraft->location->lon;

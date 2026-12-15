@@ -5,6 +5,7 @@ namespace App\Services\Aircraft;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Fleet;
+use App\Models\FleetVariant;
 use App\Services\Airports\CalcCostOfJumpseat;
 
 class CalcAircraftPurchase
@@ -15,14 +16,19 @@ class CalcAircraftPurchase
 
     /**
      * The invoice for buying a new aircraft of a type, delivered from the
-     * type's HQ to the given airport (ten times the jumpseat fare when they differ).
+     * type's HQ to the given airport (ten times the jumpseat fare when they differ),
+     * built as the given variant (its extra price on top).
      *
      * @return array{lines: list<array{key: string, label: string, amount: float}>, total: float}
      */
-    public function forNew(Fleet $fleet, Airport $delivery): array
+    public function forNew(Fleet $fleet, Airport $delivery, ?FleetVariant $variant = null): array
     {
         $fleet->loadMissing('hq');
         $lines = [['key' => 'aircraft', 'label' => 'Aircraft', 'amount' => (float) $fleet->new_price]];
+
+        if ($variant && $variant->extra_price) {
+            $lines[] = ['key' => 'variant', 'label' => $variant->name, 'amount' => (float) $variant->extra_price];
+        }
 
         if ($fleet->hq && $fleet->hq->id !== $delivery->id) {
             $fare = $this->calcCostOfJumpseat->execute($fleet->hq->identifier, $delivery->identifier)['cost'];

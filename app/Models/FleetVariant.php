@@ -18,6 +18,7 @@ class FleetVariant extends Model
         'fleet_id',
         'name',
         'is_default',
+        'extra_price',
         'pax_capacity',
         'cargo_capacity',
         'fuel_capacity',
@@ -31,6 +32,7 @@ class FleetVariant extends Model
     {
         return [
             'is_default' => 'boolean',
+            'extra_price' => 'float',
             'sim_type' => AsEnumCollection::of(SimType::class),
         ];
     }

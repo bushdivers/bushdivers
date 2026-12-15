@@ -45,6 +45,7 @@ class SellAircraftController extends Controller
 
         $price = $this->calcAircraftSalePrice->execute($ac);
         $ac->sale_price = $price;
+        $ac->previous_owner_id = $ac->owner_id;
         $ac->owner_id = null;
         $ac->save();
 
