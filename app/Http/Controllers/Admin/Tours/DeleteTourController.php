@@ -18,6 +18,6 @@ class DeleteTourController extends Controller
         $tour->aircraft()->delete();
         $tour->checkpoints()->delete();
         $tour->delete();
-        return redirect()->back()->with('success', 'Tour deleted.');
+        return redirect()->route('admin.tours')->with('success', 'Tour deleted.');
     }
 }

@@ -215,6 +215,12 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/HubsList`, admins only, read-only: one table of hubs, open first, then those being built (warn badge "Being built"); ICAO (links to the airport page) and name, place, company aircraft based there, company aircraft there now, pilots there now. Hubs are opened through hub missions, not here.
 
+### Tours
+
+`Admin/TourList`, for tour admins: drafts first, then published; title, start, region · difficulty, legs (warn under 2 on a draft), aircraft types (warn at 0: nobody can fly it), pilots · finished, Draft/Published badge, **Open**. **New tour** opens a sheet (title, start, description) that creates a draft and goes to its page.
+
+`Admin/TourDetail`: the details form (title, start, fixed once published; region, difficulty, tags, description) beside two cards: **Checkpoints** (numbered, scrolling, add by ICAO; a warn note while fewer than 2) and **Aircraft types** (removable chips, add from a select; a warn note when none). **Publish** (confirmed) needs 2 checkpoints; **Delete tour** is confirmed with the number of pilots who joined.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
