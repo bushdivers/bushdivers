@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { logout } from '@/routes'
+import { jumpseat, logout } from '@/routes'
 import profile from '@/routes/profile'
-import { ChevronDown, LogOut, User } from '@lucide/vue'
+import { ChevronDown, LogOut, TicketsPlane, User } from '@lucide/vue'
 import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
@@ -53,6 +53,11 @@ const initials = computed(() =>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child class="cursor-pointer">
         <Link :href="profile.index()"><User aria-hidden="true" /> Profile</Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem as-child class="cursor-pointer">
+        <Link :href="jumpseat()" prefetch="hover"
+          ><TicketsPlane aria-hidden="true" /> Jumpseat</Link
+        >
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child class="cursor-pointer">

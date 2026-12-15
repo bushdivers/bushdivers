@@ -18,7 +18,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 
 - Left: global search ("Search ICAO, contract or aircraft", ⌘K).
 - Right: theme toggle (moon/sun), Help (links to docs), notifications, then the avatar button.
-- Avatar menu: name, pilot ID and rank at the top, then Profile, Settings, a divider, Sign out.
+- Avatar menu: name, pilot ID and rank at the top, then Profile, Settings, Jumpseat, a divider, Sign out.
 - There is no sim connection status in the web app. Don't add one.
 
 **Small screens** (below Tailwind's `lg`, 1024px): the sidebar is hidden. A menu button at the left of the top bar opens it as a sheet sliding in from the left, with the same content and styling, and it closes on navigation, Esc or a click outside.
@@ -133,6 +133,17 @@ The default view of `Crew/Logbook`; a Map / List switch (in the panel, and next 
 - **Right column** (22rem from `xl`): Business loan (owed of borrowed, a good repaid bar, "paid off by", **On track** good / **Behind** danger badge, a danger-tinted line with the arrears when behind, rate, next payment and interest so far in mono, an auto-pay switch, **Make a payment** as the page's one accent button and Borrow more), Credit (available of the limit, an accent bar for what's used, what the next rank raises it to) and Coming up (date, what, detail, the amount in danger; estimates get a `~`).
 - **Loan dialog**: an AlertDialog with a mono amount field and a `FormField` hint and server error; Repay offers What's due and Most I can as fills. It stays open until the server accepts.
 - **Transactions**: a `SegmentedControl` (All, Income, Costs, Loan, Flight-related), then a table card: date, description (with the flight's route and registration in mono), category badge, a link to the flight in the logbook, amount to the cent (good with a + when income) and the balance after it. Infinite scroll, "Showing n of N transactions".
+
+## Jumpseat
+
+`Crew/Jumpseat`, from the avatar menu. Moves the pilot, never their aircraft.
+
+- **Header**: title and one line, with a "You're at" strip on the right (pin, ICAO in mono, name, accent-tint **Hub** badge, then the balance in mono).
+- **Fly to any airport** card: a large mono search (ICAO prefix or name, from two characters, debounced). Results are rows (ICAO, name, `location, country · distance`, the fare in mono, good **Free** hub to hub), nearest ICAO matches first, at most eight. The picked row is accent-bordered and tinted.
+- **Hub to hub** card: two-column tiles for every other hub with fare or a good **Free** badge; from a hub, a dashed muted "You're here" tile leads and the card header gets a **Free** badge. Away from a hub, the subtitle explains that hopping to a hub first makes the next hub seat free.
+- **Ticket** (right column, sticky): a printed ticket with a dark sidebar-coloured band ("Bush Divers · Jumpseat", **Paid ticket** / **Hub to hub** in mono accent), FROM and TO in large mono (TO in accent text), passenger initials and pilot ID, distance and date, then a dashed tear line over the fare (to the cent, good **Free**) and the balance after (danger when short). Then the page's one accent button ("Purchase ticket · $24" / "Book free seat to AYMH"), disabled until something's picked or when the pilot can't afford it, with the reason in danger.
+- **Bought**: the success toast, the ticket stamped **Issued** (rotated good outline, zooms in only when motion is allowed), then **Find contracts at ICAO**, an outline **Rent an aircraft here** and a "Book another jumpseat" link.
+- Fares come from the server (`CalcCostOfJumpseat`); the page never works them out.
 
 ## Tours
 

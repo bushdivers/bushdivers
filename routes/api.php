@@ -44,8 +44,8 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['web', 'auth'])->group(function () {
-    Route::get('/jumpseat/cost/{from}/{to}', \App\Http\Controllers\Airports\GetJumpseatCostController::class)
-        ->name('jumpseat.cost');
+    Route::get('/jumpseat/search', \App\Http\Controllers\Crew\SearchJumpseatController::class)
+        ->name('jumpseat.search');
     Route::get('/airport/search/{search}', \App\Http\Controllers\Airports\GetAirportFromSearchController::class)
         ->name('airport.search');
 
