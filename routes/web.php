@@ -305,6 +305,8 @@ Route::middleware('auth')->group(function () {
             ->name('admin.dispatch');
         Route::post('/admin/dispatch', \App\Http\Controllers\Admin\Dispatch\CreateDispatchController::class)
             ->name('admin.dispatch.create');
+        Route::get('/admin/dispatch/preview', \App\Http\Controllers\Admin\Dispatch\PreviewContractController::class)
+            ->name('admin.dispatch.preview');
 
         Route::get('/admin/cargo-types', \App\Http\Controllers\Admin\Dispatch\ShowCargoTypesController::class)
             ->name('admin.cargo-types');

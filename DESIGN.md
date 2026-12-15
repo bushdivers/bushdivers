@@ -187,6 +187,10 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/Users`, admins only. A `SegmentedControl` (All, Staff, Inactive, with counts) and a search (pilot ID, name or email); admins first, then by pilot ID, with infinite scroll. Columns: pilot ID with name and join month, email, rank, last flight, roles (Admin in danger tint, other roles in accent tint, "Pilot" when none) and Active / Inactive. A row opens a sheet: rank, joined, flights, last flight; a switch per role and for Admin (yours is locked on); **Save roles** and **Mark inactive / active** (confirmed in a dialog). Inactive members are left off the roster and member counts; it doesn't stop them signing in.
 
+### Contract creator
+
+`Admin/CreateContract`, for dispatchers. A form card (What: Cargo / Passengers, type, weight or passengers per contract, how many identical copies up to 10; Route: start and end ICAO, each with the airport's name as its hint once found) beside a sticky preview (route in 26px mono with the distance between, load, pay "from $X each" before the short-expiry bonus, expiry 1–8 days) and the view's accent button **Create N contracts**. The preview is looked up with `useHttp` as the form changes. Pay and expiry are generated as for any contract; there's no payout override and no list of staff-made contracts (contracts don't record who made them).
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

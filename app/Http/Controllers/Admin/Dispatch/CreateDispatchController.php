@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminAddDispatch;
 use App\Models\Airport;
 use App\Models\CargoType;
-use App\Models\Enums\CargoType as CargoTypeEnum;
 use App\Services\Contracts\GenerateContractDetails;
 use App\Services\Contracts\StoreContracts;
 use Illuminate\Http\RedirectResponse;
@@ -19,28 +18,34 @@ class CreateDispatchController extends Controller
 
 
     /**
-     * Handle the incoming request.
+     * Creates `copies` identical contracts between two airports. Pay and
+     * expiry are generated as for any contract (each copy its own expiry).
      */
     public function __invoke(AdminAddDispatch $request): RedirectResponse
     {
-        // currently base only airports
         $origin = Airport::where('identifier', $request->source_airport_id)->firstOrFail();
         $destination = Airport::where('identifier', $request->destination_airport_id)->firstOrFail();
-        $cargoQty = $request->cargo_qty;
         /** @var CargoType $cargo */
-        $cargo = CargoType::where('type', CargoTypeEnum::Cargo)->inRandomOrder()->firstOrFail();
+        $cargo = CargoType::findOrFail($request->integer('cargo_type_id'));
+        $copies = $request->integer('copies');
 
-        // Generate contract details
-        $contractDetails = $this->generateContractDetails->execute($origin, $destination, ['name' => $cargo->text, 'type' => $cargo->type, 'qty' => $cargoQty, 'min_cargo_split' => $cargo->min_cargo_split]);
-        if (empty($contractDetails)) {
+        $contracts = [];
+        for ($i = 0; $i < $copies; $i++) {
+            $contracts[] = $this->generateContractDetails->execute($origin, $destination, [
+                'name' => $cargo->text,
+                'type' => $cargo->type,
+                'qty' => $request->integer('cargo_qty'),
+                'min_cargo_split' => $cargo->min_cargo_split,
+            ]);
+        }
+        if (in_array(null, $contracts, true)) {
             return redirect()->back()->with(['error' => 'Failed to generate contract details']);
         }
 
-        // Store the contract
-        $this->storeContracts->execute([$contractDetails]);
+        $this->storeContracts->execute($contracts);
 
         return redirect()->back()->with([
-            'success' => 'Dispatch created successfully'
+            'success' => "Created {$copies} ".($copies === 1 ? 'contract' : 'contracts')." {$origin->identifier} → {$destination->identifier}",
         ]);
     }
 }
