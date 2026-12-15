@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Aircraft;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\TransactionTypes;
-use App\Models\Fleet;
+use App\Services\Aircraft\CalcAircraftSalePrice;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +18,11 @@ class SellAircraftController extends Controller
     protected AddUserTransaction $addUserTransaction;
     protected AddAirlineTransaction $addAirlineTransaction;
 
-    public function __construct(AddUserTransaction $addUserTransaction, AddAirlineTransaction $addAirlineTransaction)
-    {
+    public function __construct(
+        AddUserTransaction $addUserTransaction,
+        AddAirlineTransaction $addAirlineTransaction,
+        protected CalcAircraftSalePrice $calcAircraftSalePrice
+    ) {
         $this->addUserTransaction = $addUserTransaction;
         $this->addAirlineTransaction = $addAirlineTransaction;
     }
@@ -29,20 +32,14 @@ class SellAircraftController extends Controller
      */
     public function __invoke($id, $seller): RedirectResponse
     {
-        $ac = Aircraft::find($id);
-        $fleet = Fleet::find($ac->fleet_id);
-
-        if ($ac->flight_time_mins > $fleet->tbo_mins) {
-            $price = $fleet->used_low_price;
-        } else {
-            $price = $fleet->used_high_price;
-        }
+        $ac = Aircraft::with('fleet')->findOrFail($id);
+        $price = $this->calcAircraftSalePrice->execute($ac);
         $ac->sale_price = $price;
         $ac->owner_id = null;
         $ac->save();
 
         if ($seller == 'admin') {
-            $this->addAirlineTransaction->execute( AirlineTransactionTypes::GeneralIncome, $price, 'Sale of aircraft', null, 'credit');
+            $this->addAirlineTransaction->execute(AirlineTransactionTypes::GeneralIncome, $price, 'Sale of aircraft', null, 'credit');
         } else {
             $this->addUserTransaction->execute(Auth::user()->id, TransactionTypes::AircraftSale, $price);
         }
