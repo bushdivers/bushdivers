@@ -191,6 +191,10 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/CreateContract`, for dispatchers. A form card (What: Cargo / Passengers, type, weight or passengers per contract, how many identical copies up to 10; Route: start and end ICAO, each with the airport's name as its hint once found) beside a sticky preview (route in 26px mono with the distance between, load, pay "from $X each" before the short-expiry bonus, expiry 1–8 days) and the view's accent button **Create N contracts**. The preview is looked up with `useHttp` as the form changes. Pay and expiry are generated as for any contract; there's no payout override and no list of staff-made contracts (contracts don't record who made them).
 
+### Cargo types
+
+`Admin/CargoTypes`, for dispatchers. **New cargo type** (accent) in the header; a `SegmentedControl` (All, Cargo, Passengers) and a search, both on the page. Table: name, kind (Cargo accent tint, Passenger info tint), smallest split ("Any" when 1), open contracts carrying it, and an Edit button that opens the sheet (name, kind on create only, smallest load or group; Save, Cancel, Delete with a confirm). Contracts keep the type's name, so edits and deletes don't touch open contracts.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
