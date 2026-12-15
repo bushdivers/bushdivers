@@ -50,7 +50,7 @@ export function change(now: number, before: number): string | null {
 /** A round top for the chart's y axis (at least 10; steps of 10, then half a power of ten). */
 export function axisMax(values: number[]): number {
   const max = Math.max(1, ...values)
-  const step =
-    max <= 10 ? 5 : max <= 60 ? 10 : 10 ** Math.floor(Math.log10(max)) / 2
+  if (max <= 10) return 10
+  const step = max <= 60 ? 10 : 10 ** Math.floor(Math.log10(max)) / 2
   return Math.ceil(max / step) * step
 }
