@@ -205,6 +205,12 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/FleetEdit` adds or edits an aircraft type: one form card in fieldsets (Identity, Performance, Where it's used, Marketplace prices) beside a 20rem column of Pictures (flight and showroom image, each with a credit) and Liveries (a sheet adds a link or file, or edits name, author and sims). Below, the Variants table; the default can't be deleted. A type with no variants gets a warn notice. `Admin/FleetVariantEdit` is one form card for a variant's numbers and sims.
 
+### Airports
+
+`Admin/Airports`, for airport managers: third-party airports (added by staff) in an infinite-scroll table with a server search; ICAO and name, place, size, longest runway and surface, fuel; **Edit** opens `Admin/AirportEdit`. The header has **Close or reopen an airport** (a sheet: look up a standard airport by ICAO, see aircraft there and based there, pick a nearby airport to move them to, confirm), **Bulk upload** (a sheet: **Check file** runs every row through the rules and saves nothing, then **Upload N airports**; problem rows are listed by row number) and **Add airport**. Hubs can't be closed here; renaming stays on the airport's own page.
+
+`Admin/AirportEdit` is one form card: Where it is (ICAO, position, country; only when adding) and Details (name, place, size, elevation, variation, runway, surface, fuel switches). Editing shows the fixed values in the header and has **Delete airport**.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

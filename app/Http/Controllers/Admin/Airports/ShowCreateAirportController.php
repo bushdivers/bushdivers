@@ -3,27 +3,24 @@
 namespace App\Http\Controllers\Admin\Airports;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ShowCreateAirportController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request): Response
+    /** A blank third-party airport, with the countries airports already use. */
+    public function __invoke(): Response
     {
         return Inertia::render('Admin/AirportEdit', [
             'airport' => null,
-            'isEdit' => false,
             'countries' => DB::table('airports')
-                ->select('country', 'country_code')
+                ->select('country as name', 'country_code as code')
                 ->distinct()
                 ->whereNotNull('country')
+                ->whereNotNull('country_code')
                 ->orderBy('country')
-                ->get()
+                ->get(),
         ]);
     }
 }

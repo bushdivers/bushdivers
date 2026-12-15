@@ -59,7 +59,14 @@ class AirportTest extends TestCase
             ->has('airports.data', 2)
             ->where('airports.data.0.identifier', 'TEST1')
             ->where('airports.data.1.identifier', 'TEST2')
+            ->where('total', 2)
         );
+
+        $this->actingAs($this->user)->get('/admin/airports?search=TEST2')
+            ->assertInertia(fn ($assert) => $assert
+                ->has('airports.data', 1)
+                ->where('airports.data.0.identifier', 'TEST2')
+                ->where('filters.search', 'TEST2'));
     }
 
     public function test_airport_manager_can_create_third_party_airport(): void

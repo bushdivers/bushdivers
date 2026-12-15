@@ -78,6 +78,24 @@ class BulkUploadAirportsTest extends TestCase
         $this->assertEquals(2, $results['total_rows']);
     }
 
+    public function test_a_check_reports_rows_without_saving_them(): void
+    {
+        $csvContent = "identifier,name,location,country,country_code,lat,lon,magnetic_variance,altitude,size,longest_runway_length,longest_runway_width,longest_runway_surface,has_avgas,has_jetfuel\n"
+            . "CHK1,Check Airport,Somewhere,Canada,CA,50.1,-120.1,0,14,3,2500,75,GRASS,true,false\n"
+            . 'CHK2,Bad Airport,Somewhere,Canada,CA,50.5,-120.5,0,14,3,2500,75,LAVA,true,false';
+
+        $this->actingAs($this->user)->post('/admin/airports/bulk-upload', [
+            'file' => UploadedFile::fake()->createWithContent('airports.csv', $csvContent),
+            'check' => true,
+        ]);
+
+        $results = session('bulkUploadResults');
+        $this->assertTrue($results['checked']);
+        $this->assertEquals(1, $results['successful']);
+        $this->assertCount(1, $results['errors']);
+        $this->assertDatabaseMissing('airports', ['identifier' => 'CHK1']);
+    }
+
     public function test_validates_required_fields(): void
     {
         // CSV with missing required fields
