@@ -40,8 +40,8 @@ export interface Metar {
   bearing?: number
   wind?: {
     degrees?: number
-    speed?: { kts?: number }
-    gust?: { kts?: number }
+    speed_kts?: number
+    gust_kts?: number
     variable?: { from: number; to: number }
   }
   visibility?: { miles?: number | string }
@@ -110,12 +110,12 @@ export function fuelOffers(airport: AirportInfo): FuelOffer[] {
 /** Wind as `090° 8 kt`, `240° 18 kt G25`, `Calm`, or `—`. */
 export function windText(metar: Metar): string {
   const w = metar.wind
-  if (w?.speed?.kts === undefined) return '—'
-  if (w.speed.kts === 0) return 'Calm'
+  if (w?.speed_kts === undefined) return '—'
+  if (w.speed_kts === 0) return 'Calm'
   const dir =
     w.degrees === undefined ? 'VRB' : `${String(w.degrees).padStart(3, '0')}°`
-  const gust = w.gust?.kts ? ` G${w.gust.kts}` : ''
-  return `${dir} ${w.speed.kts} kt${gust}`
+  const gust = w.gust_kts ? ` G${w.gust_kts}` : ''
+  return `${dir} ${w.speed_kts} kt${gust}`
 }
 
 export function visibilityText(metar: Metar): string {

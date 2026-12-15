@@ -43,7 +43,7 @@ describe('airport helpers', () => {
   it('reads a decoded METAR', () => {
     const metar: Metar = {
       icao: 'AYPY',
-      wind: { degrees: 90, speed: { kts: 8 }, gust: { kts: 15 } },
+      wind: { degrees: 90, speed_kts: 8, gust_kts: 15 },
       visibility: { miles: '10' },
       barometer: { mb: 1011, hg: 29.85 },
       humidity: { percent: 74 },
@@ -60,9 +60,9 @@ describe('airport helpers', () => {
   })
 
   it('copes with calm, missing and older field names', () => {
-    expect(
-      windText({ icao: 'X', wind: { degrees: 0, speed: { kts: 0 } } })
-    ).toBe('Calm')
+    expect(windText({ icao: 'X', wind: { degrees: 0, speed_kts: 0 } })).toBe(
+      'Calm'
+    )
     expect(windText({ icao: 'X' })).toBe('—')
     expect(qnh({ icao: 'X', pressure: { mb: 1009 } })).toBe(1009)
     expect(humidity({ icao: 'X', humidity: 60 })).toBe(60)
