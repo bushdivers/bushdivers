@@ -146,6 +146,16 @@ A tour is a start airport and numbered checkpoints; leg N is the hop to checkpoi
 - **Chips**: All regions and each region, then each difficulty in use; one region and one difficulty at a time, accent tint when on. Filtering is on the page.
 - **Cards** (three columns from `xl`): a header in one of the six fixed `--tour-*` colours (picked by tour id) with faint contour rings, the region as an eyebrow and the title in white; then legs and distance in mono, two lines of description, the difficulty badge (Easy good, Medium info, Hard warn, Expert danger) and neutral tag badges; a hairline, then pilots and finished counts; once joined, "Your progress" with `done / legs` in mono and a thin bar (accent, good when complete). The whole card links to the tour, prefetched on hover.
 
+### Tour page
+
+`Tours/TourDetails`, in the app shell. Read-only apart from Join, so it can be prefetched.
+
+- **Header**: "← All tours", the region as an eyebrow, the title (22px) with the difficulty and tag badges and `legs · distance · pilots` in mono.
+- **Route** card: an embedded `BaseMap` (no wheel zoom) fitted to the route, with a key in the card header. Legs flown are solid 3px accent, the next leg solid 3px info, the rest dashed `--chart-ink`. Checkpoints are numbered discs (the leg that ends there: accent when flown, info when next, a surface ring otherwise) with their ICAO; the start is a plain ring. Longitudes are unwrapped so a leg over the antimeridian takes the short way.
+- **About** card: the description, then the rules: fly the legs in order, any number of flights per leg; owned or rented eligible aircraft only (no fleet); pick Tour on Dispatch; watch the fuel.
+- **Tabs** (underline `Tabs`, counts in mono): Legs (a table: number, `FROM → TO` with the checkpoint's name, distance, runway and surface, elevation; good **Flown**, solid info **Next** on an info-tinted row), Eligible aircraft (name, maker, type code and a Buy link to the marketplace) and Pilots (rank, initials disc, pilot ID and name, a legs bar with `done/legs`, last leg date, **Completed** good / **Flying** / **Not started**; the pilot's own row accent-tinted and called "You"). Pilots rank by legs flown, then who flew their last leg first.
+- **Right column** (22rem, sticky from `lg`): **Your progress** (accent border): a ring with the percentage, `done / legs` in mono, distance flown, join date and rank; the next leg in an inset (info eyebrow `Next · Leg N`, `FROM → TO` in 24px mono, name, distance and runway, and a line saying where the pilot is when it isn't either end); **Dispatch leg N**, the view's one accent button, opens Dispatch with `?tour=ID`. Complete: a good-tinted line. Not joined: a line on how tours count and **Join tour**. Below it, **At a glance**: legs, distance, start, shortest strip, highest airport, completed by.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
