@@ -91,7 +91,8 @@ class PurchaseTest extends TestCase
     public function test_delivery_away_from_hq_is_charged(): void
     {
         $this->fund(10000000);
-        Airport::factory()->create(['identifier' => 'AYPY', 'lat' => -9.44338, 'lon' => 147.22005]);
+        $here = Airport::factory()->create(['identifier' => 'AYPY', 'lat' => -9.44338, 'lon' => 147.22005]);
+        $this->user->update(['current_airport_id' => $here->id]);
 
         $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['deliveryIcao' => 'AYPY']));
 
@@ -218,5 +219,44 @@ class PurchaseTest extends TestCase
             'type' => TransactionTypes::AircraftPurchase,
             'total' => -77400,
         ]);
+    }
+
+    public function test_new_can_only_be_delivered_to_hq_or_the_buyers_airport(): void
+    {
+        $this->fund(10000000);
+        Airport::factory()->create(['identifier' => 'AYPY']);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['deliveryIcao' => 'AYPY']))
+            ->assertSessionHas('error', 'It can be collected at the factory or delivered to your airport');
+        $this->assertDatabaseMissing('aircraft', ['registration' => 'N1234']);
+    }
+
+    public function test_registration_in_use_is_refused(): void
+    {
+        $this->fund(10000000);
+        Aircraft::factory()->create(['registration' => 'N1234']);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase())
+            ->assertSessionHasErrors('reg');
+    }
+
+    public function test_used_keeping_its_own_registration_is_allowed(): void
+    {
+        $this->fund(10000000);
+        $aircraft = Aircraft::factory()->create(['fleet_id' => $this->fleet->id, 'owner_id' => null, 'registration' => 'P2-ABC', 'sale_price' => 1000]);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', [
+            'purchaseType' => 'used', 'hub' => 'AYMR', 'reg' => 'P2-ABC', 'id' => $aircraft->id,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('aircraft', ['id' => $aircraft->id, 'owner_id' => $this->user->id]);
+    }
+
+    public function test_unknown_hub_is_refused(): void
+    {
+        $this->fund(10000000);
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['hub' => 'ZZZZ']))
+            ->assertSessionHasErrors('hub');
     }
 }
