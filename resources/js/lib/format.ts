@@ -39,6 +39,23 @@ export function money(value: Numeric): string {
   return n < 0 ? `-${formatted}` : formatted
 }
 
+const twoPlaces = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/**
+ * Money to the cent, for ledgers: `$1,506.00`, `-$123.30`. With `signed`,
+ * income gets a plus: `+$1,506.00`.
+ */
+export function cents(value: Numeric, signed = false): string {
+  const n = toNumber(value)
+  if (n === null) return '—'
+  const formatted = `$${twoPlaces.format(Math.abs(n))}`
+  if (n < 0) return `-${formatted}`
+  return signed && n > 0 ? `+${formatted}` : formatted
+}
+
 /** Altitude in feet: `9,500 ft`. */
 export function ft(value: Numeric): string {
   const n = toNumber(value)
@@ -184,4 +201,18 @@ export function shortDate(date: string | Date | null | undefined): string {
   const d = new Date(date)
   if (Number.isNaN(d.getTime())) return '—'
   return shortDateFormat.format(d)
+}
+
+const dayMonthFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+/** Day and month, for lists within the year: `14 Dec`. */
+export function dayMonth(date: string | Date | null | undefined): string {
+  if (!date) return '—'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '—'
+  return dayMonthFormat.format(d)
 }

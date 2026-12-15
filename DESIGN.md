@@ -124,6 +124,16 @@ The default view of `Crew/Logbook`; a Map / List switch (in the panel, and next 
 - **Right card** (300px, top right, left of the zoom buttons; in the bottom sheet on phones, with "All flights" to go back): date, route in 24px mono with the airport names, aircraft and tour badges, block, distance, points and your pay, the landing band, and **Full details**, the view's one accent button.
 - **Key** (bottom left of the free map area, from `lg`): Routes flown (thicker = more often), Flown track, Direct.
 
+## My finances
+
+`Crew/MyFinances`. The title only in the header (the pilot ID is in the sidebar).
+
+- **Stats**: four cards: balance (with the change over 30 days, good or danger), loan outstanding (warn while owed), available credit (good) and net worth (cash + what owned aircraft would sell for − loan).
+- **Balance** card: a line chart of each day's closing balance (accent line over an 8% accent fill, hairline gridlines with mono labels on the right, a dot on today), 30d / 90d / 1y in a `SegmentedControl`. Under it, this month so far: in (good), out (danger), net, the best-earning aircraft, then a bar per category scaled to the largest, good for income and danger for costs. Both are deferred, with pulse placeholders.
+- **Right column** (22rem from `xl`): Business loan (owed of borrowed, a good repaid bar, "paid off by", **On track** good / **Behind** danger badge, a danger-tinted line with the arrears when behind, rate, next payment and interest so far in mono, an auto-pay switch, **Make a payment** as the page's one accent button and Borrow more), Credit (available of the limit, an accent bar for what's used, what the next rank raises it to) and Coming up (date, what, detail, the amount in danger; estimates get a `~`).
+- **Loan dialog**: an AlertDialog with a mono amount field and a `FormField` hint and server error; Repay offers What's due and Most I can as fills. It stays open until the server accepts.
+- **Transactions**: a `SegmentedControl` (All, Income, Costs, Loan, Flight-related), then a table card: date, description (with the flight's route and registration in mono), category badge, a link to the flight in the logbook, amount to the cent (good with a + when income) and the balance after it. Infinite scroll, "Showing n of N transactions".
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

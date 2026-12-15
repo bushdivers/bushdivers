@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  cents,
   count,
   dayDate,
+  dayMonth,
   daysAgo,
   deg,
   elapsed,
@@ -34,6 +36,19 @@ describe('format', () => {
   it('formats counts with thousands separators', () => {
     expect(count(12480)).toBe('12,480')
     expect(count('7')).toBe('7')
+  })
+
+  it('formats a day and month in UTC', () => {
+    expect(dayMonth('2026-12-14T23:30:00+00:00')).toBe('14 Dec')
+    expect(dayMonth(null)).toBe('—')
+  })
+
+  it('formats ledger money to the cent, signed when asked', () => {
+    expect(cents(1506)).toBe('$1,506.00')
+    expect(cents(-123.3)).toBe('-$123.30')
+    expect(cents(1506, true)).toBe('+$1,506.00')
+    expect(cents(0, true)).toBe('$0.00')
+    expect(cents(null)).toBe('—')
   })
 
   it('formats money in whole dollars, with the sign before the symbol', () => {

@@ -28,7 +28,6 @@ export interface AuthUser {
   user_roles: string[]
   rank: Rank
   balance: number
-  loan: number
   location: Airport | null
 }
 

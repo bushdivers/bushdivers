@@ -53,10 +53,14 @@ class ShowUserFinancesController extends Controller
                 'available' => round(max(0, $credit['limit'] - $owed), 2),
                 'nextRank' => $credit['nextRank'],
             ],
+            'terms' => [
+                'apr' => LoanTerms::APR,
+                'termMonths' => LoanTerms::TERM_MONTHS,
+                'lateFee' => LoanTerms::LATE_FEE,
+            ],
             'loan' => $loan ? [
                 'borrowed' => $loan->loan_amount,
                 'owed' => $loan->total_remaining,
-                'apr' => LoanTerms::APR,
                 'monthlyPayment' => $loan->monthly_payment,
                 'nextPaymentAt' => $loan->next_payment_at?->toIso8601String(),
                 'dueAtNextPayment' => $loan->dueAtNextPayment(),
