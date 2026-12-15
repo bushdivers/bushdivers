@@ -33,6 +33,7 @@ class ShowMyAircraftControllerTest extends TestCase
                 ->has('rentals', 1)
                 ->where('rentals.0.rate', 310)
                 ->where('rentals.0.flight', 'flying')
+                ->has('rentals.0.returnCharges.lines')
                 ->where('fleetValue', 100000)
                 ->missing('earnedThisMonth')
                 ->loadDeferredProps(fn ($reload) => $reload->where('earnedThisMonth', 0))

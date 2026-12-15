@@ -7,6 +7,7 @@ import {
   healthNotes,
   next100hr,
   nextOverhaul,
+  rentalPeriod,
 } from './aircraft'
 
 const now = new Date('2026-12-15T12:00:00Z')
@@ -118,6 +119,37 @@ describe('aircraft helpers', () => {
     expect(healthNotes(health({ condition: 65 }), now)[0]).toEqual({
       tone: 'warn',
       text: 'Condition 65%: maintenance costs more below 70%',
+    })
+  })
+})
+
+describe('rentalPeriod', () => {
+  const start = '2026-12-14T12:00:00Z'
+  const end = '2026-12-17T12:00:00Z'
+
+  it('is null for rentals without dates', () => {
+    expect(rentalPeriod(null, null, now)).toBeNull()
+  })
+
+  it('counts whole days left and how much has gone', () => {
+    expect(rentalPeriod(start, end, now)).toEqual({
+      used: (1 / 3) * 100,
+      late: false,
+      label: '2 days left',
+    })
+  })
+
+  it('counts hours on the last day', () => {
+    expect(
+      rentalPeriod(start, end, new Date('2026-12-17T07:00:00Z'))?.label
+    ).toBe('5 h left')
+  })
+
+  it('counts started days late', () => {
+    expect(rentalPeriod(start, end, new Date('2026-12-18T13:00:00Z'))).toEqual({
+      used: 100,
+      late: true,
+      label: '2 days late',
     })
   })
 })

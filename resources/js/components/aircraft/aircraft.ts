@@ -162,3 +162,54 @@ export function healthNotes(
   const order: Tone[] = ['danger', 'warn', 'good', 'info', 'muted']
   return notes.sort((a, b) => order.indexOf(a.tone) - order.indexOf(b.tone))
 }
+
+export interface RentalCharges {
+  /** Hourly charges already paid after each flight. */
+  flown: number
+  /** What returning it now would add (minimum, late, drop-off). */
+  lines: { key: string; label: string; amount: number }[]
+  total: number
+}
+
+export interface RentalPeriod {
+  /** How much of the rental period has gone, 0–100. */
+  used: number
+  late: boolean
+  /** "2 days left", "5 h left", "1 day late". */
+  label: string
+}
+
+/** Where a rental is in its period, or null for one without dates. */
+export function rentalPeriod(
+  startedAt: string | null,
+  returnBy: string | null,
+  now: Date = new Date()
+): RentalPeriod | null {
+  if (!startedAt || !returnBy) return null
+  const start = new Date(startedAt).getTime()
+  const end = new Date(returnBy).getTime()
+  const left = end - now.getTime()
+  const used = Math.min(
+    100,
+    Math.max(0, ((now.getTime() - start) / (end - start)) * 100)
+  )
+  const hours = Math.abs(left) / 3_600_000
+  const days = Math.ceil(hours / 24)
+
+  if (left < 0) {
+    return {
+      used: 100,
+      late: true,
+      label: `${days} ${days === 1 ? 'day' : 'days'} late`,
+    }
+  }
+  const daysLeft = Math.round(hours / 24)
+  return {
+    used,
+    late: false,
+    label:
+      hours < 24
+        ? `${Math.max(1, Math.floor(hours))} h left`
+        : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
+  }
+}

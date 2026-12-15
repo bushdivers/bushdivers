@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Enums\PirepState;
+use App\Models\Enums\RentalTerms;
 use App\Models\Pirep;
 use App\Models\Rental;
 use App\Services\Aircraft\CalcAircraftEarnings;
 use App\Services\Aircraft\CalcAircraftSalePrice;
 use App\Services\Aircraft\DescribeAircraftHealth;
+use App\Services\Rentals\CalcRentalReturn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -21,7 +23,8 @@ class ShowMyAircraftController extends Controller
     public function __construct(
         protected DescribeAircraftHealth $describeAircraftHealth,
         protected CalcAircraftSalePrice $calcAircraftSalePrice,
-        protected CalcAircraftEarnings $calcAircraftEarnings
+        protected CalcAircraftEarnings $calcAircraftEarnings,
+        protected CalcRentalReturn $calcRentalReturn
     ) {
     }
 
@@ -58,6 +61,10 @@ class ShowMyAircraftController extends Controller
                 'returnTo' => $this->airport($rental->hub),
                 'rate' => (float) $rental->fleet->rental_cost,
                 'flight' => $rentalFlights[$rental->id] ?? null,
+                'startedAt' => $rental->started_at?->toIso8601String(),
+                'returnBy' => $rental->return_by?->toIso8601String(),
+                'returnCharges' => $this->calcRentalReturn->execute($rental),
+                'dropOffFee' => round(RentalTerms::DROP_OFF_HOURS * (float) $rental->fleet->rental_cost, 2),
             ])->values(),
             'fleetValue' => round($aircraft->sum(fn (Aircraft $ac) => $this->calcAircraftSalePrice->execute($ac)), 2),
             'earnedThisMonth' => Inertia::defer(

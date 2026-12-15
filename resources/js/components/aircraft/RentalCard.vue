@@ -3,7 +3,6 @@ import { Link, useForm } from '@inertiajs/vue3'
 import { Circle } from '@lucide/vue'
 import { computed } from 'vue'
 
-import { fuelName } from '@/components/dispatch/dispatch'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,19 +16,21 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { gal, money } from '@/lib/format'
+import { money, shortDate } from '@/lib/format'
 import { dispatch } from '@/routes'
-import { end } from '@/routes/rentals'
+import { end, extend } from '@/routes/rentals'
 
 import {
   type ActiveFlight,
   type AirportRef,
+  type RentalCharges,
   aircraftStatus,
+  rentalPeriod,
   toneText,
 } from './aircraft'
 import AircraftImage from './AircraftImage.vue'
 
-/** One aircraft the pilot is renting: where it is and what it costs. */
+/** One aircraft the pilot is renting: where it is, its terms and costs. */
 export interface RentedAircraft {
   id: number
   registration: string
@@ -42,6 +43,11 @@ export interface RentedAircraft {
   fuelType: 1 | 2
   rate: number
   flight: ActiveFlight
+  startedAt: string | null
+  returnBy: string | null
+  returnCharges: RentalCharges
+  /** Charged on return away from the rental airport. */
+  dropOffFee: number
 }
 
 const props = defineProps<{
@@ -51,12 +57,22 @@ const props = defineProps<{
 }>()
 
 const status = computed(() => aircraftStatus(props.rental.flight, false))
+const period = computed(() =>
+  rentalPeriod(props.rental.startedAt, props.rental.returnBy)
+)
 const canDispatch = computed(
   () =>
     !props.rental.flight &&
     props.here !== null &&
     props.rental.location?.icao === props.here
 )
+const awayFromHome = computed(
+  () => props.rental.location?.icao !== props.rental.returnTo?.icao
+)
+
+const extendForm = useForm({})
+const extendRental = () =>
+  extendForm.submit(extend(props.rental.id), { preserveScroll: true })
 
 const returnForm = useForm({})
 const returnAircraft = () =>
@@ -111,15 +127,12 @@ const returnAircraft = () =>
         </dd>
       </div>
       <div>
-        <dt>Fuel on board</dt>
+        <dt>Charged so far</dt>
         <dd class="font-mono text-sm text-foreground">
-          {{ gal(rental.fuelOnboard) }}
-          <span class="text-xs text-muted-foreground">{{
-            fuelName(rental.fuelType)
-          }}</span>
+          {{ money(rental.returnCharges.flown) }}
         </dd>
       </div>
-      <div class="col-span-2">
+      <div>
         <dt>Return to</dt>
         <dd class="text-sm text-foreground">
           <span class="font-mono font-semibold">{{
@@ -128,54 +141,135 @@ const returnAircraft = () =>
           {{ rental.returnTo?.name }}
         </dd>
       </div>
+      <div v-if="rental.returnBy">
+        <dt>Return by</dt>
+        <dd
+          :class="[
+            'font-mono text-sm',
+            period?.late ? 'text-danger' : 'text-foreground',
+          ]"
+        >
+          {{ shortDate(rental.returnBy) }}
+        </dd>
+      </div>
     </dl>
+
+    <div v-if="period" class="mt-3">
+      <div class="flex items-baseline justify-between text-sm">
+        <span class="text-foreground-2">Rental period</span>
+        <span
+          :class="[
+            'font-mono',
+            period.late ? 'text-danger' : 'text-foreground',
+          ]"
+          >{{ period.label }}</span
+        >
+      </div>
+      <div
+        class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sunken"
+        aria-hidden="true"
+      >
+        <div
+          :class="[
+            'h-full rounded-full',
+            period.late ? 'bg-danger' : 'bg-warn',
+          ]"
+          :style="{ width: `${period.used}%` }"
+        />
+      </div>
+    </div>
+
     <p class="mt-3 text-xs text-muted-foreground">
-      Charged by the flight hour after each flight. You pay for the fuel you
-      load.
+      <template v-if="rental.returnCharges.total > 0">
+        Returning it now adds
+        <span class="font-mono text-foreground">{{
+          money(rental.returnCharges.total)
+        }}</span>:
+        {{
+          rental.returnCharges.lines
+            .map((l) => l.label.toLowerCase())
+            .join(', ')
+        }}.
+      </template>
+      <template v-else>Nothing more to pay if you return it now.</template>
+      <template v-if="!awayFromHome && rental.returnTo">
+        Dropping it anywhere but {{ rental.returnTo.icao }} costs
+        {{ money(rental.dropOffFee) }}.
+      </template>
     </p>
 
-    <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
-      <Button v-if="canDispatch" variant="outline" as-child>
+    <div class="mt-auto space-y-2 pt-4">
+      <Button v-if="canDispatch" variant="outline" class="w-full" as-child>
         <Link :href="dispatch({ query: { aircraft: rental.registration } })">
           Dispatch
         </Link>
       </Button>
-      <p v-else class="flex items-center text-xs text-muted-foreground">
-        {{
-          rental.flight
-            ? 'On a flight now'
-            : `Dispatch from ${rental.location?.icao ?? 'its airport'}`
-        }}
-      </p>
-
-      <AlertDialog>
-        <AlertDialogTrigger as-child>
-          <Button
-            variant="outline"
-            :disabled="rental.flight !== null || returnForm.processing"
-          >
-            Return aircraft
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle
-              >Return {{ rental.registration }}?</AlertDialogTitle
+      <div class="grid grid-cols-2 gap-2">
+        <Button
+          v-if="rental.returnBy"
+          variant="outline"
+          :disabled="extendForm.processing"
+          @click="extendRental"
+        >
+          Extend 1 day
+        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger as-child>
+            <Button
+              variant="outline"
+              :class="!rental.returnBy && 'col-span-2'"
+              :disabled="rental.flight !== null || returnForm.processing"
             >
-            <AlertDialogDescription>
-              The rental ends now and the aircraft goes back to the rental
-              company. You won't be able to fly it again unless you rent it
-              again.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <AlertDialogAction @click="returnAircraft">
               Return aircraft
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle
+                >Return {{ rental.registration }}?</AlertDialogTitle
+              >
+              <AlertDialogDescription>
+                The rental ends now and you can't fly it again unless you rent
+                it again.
+                <template v-if="rental.returnCharges.total === 0">
+                  There's nothing more to pay.
+                </template>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <dl
+              v-if="rental.returnCharges.total > 0"
+              class="divide-y rounded-xl border text-sm"
+            >
+              <div
+                v-for="line in rental.returnCharges.lines"
+                :key="line.key"
+                class="flex justify-between gap-4 px-3 py-2"
+              >
+                <dt>{{ line.label }}</dt>
+                <dd class="font-mono">{{ money(line.amount) }}</dd>
+              </div>
+              <div
+                class="flex justify-between gap-4 bg-surface-2 px-3 py-2 font-semibold"
+              >
+                <dt>Charged on return</dt>
+                <dd class="font-mono">
+                  {{ money(rental.returnCharges.total) }}
+                </dd>
+              </div>
+            </dl>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction @click="returnAircraft">
+                {{
+                  rental.returnCharges.total > 0
+                    ? `Return and pay ${money(rental.returnCharges.total)}`
+                    : 'Return aircraft'
+                }}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   </article>
 </template>

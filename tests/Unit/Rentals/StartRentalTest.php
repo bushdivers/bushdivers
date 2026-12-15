@@ -86,4 +86,13 @@ class StartRentalTest extends TestCase
         $this->assertStringStartsWith('P2-', $rental->registration);
         $this->assertStringEndsWith('-R', $rental->registration);
     }
+
+    public function test_rental_period_starts_now(): void
+    {
+        $this->startRental->execute($this->fleet->id, $this->user->id, 'AYMR');
+        $rental = Rental::where('user_id', $this->user->id)->first();
+
+        $this->assertTrue($rental->started_at->isToday());
+        $this->assertEquals(3, (int) round($rental->started_at->diffInDays($rental->return_by)));
+    }
 }
