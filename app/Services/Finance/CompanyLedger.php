@@ -32,40 +32,63 @@ class CompanyLedger
             ->sum('total'), 2);
     }
 
-    /** Every transaction, newest first, each with the balance after it. */
+    /**
+     * Every transaction, newest first. The ledger is large, so the balance
+     * after each one is worked out per page in describe(), not here.
+     */
     public function transactions(): Builder
     {
-        $withBalance = DB::table('account_ledgers')
+        return DB::table('account_ledgers')
             ->select('id', 'transaction_type', 'total', 'memo', 'pirep_id', 'created_at')
-            ->selectRaw('SUM(total) OVER (ORDER BY created_at, id) as balance');
-
-        return DB::query()
-            ->fromSub($withBalance, 't')
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }
 
     /**
-     * Rows for the page: what each transaction was and, for one made by a
-     * flight, the route and aircraft.
+     * Rows for the page: what each transaction was, the balance after it
+     * and, for one made by a flight, the route and aircraft.
      *
-     * @param  Collection<int, object>  $rows
+     * @param  Collection<int, object>  $rows  consecutive rows from transactions()
      * @return Collection<int, array<string, mixed>>
      */
     public function describe(Collection $rows): Collection
     {
         $flights = $this->flights($rows->pluck('pirep_id')->filter()->unique()->values()->all());
+        $balance = $rows->isEmpty() ? 0.0 : $this->balanceAfter($rows->first());
 
-        return $rows->map(fn (object $row) => [
+        return $rows->map(function (object $row) use (&$balance, $flights) {
+            $after = $balance;
+            $balance -= (float) $row->total;
+
+            return $this->row($row, $after, $flights);
+        });
+    }
+
+    /** The balance once this transaction (and every one before it) was recorded. */
+    protected function balanceAfter(object $row): float
+    {
+        return (float) DB::table('account_ledgers')
+            ->where(fn (Builder $q) => $q->where('created_at', '<', $row->created_at)
+                ->orWhere(fn (Builder $q) => $q->where('created_at', $row->created_at)->where('id', '<=', $row->id)))
+            ->sum('total');
+    }
+
+    /**
+     * @param  Collection<string, array<string, mixed>>  $flights
+     * @return array<string, mixed>
+     */
+    protected function row(object $row, float $balance, Collection $flights): array
+    {
+        return [
             'id' => (int) $row->id,
             'date' => Carbon::parse($row->created_at)->toIso8601String(),
             'label' => CompanyTransactionCategories::label((int) $row->transaction_type),
             'memo' => $row->memo,
             'category' => CompanyTransactionCategories::of((int) $row->transaction_type),
             'amount' => round((float) $row->total, 2),
-            'balance' => round((float) $row->balance, 2),
+            'balance' => round($balance, 2),
             'flight' => $row->pirep_id ? $flights->get($row->pirep_id) : null,
-        ]);
+        ];
     }
 
     /**
