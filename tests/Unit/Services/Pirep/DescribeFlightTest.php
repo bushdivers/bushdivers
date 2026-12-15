@@ -6,10 +6,14 @@ use App\Models\Airport;
 use App\Models\FlightLog;
 use App\Models\Pirep;
 use App\Services\Pireps\DescribeFlight;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DescribeFlightTest extends TestCase
 {
+    // Factories save related rows (users, aircraft) even on make().
+    use RefreshDatabase;
+
     protected DescribeFlight $describe;
 
     protected function setUp(): void
