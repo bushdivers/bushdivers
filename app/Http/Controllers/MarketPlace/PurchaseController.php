@@ -8,6 +8,8 @@ use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\TransactionTypes;
+use App\Models\Fleet;
+use App\Services\Aircraft\CalcAircraftPurchase;
 use App\Services\Aircraft\CreateAircraft;
 use App\Services\Aircraft\GenerateAircraft;
 use App\Services\Finance\AddAirlineTransaction;
@@ -22,7 +24,7 @@ class PurchaseController extends Controller
     protected AddAirlineTransaction $addAirlineTransaction;
     protected GenerateAircraft $generateAircraft;
 
-    public function __construct(AddUserTransaction $addUserTransaction, CreateAircraft $createAircraft, GenerateAircraft $generateAircraft, AddAirlineTransaction $addAirlineTransaction)
+    public function __construct(AddUserTransaction $addUserTransaction, CreateAircraft $createAircraft, GenerateAircraft $generateAircraft, AddAirlineTransaction $addAirlineTransaction, protected CalcAircraftPurchase $calcAircraftPurchase)
     {
         $this->addUserTransaction = $addUserTransaction;
         $this->createAircraft = $createAircraft;
@@ -58,26 +60,22 @@ class PurchaseController extends Controller
         if (!$hub) {
             return redirect()->back()->with(['error' => 'Airport specified as hub does not exist']);
         }
-        // check balance & process funds
-        if ($buyer === 'admin') {
-            $balance = AccountLedger::getBalance();
-            if ($request->total > $balance) {
-                return redirect()->back()->with(['error' => 'Insufficient funds']);
-            }
-        } else {
-            if ($request->total > Auth::user()->balance) {
-                return redirect()->back()->with(['error' => 'Insufficient funds']);
-            }
-        }
 
         if ($request->purchaseType == 'new') {
+            $fleet = Fleet::with('hq')->findOrFail($request->id);
+            if (!$fleet->can_purchase_new) {
+                return redirect()->back()->with(['error' => 'This aircraft cannot be bought new']);
+            }
             $currentAirport = Airport::where('identifier', $request->deliveryIcao)->first();
             if (!$currentAirport) {
                 return redirect()->back()->with(['error' => 'Delivery airport does not exist']);
             }
-            $aircraft = $this->createAircraft->execute($request->all(), $buyer === 'admin' ? null : Auth::user(), $currentAirport);
+            $invoice = $this->calcAircraftPurchase->forNew($fleet, $currentAirport);
         } else {
             $aircraft = Aircraft::with('location')->findOrFail($request->id);
+            if ($aircraft->owner_id !== null) {
+                return redirect()->back()->with(['error' => 'This aircraft is not for sale']);
+            }
             if ($request->reg != $aircraft->registration) {
                 $aircraftCount = Aircraft::where('registration', $request->reg)
                     ->count();
@@ -85,7 +83,18 @@ class PurchaseController extends Controller
                     return redirect()->back()->with(['error' => 'Aircraft registration already exists']);
                 }
             }
+            $invoice = $this->calcAircraftPurchase->forUsed($aircraft);
+        }
 
+        // check balance & process funds
+        $balance = $buyer === 'admin' ? AccountLedger::getBalance() : Auth::user()->balance;
+        if ($invoice['total'] > $balance) {
+            return redirect()->back()->with(['error' => 'Insufficient funds']);
+        }
+
+        if ($request->purchaseType == 'new') {
+            $aircraft = $this->createAircraft->execute($request->all(), $buyer === 'admin' ? null : Auth::user(), $currentAirport);
+        } else {
             $aircraft->last_lat = $aircraft->location->lat;
             $aircraft->last_lon = $aircraft->location->lon;
 
@@ -95,9 +104,9 @@ class PurchaseController extends Controller
             $aircraft->save();
         }
         if ($buyer === 'admin') {
-            $this->addAirlineTransaction->execute(AirlineTransactionTypes::GeneralExpenditure, $request->total, 'Purchase of aircraft');
+            $this->addAirlineTransaction->execute(AirlineTransactionTypes::GeneralExpenditure, $invoice['total'], 'Purchase of aircraft');
         } else {
-            $this->addUserTransaction->execute(Auth::user()->id, TransactionTypes::AircraftPurchase, -$request->total);
+            $this->addUserTransaction->execute(Auth::user()->id, TransactionTypes::AircraftPurchase, -$invoice['total']);
         }
         return redirect()->to('/aircraft/'.$aircraft->id)->with(['success' => 'Aircraft purchased']);
     }
