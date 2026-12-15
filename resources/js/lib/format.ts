@@ -143,3 +143,19 @@ export function gal(value: Numeric): string {
   const n = toNumber(value)
   return n === null ? '—' : `${whole.format(n)} gal`
 }
+
+const dayDateFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** A calendar date in UTC, to sit with Zulu times: `Wed 2 Jul 2025`. */
+export function dayDate(date: string | Date | null | undefined): string {
+  if (!date) return '—'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '—'
+  return dayDateFormat.format(d).replace(',', '')
+}

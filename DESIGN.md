@@ -89,6 +89,41 @@ Filing the active flight by hand when Bush Tracker couldn't (`Pireps/Submission`
 - **Flight** card: eyebrow "Manual pirep", `AYMH → AYOW` in 24px mono with an accent arrow, then the airport names and the aircraft.
 - **Form** card: a line saying it lands the aircraft at the destination and management reviews it, then fuel used, distance flown and flight time. Each is a mono text field with a decimal keypad and its unit inside on the right, and a `FormField` hint below (the fuel loaded, the direct distance, the time read back as `1:25 h`). A field's error clears when it's edited. "Back to dispatch" (ghost) and "Submit for review" (accent) at the bottom right.
 
+## Logbook
+
+### Flight detail
+
+One flown flight (`Crew/LogbookDetail`), in the app shell. Read-only.
+
+- **Breadcrumb**: Logbook / `AYMR → WX53`.
+- **Route header** (card): a status badge (good **Completed**, warn **In review**), the date (UTC), then the aircraft badge (registration and type in mono, linked when it has a page), its source badge and an accent-tint tour badge. Below: the same from / route line / to as Dispatch, with off and on blocks in Zulu.
+- **Stats**: five small cards: block time, distance, fuel used, points, your pay (good).
+- **Route** card: an embedded `BaseMap` (no wheel zoom, so the page scrolls) with the flown track solid 3px accent, the direct line dashed `--chart-ink`, airport rings and a `--danger` touchdown dot; a key in the card header. Under the map, the route narrative.
+- **Landing** card: the band badge, a 0–1,000+ fpm scale (Butter < 200 good, Smooth < 400 info, Firm < 600 warn, Hard danger) with a marker, then vertical speed, pitch (nose up/down; the sim reports nose up as negative) and bank. A bank over 15° gets a warn tile. Then the landing narrative. Manual pireps say no landing was recorded.
+- **Narrative**: plain sentences built by rules on the server (`DescribeFlight`) from stored data only: flown against direct distance, furthest off the direct line, highest altitude, fuel against plan, the last 3 nm descent, the touchdown band, a nose-down touchdown, an unusual bank and the touchdown distance from the airport. No place names or advice beyond that.
+- **Right column**: Timeline (only stored events: blocks off, blocks on), Cargo (title, route and load in mono, pay in good), Money (the pilot's and the company's ledger lines with totals; shown as recorded, never recomputed) and Points (each line and the total).
+
+### Logbook list
+
+The pilot's flights (`Crew/Logbook`), in the app shell.
+
+- **Stats**: four cards (flights with this month's count, block hours with the average, points with the rank, distance with the longest flight). Career totals over every logbook flight, including those in review; the filters don't change them.
+- **Toolbar**: a search field (ICAO, airport name or registration, debounced) and a **Tours only** chip (accent tint when on), with "Newest first" on the right. Filters are in the URL.
+- **Months**: a heading per month with its totals in mono (flights, block time, pay), from the server, so they're right before every flight in the month is loaded. Each month is a table card with fixed column widths so columns line up between months: date, route (ICAO → ICAO in mono, names below, a warn **In review** badge), aircraft, tour (accent tint), block, distance, landing (band badge with the rate; "Manual" when none), points and pay (good when positive). Columns drop away on smaller screens down to date, route and pay.
+- **Rows** link to the flight (the whole row is clickable, prefetched on hover).
+- **Loading**: 20 flights at a time, loaded automatically as you near the end (Inertia infinite scroll), with "Loading older flights…" while it fetches and "Showing 40 of 102 flights" below the list.
+- **Empty**: a card saying there are no flights yet, or none matching.
+
+### Logbook map
+
+The default view of `Crew/Logbook`; a Map / List switch (in the panel, and next to the list's heading) swaps views, remembered on the device (`bd-logbook-view`). On the Maps layout above.
+
+- **Map:** every airport pair flown, either way round, as one accent line at 35% (2px flown once, up to 7px for the busiest route), with airport rings and ICAO labels. The routes come as a deferred prop and follow the filters; the map fits them.
+- **Left panel:** "Logbook" and the switch, the four totals in one mono line, search and Tours only, then flights by month (sticky month headings with counts). A row is route and date, then registration, block time and distance in mono, with the landing band (or **In review**). The picked row gets the accent tint and a 3px accent bar; picking it again, Escape or the card's close clears it.
+- **Picked flight:** its recorded track (solid 3px accent), the direct line (dashed `--chart-ink`) and the touchdown (`--danger`), with the routes faded to 15%; the map fits it. The track is an optional prop, fetched by a partial reload when a flight is picked.
+- **Right card** (300px, top right, left of the zoom buttons; in the bottom sheet on phones, with "All flights" to go back): date, route in 24px mono with the airport names, aircraft and tour badges, block, distance, points and your pay, the landing band, and **Full details**, the view's one accent button.
+- **Key** (bottom left of the free map area, from `lg`): Routes flown (thicker = more often), Flown track, Direct.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

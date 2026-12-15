@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   count,
+  dayDate,
   daysAgo,
   deg,
   elapsed,
@@ -95,5 +96,10 @@ describe('format', () => {
     expect(perGallon(4)).toBe('$4.00/gal')
     expect(gal(1371)).toBe('1,371 gal')
     expect(perGallon(null)).toBe('—')
+  })
+
+  it('formats a calendar date in UTC', () => {
+    expect(dayDate('2025-07-02T23:52:00Z')).toBe('Wed 2 Jul 2025')
+    expect(dayDate(null)).toBe('—')
   })
 })
