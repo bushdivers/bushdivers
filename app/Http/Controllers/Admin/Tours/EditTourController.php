@@ -17,6 +17,7 @@ class EditTourController extends Controller
     public function __invoke(Request $request)
     {
         $request->validate([
+            'description' => 'required|string|max:5000',
             'region' => 'nullable|string|max:60',
             'difficulty' => ['nullable', Rule::enum(TourDifficulty::class)],
             'tags' => 'nullable|string|max:255',

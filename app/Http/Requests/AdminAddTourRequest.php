@@ -23,7 +23,7 @@ class AdminAddTourRequest extends FormRequest
     {
         return [
             'title' => 'required|unique:tours',
-            'description' => 'required',
+            'description' => 'required|string|max:5000',
             'start' => 'required'
         ];
     }

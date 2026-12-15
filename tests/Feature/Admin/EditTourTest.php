@@ -63,4 +63,18 @@ class EditTourTest extends TestCase
     {
         $this->edit(['difficulty' => 'Impossible'])->assertSessionHasErrors('difficulty');
     }
+
+    public function test_saves_a_description_longer_than_255_characters(): void
+    {
+        $about = trim(str_repeat('Short, sloping strips and fast-changing weather. ', 20));
+
+        $this->edit(['description' => $about])->assertSessionHas('success');
+
+        $this->assertSame($about, $this->tour->refresh()->description);
+    }
+
+    public function test_rejects_a_description_over_5000_characters(): void
+    {
+        $this->edit(['description' => str_repeat('a', 5001)])->assertSessionHasErrors('description');
+    }
 }
