@@ -39,6 +39,7 @@ class DescribeTour
             'region' => $tour->region,
             'difficulty' => $tour->difficulty?->value,
             'tags' => $tour->tags ?? [],
+            'airports' => $stops->pluck('identifier')->all(),
             'legs' => $stops->count() - 1,
             'distance' => $this->distance($stops),
             'pilots' => (int) $tour->participants_count,

@@ -134,6 +134,18 @@ The default view of `Crew/Logbook`; a Map / List switch (in the panel, and next 
 - **Loan dialog**: an AlertDialog with a mono amount field and a `FormField` hint and server error; Repay offers What's due and Most I can as fills. It stays open until the server accepts.
 - **Transactions**: a `SegmentedControl` (All, Income, Costs, Loan, Flight-related), then a table card: date, description (with the flight's route and registration in mono), category badge, a link to the flight in the logbook, amount to the cent (good with a + when income) and the balance after it. Infinite scroll, "Showing n of N transactions".
 
+## Tours
+
+A tour is a start airport and numbered checkpoints; leg N is the hop to checkpoint N, flown in as many flights as the pilot likes. Region, difficulty and tags are optional, set on the tour's admin page.
+
+### Tours list
+
+`Tours/Tours`, in the app shell.
+
+- **Header**: "Tours", a `SegmentedControl` (All, Joined, Not joined, with counts) and a search field on the right (title, region or any airport on the route).
+- **Chips**: All regions and each region, then each difficulty in use; one region and one difficulty at a time, accent tint when on. Filtering is on the page.
+- **Cards** (three columns from `xl`): a header in one of the six fixed `--tour-*` colours (picked by tour id) with faint contour rings, the region as an eyebrow and the title in white; then legs and distance in mono, two lines of description, the difficulty badge (Easy good, Medium info, Hard warn, Expert danger) and neutral tag badges; a hairline, then pilots and finished counts; once joined, "Your progress" with `done / legs` in mono and a thin bar (accent, good when complete). The whole card links to the tour, prefetched on hover.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.
@@ -167,6 +179,8 @@ Derived tokens (computed with `color-mix`):
 
 - `--accent-soft`: the accent at about 12% over white (light) or 18% over the surface (dark). Used for tinted backgrounds.
 - `--accent-text`: the accent darkened (light) or lightened (dark) so it is readable as text.
+
+Tour card headers (fixed, both themes, white text ≥ 5.5:1): `--tour-1` `#2F6B6A`, `--tour-2` `#4B44C8`, `--tour-3` `#A5501C`, `--tour-4` `#8E3B1E`, `--tour-5` `#2C5F86`, `--tour-6` `#34404F`. Use them only for tour headers.
 
 Sidebar (fixed): background `#12202B`, active `#22384A`, hover `#1A2E3D`, text `#C3D0DA`, muted `#93A8B8`, dividers `#2D4558`, accent `#F0A64A`.
 

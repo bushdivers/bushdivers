@@ -83,6 +83,7 @@ class ShowToursTest extends TestCase
                 ->where('tours.0.region', 'Oceania')
                 ->where('tours.0.difficulty', 'Hard')
                 ->where('tours.0.tags', ['STOL strips'])
+                ->where('tours.0.airports', ['AYPY', 'AYMH', 'AYMR'])
                 ->where('tours.0.legs', 2)
                 ->where('tours.0.distance', 120)
                 ->where('tours.0.pilots', 0)

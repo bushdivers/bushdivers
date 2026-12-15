@@ -88,6 +88,14 @@
   --side-divider: #2d4558;
   --side-accent: #f0a64a;
 
+  /* Tour card headers: fixed in both themes, white text on each (≥ 5.5:1). */
+  --tour-1: #2f6b6a;
+  --tour-2: #4b44c8;
+  --tour-3: #a5501c;
+  --tour-4: #8e3b1e;
+  --tour-5: #2c5f86;
+  --tour-6: #34404f;
+
   /* shadcn's raw variable names, for generated components that read them directly. */
   --popover: var(--surface);
   --popover-foreground: var(--text);
