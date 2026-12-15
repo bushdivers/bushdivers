@@ -34,6 +34,8 @@ export interface AuthUser {
 export interface SharedProps {
   auth: { user: AuthUser | null }
   flash: { success: string | null; error: string | null }
+  /** Admin pages only, for admins (HandleInertiaRequests). */
+  admin?: { pirepsToReview: number } | null
 }
 
 // Inertia 3: shared props are typed through InertiaConfig, so usePage(),

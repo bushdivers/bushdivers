@@ -123,6 +123,15 @@ class User extends Authenticatable
         return $this->is_admin || in_array($role, $this->user_roles);
     }
 
+    /** Roles that open a section of Admin (see the routes for which). */
+    public const STAFF_ROLES = ['dispatcher', 'tour_admin', 'fleet_admin', 'airport_manager'];
+
+    /** Admins, and anyone with a role that has an Admin page. */
+    public function isStaff(): bool
+    {
+        return $this->is_admin || array_intersect(self::STAFF_ROLES, $this->user_roles) !== [];
+    }
+
     /**
      * @return Attribute<float, never>
      */

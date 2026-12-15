@@ -1,3 +1,4 @@
+import { isStaff } from '@/components/admin/adminNav'
 import {
   airport,
   community,
@@ -114,7 +115,7 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
     ],
   ]
 
-  if (user.is_admin) {
+  if (isStaff(user)) {
     groups.push([
       {
         label: 'Admin',

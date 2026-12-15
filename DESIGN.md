@@ -10,7 +10,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 - Until trips are built, Plan a trip is shown as a disabled item with a "Soon" tag instead of the count, and isn't a link.
 - You: Logbook, My aircraft, Finances, Bush Tracker
 - Community: Bush Divers HQ, Community jobs
-- Admin: last item, under its own divider, shown only to admins
+- Admin: last item, under its own divider, shown only to staff (admins, and anyone with a role that has an Admin page)
 - Bottom: pilot location card (ICAO, airport name, aircraft available, pilot ID) and balance. Nothing else goes there.
 - Active item: slightly lighter navy background, white text, a 3px accent bar on the left edge, and the icon in the light accent.
 
@@ -166,6 +166,18 @@ A tour is a start airport and numbered checkpoints; leg N is the hop to checkpoi
 - **About** card: the description, then the rules: fly the legs in order, any number of flights per leg; owned or rented eligible aircraft only (no fleet); pick Tour on Dispatch; watch the fuel.
 - **Tabs** (underline `Tabs`, counts in mono): Legs (a table: number, `FROM → TO` with the checkpoint's name, distance, runway and surface, elevation; good **Flown**, solid info **Next** on an info-tinted row), Eligible aircraft (name, maker, type code and a Buy link to the marketplace) and Pilots (rank, initials disc, pilot ID and name, a legs bar with `done/legs`, last leg date, **Completed** good / **Flying** / **Not started**; the pilot's own row accent-tinted and called "You"). Pilots rank by legs flown, then who flew their last leg first.
 - **Right column** (22rem, sticky from `lg`): **Your progress** (accent border): a ring with the percentage, `done / legs` in mono, distance flown, join date and rank; the next leg in an inset (info eyebrow `Next · Leg N`, `FROM → TO` in 24px mono, name, distance and runway, and a line saying where the pilot is when it isn't either end); **Dispatch leg N**, the view's one accent button, opens Dispatch with `?tour=ID`. Complete: a good-tinted line. Not joined: a line on how tours count and **Join tour**. Below it, **At a glance**: legs, distance, start, shortest strip, highest airport, completed by.
+
+## Admin
+
+Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppLayout, AdminLayout] })`).
+
+- **Sub-nav** (200px, left of the page from `lg`; a scrolling row above it on small screens): a danger-tint **Admin** pill and "Staff only", then groups with 11px uppercase headings: Overview (Dashboard), Operations (Contract creator, Cargo types, Missions, Tours), Fleet & places (Aircraft, Airports, Hubs), People (Users, PIREPs). Items a user's roles don't open are hidden (`adminNav.ts`, matching the route middleware). Active item: card surface, shadow, 3px accent left edge. PIREPs carries a warn-tint count of PIREPs to review.
+- **Header** (`AdminHeader`): "Admin · group" (14px muted), the H1, a one-line description, actions on the right.
+- **Editing**: rows open a `Sheet` on the right with the form; larger editors (aircraft type, tour, mission) are their own pages.
+
+### Dashboard
+
+`Admin/Dashboard`, last 30 days. Five tiles (flights and hours with the change on the previous 30 days in good when up; active pilots of members; new pilots and how many still to fly; PIREPs to review with the oldest in warn, linking to PIREPs). Then (deferred) flights per day as bars (info, today in accent, the numbers in a visually hidden list) beside the top five pilots; and three cards: top countries flown from (accent bars), simulator in use and Bush Tracker version (one stacked bar, then each option with pilots and share; a warn note counting pilots not on the latest version). Simulator and tracker use each pilot's latest flight.
 
 ## Design system
 

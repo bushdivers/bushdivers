@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Enums\PirepState;
+use App\Models\Pirep;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +43,10 @@ class HandleInertiaRequests extends Middleware
             'flash.error' => fn () => $request->session()->get('error'),
             'auth.user' => fn () => $request->user()
                 ? $request->user()->only('id', 'name', 'email', 'private_name', 'pilot_id', 'current_airport_id', 'points', 'is_admin', 'user_roles', 'rank', 'balance', 'location')
+                : null,
+            // Admin pages only: the PIREPs badge in the admin sub-nav.
+            'admin' => fn () => $request->is('admin/*') && $request->user()?->is_admin
+                ? ['pirepsToReview' => Pirep::query()->where('state', PirepState::REVIEW)->count()]
                 : null,
         ]);
     }

@@ -205,8 +205,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pireps/submit', \App\Http\Controllers\Pireps\ProcessPirepSubmissionController::class)
         ->name('pireps.process'); // Manual pirep acceptance
 
-    // Temporary tie to fleet_admin until generic 'admin' role exists capturing all subroles
-    Route::middleware('role:fleet_admin')->group(function () {
+    Route::middleware('staff')->group(function () {
         Route::get('/admin/dashboard', \App\Http\Controllers\Admin\Dashboard\ShowDashboardController::class)
             ->name('admin.dashboard');
     });
