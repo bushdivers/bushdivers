@@ -138,42 +138,49 @@ const eyebrow =
     <div
       class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]"
     >
-      <section
-        class="rounded-2xl border bg-card p-4 shadow-card"
-        aria-labelledby="balance-title"
-      >
-        <div class="mb-4 flex items-center justify-between gap-4">
-          <h2 id="balance-title" :class="eyebrow">
-            Balance · {{ picked.title }}
-          </h2>
-          <SegmentedControl v-model="range" label="Period" :options="ranges" />
-        </div>
-        <Deferred data="history">
-          <template #fallback>
-            <div
-              class="h-46 animate-pulse rounded-xl bg-sunken"
-              aria-label="Loading"
+      <div class="min-w-0 space-y-4">
+        <section
+          class="rounded-2xl border bg-card p-4 shadow-card"
+          aria-labelledby="balance-title"
+        >
+          <div class="mb-4 flex items-center justify-between gap-4">
+            <h2 id="balance-title" :class="eyebrow">
+              Balance · {{ picked.title }}
+            </h2>
+            <SegmentedControl
+              v-model="range"
+              label="Period"
+              :options="ranges"
             />
-          </template>
-          <BalanceChart :series="series" />
-        </Deferred>
-
-        <div class="mt-5 border-t pt-4">
-          <Deferred data="month">
+          </div>
+          <Deferred data="history">
             <template #fallback>
               <div
-                class="h-32 animate-pulse rounded-xl bg-sunken"
+                class="h-46 animate-pulse rounded-xl bg-sunken"
                 aria-label="Loading"
               />
             </template>
-            <MonthBreakdown
-              v-if="month"
-              :month="month"
-              :month-name="monthName"
-            />
+            <BalanceChart :series="series" />
           </Deferred>
-        </div>
-      </section>
+
+          <div class="mt-5 border-t pt-4">
+            <Deferred data="month">
+              <template #fallback>
+                <div
+                  class="h-32 animate-pulse rounded-xl bg-sunken"
+                  aria-label="Loading"
+                />
+              </template>
+              <MonthBreakdown
+                v-if="month"
+                :month="month"
+                :month-name="monthName"
+              />
+            </Deferred>
+          </div>
+        </section>
+        <ComingUpCard :items="comingUp" />
+      </div>
 
       <div class="space-y-4">
         <LoanCard
@@ -183,7 +190,6 @@ const eyebrow =
           :balance="summary.balance"
         />
         <CreditCard :credit="credit" />
-        <ComingUpCard :items="comingUp" />
       </div>
     </div>
 
