@@ -179,6 +179,10 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/Dashboard`, last 30 days. Five tiles (flights and hours with the change on the previous 30 days in good when up; active pilots of members; new pilots and how many still to fly; PIREPs to review with the oldest in warn, linking to PIREPs). Then (deferred) flights per day as bars (info, today in accent, the numbers in a visually hidden list) beside the top five pilots; and three cards: top countries flown from (accent bars), simulator in use and Bush Tracker version (one stacked bar, then each option with pilots and share; a warn note counting pilots not on the latest version). Simulator and tracker use each pilot's latest flight.
 
+### PIREPs
+
+`Admin/Pireps`, admins only. A `SegmentedControl` (Needs review with the count, All) and a search (pilot ID or name, ICAO, or PIREP number like `P-8A713B9C`). The table (infinite scroll) shows PIREP number and date, pilot, route, aircraft, distance, block time, checks and the pilot's net pay; Needs review is oldest first. Checks are warn badges, worked out on the server: **Over cruise speed** (average speed more than 25% over the type's cruise) and **Short distance** (flown under 90% of the direct distance); All adds **In review** / **Accepted**. A row opens the review sheet: the figures, a warn note for each check, and **Approve** (the view's accent button). **Approve older…** opens a dialog to approve everything waiting longer than 7, 14 or 30 days. Only manual PIREPs land in review; they're paid when filed, so approving changes no money.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

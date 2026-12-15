@@ -319,6 +319,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::get('/admin/pireps', \App\Http\Controllers\Admin\Pireps\ShowPirepsListController::class)
             ->name('admin.pireps');
+        Route::post('/admin/pireps/approve-older', \App\Http\Controllers\Admin\Pireps\ApproveOlderPirepsController::class)
+            ->name('admin.pireps.approve-older');
         Route::get('/admin/users', \App\Http\Controllers\Admin\Users\ShowUsersController::class)
             ->name('admin.users');
         Route::get('/admin/users/active/{userId}', \App\Http\Controllers\Admin\Users\SetStatusController::class)
