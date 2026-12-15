@@ -68,6 +68,14 @@ class CheckAircraftMaintenanceStatusTest extends TestCase
         $this->assertTrue($res['annual']);
     }
 
+    public function test_aircraft_annual_is_needed_after_one_year(): void
+    {
+        $this->aircraft2->last_inspected_at = Carbon::now()->subMonths(13);
+
+        $res = $this->checkAircraftMaintenanceStatus->execute($this->aircraft2);
+        $this->assertTrue($res['annual']);
+    }
+
     public function test_aircraft_100_is_needed(): void
     {
         $res = $this->checkAircraftMaintenanceStatus->execute($this->aircraft1);

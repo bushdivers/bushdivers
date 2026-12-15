@@ -10,7 +10,8 @@ class CheckAircraftMaintenanceStatus
     public function execute(Aircraft $aircraft): array
     {
         $aircraft->loadMissing(['fleet', 'engines']);
-        $oneYearAgo = Carbon::now()->subYears(2);
+        // The annual inspection is due a year after the last one (as Aircraft::maintenanceStatus).
+        $oneYearAgo = Carbon::now()->subYear();
         $status = ['tbo' => false, '100hr' => false, 'annual' => false];
         if ($aircraft->last_inspected_at && $aircraft->last_inspected_at->lessThan($oneYearAgo)) {
             $status['annual'] = true;
