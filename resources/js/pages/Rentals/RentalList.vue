@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
 
 import AircraftImage from '@/components/aircraft/AircraftImage.vue'
@@ -71,6 +71,14 @@ const picked = computed(
 watch(picked, (p) => (pickedId.value = p?.id ?? null), { immediate: true })
 
 const canRentHere = computed(() => props.aircraft.some((a) => a.canRent))
+
+// Renting needs the minimum charge in the pilot's balance (StartRental).
+const page = usePage()
+const balance = computed(() => Number(page.props.auth.user?.balance ?? 0))
+const minimumCharge = computed(() =>
+  picked.value ? props.terms.minimumHours * picked.value.rate : 0
+)
+const canAfford = computed(() => balance.value >= minimumCharge.value)
 
 const hours = ref(props.terms.minimumHours * 2)
 const hoursModel = computed({
@@ -343,7 +351,7 @@ const eyebrow =
         <div class="border-t p-4">
           <Button
             class="h-10 w-full text-[15px]"
-            :disabled="!picked.canRent || form.processing"
+            :disabled="!picked.canRent || !canAfford || form.processing"
             @click="rentPicked"
           >
             Rent {{ picked.name }} · {{ money(picked.rate) }}/hr
@@ -353,6 +361,13 @@ const eyebrow =
             class="mt-2 text-center text-xs text-muted-foreground"
           >
             Not rented at {{ airport.icao }}.
+          </p>
+          <p
+            v-else-if="!canAfford"
+            class="mt-2 text-center text-xs text-danger"
+          >
+            You need {{ money(minimumCharge) }} to cover the minimum charge.
+            Your balance is {{ money(balance) }}.
           </p>
         </div>
       </aside>

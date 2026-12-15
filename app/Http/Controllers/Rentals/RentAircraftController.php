@@ -31,7 +31,9 @@ class RentAircraftController extends Controller
         if ($this->startRental->execute($fleet->id, Auth::user()->id, $location->identifier)) {
             return redirect()->route('aircraft.mine')->with(['success' => 'Aircraft rented']);
         } else {
-            return redirect()->back()->with(['error' => 'Insufficient funds']);
+            $minimum = number_format($this->startRental->minimumCharge($fleet));
+
+            return redirect()->back()->with(['error' => "You need \${$minimum} in your balance to cover the minimum charge"]);
         }
     }
 }

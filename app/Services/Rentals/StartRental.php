@@ -4,7 +4,9 @@ namespace App\Services\Rentals;
 
 use App\Models\Airport;
 use App\Models\Enums\RentalTerms;
+use App\Models\Fleet;
 use App\Models\Rental;
+use App\Models\User;
 use App\Services\Aircraft\FindAvailableRegistration;
 
 class StartRental
@@ -15,8 +17,25 @@ class StartRental
     {
     }
 
+    /**
+     * What a pilot must have in their balance to rent a type: the minimum
+     * charge, so they can always pay for the rental when they return it.
+     */
+    public function minimumCharge(Fleet $fleet): float
+    {
+        return RentalTerms::MINIMUM_HOURS * (float) $fleet->rental_cost;
+    }
+
+    /**
+     * Rents a type to the pilot at an airport. False when their balance
+     * doesn't cover the minimum charge.
+     */
     public function execute($id, $userId, $icao): bool
     {
+        if (User::findOrFail($userId)->balance < $this->minimumCharge(Fleet::findOrFail($id))) {
+            return false;
+        }
+
         $airport = Airport::where('identifier', $icao)->first();
 
         $existingRental = Rental::where('current_airport_id', $airport->id)->where('fleet_id', $id)->where('is_active', false)->first();
