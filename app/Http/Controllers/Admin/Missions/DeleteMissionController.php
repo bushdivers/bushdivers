@@ -14,6 +14,6 @@ class DeleteMissionController extends Controller
     public function __invoke(Request $request, CommunityJob $communityJob): \Illuminate\Http\RedirectResponse
     {
         $communityJob->delete();
-        return redirect()->back()->with('success', 'Mission deleted successfully');
+        return redirect()->route('admin.missions')->with('success', 'Mission deleted successfully');
     }
 }

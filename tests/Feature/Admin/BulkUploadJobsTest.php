@@ -45,6 +45,24 @@ class BulkUploadJobsTest extends TestCase
         ]);
     }
 
+    public function test_a_check_reports_rows_without_saving_them(): void
+    {
+        $csvContent = "departure_icao,arrival_icao,cargo_type,cargo,qty,is_recurring\n"
+            . "KJFK,KLAX,1,Electronics,500,false\n"
+            . "NOPE,KLAX,1,Electronics,500,false\n";
+
+        $this->actingAs($this->user)->post("/admin/missions/{$this->mission->id}/jobs/bulk-upload", [
+            'file' => UploadedFile::fake()->createWithContent('jobs.csv', $csvContent),
+            'check' => true,
+        ]);
+
+        $results = session('bulkUploadResults');
+        $this->assertTrue($results['checked']);
+        $this->assertEquals(1, $results['successful']);
+        $this->assertCount(1, $results['errors']);
+        $this->assertDatabaseCount('community_job_contracts', 0);
+    }
+
     public function test_bulk_upload_creates_jobs_successfully(): void
     {
         $csvContent = "departure_icao,arrival_icao,cargo_type,cargo,qty,is_recurring\n";

@@ -221,6 +221,12 @@ Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppL
 
 `Admin/TourDetail`: the details form (title, start, fixed once published; region, difficulty, tags, description) beside two cards: **Checkpoints** (numbered, scrolling, add by ICAO; a warn note while fewer than 2) and **Aircraft types** (removable chips, add from a select; a warn note when none). **Publish** (confirmed) needs 2 checkpoints; **Delete tour** is confirmed with the number of pilots who joined.
 
+### Missions
+
+`Admin/Missions`, for tour admins: live first, then drafts, then completed; name, hub (for hub missions), jobs (warn at 0 on a draft), Live/Draft/Completed badge (info, muted, good), created → completed. **New mission** opens a sheet (name; "Builds a new hub" with its ICAO) that creates a draft.
+
+`Admin/MissionDetails`: header actions follow the state: **Publish** (draft; disabled while another mission is live or with no jobs; confirmed with the hub supplies cost), **Complete mission** (live; confirmed with the bonus it pays). The details form (name, description, own aircraft allowed; **Delete mission** on drafts). The Jobs table (route, load, amount, a delivered bar, a recurring switch, **Add to contracts** while live, **Remove**) with **Add job** and **Bulk upload** sheets (bulk upload checks first, as Airports). A hub mission adds Ferry flights: per hub aircraft, a ferry switch and an optional pilot ID, saved per row.
+
 ## Design system
 
 All colours come from tokens. Never hard-code hex values in components. The one exception is the navy sidebar, which uses its own fixed `--side-*` tokens.

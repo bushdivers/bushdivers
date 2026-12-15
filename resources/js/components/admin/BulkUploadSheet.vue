@@ -20,6 +20,8 @@ const props = defineProps<{
   url: string
   columns: string[]
   results: BulkUploadResults | null
+  /** More fields to send with the file, set by the slot's controls. */
+  extra?: Record<string, boolean>
 }>()
 const open = defineModel<boolean>('open', { required: true })
 
@@ -34,18 +36,20 @@ const ranFor = ref<File | null>(null)
 function send(check: boolean) {
   form.check = check
   const file = form.file
-  form.post(props.url, {
-    forceFormData: true,
-    preserveScroll: true,
-    preserveState: true,
-    onSuccess: () => {
-      ranFor.value = file
-      if (!check) {
-        form.reset()
-        if (fileInput.value) fileInput.value.value = ''
-      }
-    },
-  })
+  form
+    .transform((d) => ({ ...d, ...props.extra }))
+    .post(props.url, {
+      forceFormData: true,
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => {
+        ranFor.value = file
+        if (!check) {
+          form.reset()
+          if (fileInput.value) fileInput.value.value = ''
+        }
+      },
+    })
 }
 
 const shown = computed(() =>
@@ -85,6 +89,7 @@ const canUpload = computed(
           "
         />
       </FormField>
+      <slot />
       <details class="text-[13px] text-muted-foreground">
         <summary class="cursor-pointer font-medium text-foreground-2">
           Columns, with a header row
