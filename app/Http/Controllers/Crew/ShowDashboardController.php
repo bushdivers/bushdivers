@@ -119,8 +119,8 @@ class ShowDashboardController extends Controller
             'station' => $metar['icao'] ?? null,
             'flightCategory' => $metar['flight_category'] ?? null,
             'windDegrees' => $metar['wind']['degrees'] ?? null,
-            'windKts' => $metar['wind']['speed']['kts'] ?? null,
-            'gustKts' => $metar['wind']['gust']['kts'] ?? null,
+            'windKts' => $metar['wind']['speed_kts'] ?? null,
+            'gustKts' => $metar['wind']['gust_kts'] ?? null,
         ];
     }
 }

@@ -124,7 +124,7 @@ class ShowDashboardTest extends TestCase
             $mock->shouldReceive('getPrimaryMetar')->once()->andReturn([
                 'icao' => 'PATK',
                 'flight_category' => 'VFR',
-                'wind' => ['degrees' => 240, 'speed' => ['kts' => 18]],
+                'wind' => ['degrees' => 240, 'direction' => 'WSW', 'speed_kts' => 18, 'speed_mph' => 21, 'gust_kts' => 27],
             ]);
         });
 
@@ -136,7 +136,7 @@ class ShowDashboardTest extends TestCase
                     ->where('weather.flightCategory', 'VFR')
                     ->where('weather.windDegrees', 240)
                     ->where('weather.windKts', 18)
-                    ->where('weather.gustKts', null)));
+                    ->where('weather.gustKts', 27)));
     }
 
     protected function addTransaction(string $pirepId, int $type, float $total): void
