@@ -60,11 +60,16 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
     Route::any('/roster', \App\Http\Controllers\Crew\ShowPilotRosterController::class)
         ->name('roster');
+    Route::get('/pilots/{user}', \App\Http\Controllers\Crew\ShowPilotController::class)
+        ->name('pilots.show');
     Route::get('/profile', \App\Http\Controllers\Crew\ShowProfileController::class)
         ->name('profile.index');
+    Route::get('/profile/edit', \App\Http\Controllers\Crew\ShowEditProfileController::class)
+        ->name('profile.edit');
     Route::put('/profile', \App\Http\Controllers\Crew\UpdateProfileController::class)
         ->name('profile.update');
-    Route::post('/profile/reset', \App\Http\Controllers\Crew\ResetCareerController::class);
+    Route::post('/profile/reset', \App\Http\Controllers\Crew\ResetCareerController::class)
+        ->name('profile.reset');
     Route::get('/logbook', \App\Http\Controllers\Pireps\ShowLogbookController::class)
         ->name('logbook');
     Route::get('/logbook/{pirep}', \App\Http\Controllers\Pireps\ShowPirepController::class)

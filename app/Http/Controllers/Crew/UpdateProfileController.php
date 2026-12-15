@@ -3,60 +3,39 @@
 namespace App\Http\Controllers\Crew;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProfileRequest;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UpdateProfileController extends Controller
 {
     /**
-     * Handle the incoming request.
+     * Save the pilot's profile and settings, and the password when one is
+     * given, then show them their profile.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(ProfileRequest $request): RedirectResponse
     {
-        $user = User::find(Auth::user()->id);
-        if ($user->email != $request->email) {
-            if (User::where('email', $request->email)->count() > 0) {
-                return redirect()->back()->with(['error' => 'This email is already taken']);
-            }
-            $user->email = $request->email;
-        }
+        /** @var User $user */
+        $user = $request->user();
+        $data = $request->validated();
 
-        $user->name = $request->name;
-        $user->msfs_username = $request->msfs_username;
-        $user->volanta_username = $request->volanta_username;
-        $user->discord_username = $request->discord_username;
-        $user->opt_in = $request->opt_in ?? false;
-        $user->allow_thirdparty_airport = $request->allow_thirdparty_airport ?? false;
-        $user->allow_thirdparty_hub = $request->allow_thirdparty_hub ?? false;
-        $user->allow_campsite_airport = $request->allow_campsite_airport ?? false;
-        if (isset($request->password)) {
-            if (strlen($request->password) < 6) {
-                return redirect()->back()->with(['error' => 'Password must be 6 or more characters']);
-            }
-            $pw = Hash::make($request->password);
-            $user->password = $pw;
-
-//            $this->updateAkPassword($pw, $user->email);
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        $user->bio = $data['bio'] ?? null;
+        $user->country = $data['country'] ?? null;
+        $user->simulator = $data['simulator'] ?? null;
+        $user->discord_username = $data['discord_username'] ?? null;
+        $user->msfs_username = $data['msfs_username'] ?? null;
+        $user->volanta_username = $data['volanta_username'] ?? null;
+        $user->profile_public = $request->boolean('profile_public');
+        $user->allow_thirdparty_airport = $request->boolean('allow_thirdparty_airport');
+        $user->allow_thirdparty_hub = $request->boolean('allow_thirdparty_hub');
+        if (! empty($data['password'])) {
+            $user->password = Hash::make($data['password']);
         }
         $user->save();
 
-        return redirect()->back()->with(['success' => 'Profile updated']);
+        return redirect()->route('pilots.show', $user)->with(['success' => 'Profile updated']);
     }
-
-//    protected function updateAkPassword($password, $email)
-//    {
-//        try {
-//            DB::connection('mysql_ak')->table('users')->where('email', $email)->update([
-//                'password' => $password,
-//                'updated_at' => Carbon::now()
-//            ]);
-//        } catch (\Exception) {
-//
-//        }
-//    }
 }
