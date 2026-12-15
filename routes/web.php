@@ -48,8 +48,7 @@ Route::get('/error', \App\Http\Controllers\General\ShowWebErrorController::class
 Route::middleware('auth')->group(function () {
     Route::get('/logout', \App\Http\Controllers\Auth\LogoutUserController::class)
         ->name('logout');
-    Route::get('/finances', \App\Http\Controllers\General\ShowFinancesController::class)
-        ->name('company.finances');
+    Route::permanentRedirect('/finances', '/bushdivers-hq/finances');
 
     Route::get('/live-flights', \App\Http\Controllers\Pireps\ShowLiveFlightsController::class)
         ->name('flights.map');
@@ -154,7 +153,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/aircraft/{aircraft}/hub', \App\Http\Controllers\Aircraft\UpdateAircraftHubController::class)
         ->name('aircraft.hub.update');
 
-    Route::get('/bushdivers-hq', \App\Http\Controllers\GetHqController::class)->name('hq');
+    // Bush Divers HQ
+    Route::get('/bushdivers-hq', \App\Http\Controllers\Hq\ShowHqOverviewController::class)
+        ->name('hq');
+    Route::get('/bushdivers-hq/fleet', \App\Http\Controllers\Hq\ShowHqFleetController::class)
+        ->name('hq.fleet');
+    Route::get('/bushdivers-hq/hubs', \App\Http\Controllers\Hq\ShowHqHubsController::class)
+        ->name('hq.hubs');
+    Route::get('/bushdivers-hq/finances', \App\Http\Controllers\Hq\ShowHqFinancesController::class)
+        ->name('hq.finances');
 
     Route::middleware('role:fleet_manager')->group(function () {
         Route::post('/aircraft/maintenance/relocate', \App\Http\Controllers\Fleet\RelocateMaintenanceController::class)
