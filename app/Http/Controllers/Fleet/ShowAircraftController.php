@@ -61,7 +61,7 @@ class ShowAircraftController extends Controller
                 'id' => $aircraft->id,
                 'registration' => $aircraft->registration,
                 'type' => $aircraft->fleet->type,
-                'name' => trim($aircraft->fleet->manufacturer.' '.$aircraft->fleet->name),
+                'name' => $aircraft->fleet->displayName(),
                 'imageUrl' => $aircraft->fleet->image_url ?: null,
                 'source' => match (true) {
                     $isFleet => 'fleet',

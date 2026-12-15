@@ -29,7 +29,7 @@ class RentAircraftController extends Controller
         }
 
         if ($this->startRental->execute($fleet->id, Auth::user()->id, $location->identifier)) {
-            return redirect()->to('/rentals')->with(['success' => 'Aircraft rented']);
+            return redirect()->route('aircraft.mine')->with(['success' => 'Aircraft rented']);
         } else {
             return redirect()->back()->with(['error' => 'Insufficient funds']);
         }

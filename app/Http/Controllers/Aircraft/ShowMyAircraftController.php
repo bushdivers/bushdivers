@@ -82,7 +82,7 @@ class ShowMyAircraftController extends Controller
             'id' => $ac->id,
             'registration' => $ac->registration,
             'type' => $ac->fleet->type,
-            'name' => trim($ac->fleet->manufacturer.' '.$ac->fleet->name),
+            'name' => $ac->fleet->displayName(),
             'imageUrl' => $ac->fleet->image_url ?: null,
             'location' => $this->airport($ac->location),
             'fuelOnboard' => (float) $ac->fuel_onboard,
