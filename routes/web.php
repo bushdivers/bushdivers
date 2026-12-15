@@ -331,14 +331,6 @@ Route::middleware('auth')->group(function () {
             ->name('admin.users.privileges');
         Route::post('/pireps/approve', \App\Http\Controllers\Pireps\ApprovePirepController::class)
             ->name('pireps.approve');
-        Route::get('/admin/resources', \App\Http\Controllers\Admin\Resources\ShowResourcesController::class)
-            ->name('admin.resources');
-        Route::post('/admin/categories', \App\Http\Controllers\Admin\Resources\AddResourceCategoryController::class)
-            ->name('admin.categories.add');
-        Route::post('/admin/resources/approve/{id}', \App\Http\Controllers\Admin\Resources\ApproveResourceController::class)
-            ->name('admin.resources.approve');
-        Route::post('/admin/resources/reject/{id}', \App\Http\Controllers\Admin\Resources\RejectResourceController::class)
-            ->name('admin.resources.reject');
         Route::get('/admin/hubs', \App\Http\Controllers\Admin\Hubs\ShowHubsController::class)
             ->name('admin.hubs');
     });

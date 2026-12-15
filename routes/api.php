@@ -27,8 +27,6 @@ Route::get('/aircraft/price/{id}', \App\Http\Controllers\MarketPlace\GetAircraft
     ->name('aircraft.price');
 Route::get('/resources', \App\Http\Controllers\Resources\GetResourcesController::class)
     ->name('api.resources');
-Route::put('/admin/categories', \App\Http\Controllers\Admin\Resources\EditResourceCategoryController::class)
-    ->name('admin.categories.edit');
 Route::get('/tracker-version', \App\Http\Controllers\Tracker\GetTrackerVersionController::class)
     ->name('tracker.version');
 
