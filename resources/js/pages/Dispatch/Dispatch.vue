@@ -253,6 +253,18 @@ if (props.lastPirep) {
     fuel.value = Number(ac.fuel_onboard)
   }
 }
+
+// --- Or with the aircraft asked for (?aircraft=REG, from My aircraft) ----------
+
+const asked = new URLSearchParams(page.url.split('?')[1] ?? '').get('aircraft')
+const askedAircraft = asked
+  ? props.aircraft.find((a) => a.registration === asked)
+  : undefined
+if (askedAircraft) {
+  selected.value = askedAircraft
+  variant.value = defaultVariant(askedAircraft)
+  fuel.value = Number(askedAircraft.fuel_onboard)
+}
 </script>
 
 <template>
