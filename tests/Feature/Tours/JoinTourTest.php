@@ -79,4 +79,16 @@ class JoinTourTest extends TestCase
 
         $this->assertEquals($firstCheckpoint->checkpoint_airport_id, $tourUser->next_airport_id);
     }
+
+    public function test_joining_twice_is_refused_and_adds_nothing(): void
+    {
+        $this->actingAs($this->user)->post(route('tour.join', ['id' => $this->tour->id]));
+
+        $this->actingAs($this->user)
+            ->post(route('tour.join', ['id' => $this->tour->id]))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('tour_users', 1);
+        $this->assertDatabaseCount('tour_checkpoint_users', 2);
+    }
 }
