@@ -163,7 +163,7 @@ class CreateDispatchController extends Controller
             } elseif ($aircraft->owner_id != 0) {
                 $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$fuelCost);
             } else {
-                $addAirlineTransaction->execute(AirlineTransactionTypes::FuelFees, -$fuelCost, 'Fuel '.$actualFuelAdded.' at '.Auth::user()->location->identifier, null, 'debit');
+                $addAirlineTransaction->execute(AirlineTransactionTypes::FuelFees, $fuelCost, 'Fuel '.$actualFuelAdded.' at '.Auth::user()->location->identifier, null, 'debit');
             }
             // decrement fuel from airport
             $currentLocation->adjustFuel($aircraft->fleet->fuel_type, (int)round(-$actualFuelAdded));

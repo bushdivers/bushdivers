@@ -5,6 +5,7 @@ namespace Tests\Feature\Dispatch;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Contract;
+use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\FuelType;
 use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
@@ -343,6 +344,29 @@ class CreateDispatchTest extends TestCase
             'type' => TransactionTypes::FlightFeesFuel,
             'total' => -650.00,
         ]);
+    }
+
+    public function test_fuel_for_a_fleet_aircraft_is_a_company_cost(): void
+    {
+        $this->origin->avgas_qty = 500;
+        $this->origin->avgas_price = 6.50;
+        $this->origin->save();
+
+        $response = $this->actingAs($this->user)->post(route('dispatch.create'), [
+            'aircraft' => $this->aircraftOrigin->registration,
+            'fleet_variant_id' => $this->variantOrigin->id,
+            'fuel' => 100,
+            'destination' => $this->destination->identifier,
+            'is_empty' => true,
+            'tour' => null,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('account_ledgers', [
+            'transaction_type' => AirlineTransactionTypes::FuelFees,
+            'total' => -650.00,
+        ]);
+        $this->assertDatabaseMissing('user_accounts', ['user_id' => $this->user->id]);
     }
 
     /** A tour that allows the origin aircraft's type, optionally joined by the pilot. */
