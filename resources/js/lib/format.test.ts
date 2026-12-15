@@ -16,6 +16,7 @@ import {
   kt,
   lb,
   money,
+  monthYear,
   nm,
   perGallon,
   shortDate,
@@ -41,6 +42,11 @@ describe('format', () => {
   it('formats a day and month in UTC', () => {
     expect(dayMonth('2026-12-14T23:30:00+00:00')).toBe('14 Dec')
     expect(dayMonth(null)).toBe('—')
+  })
+
+  it('formats a month and year in UTC', () => {
+    expect(monthYear('2021-03-31T23:30:00+00:00')).toBe('Mar 2021')
+    expect(monthYear(null)).toBe('—')
   })
 
   it('formats ledger money to the cent, signed when asked', () => {

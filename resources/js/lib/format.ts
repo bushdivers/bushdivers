@@ -216,3 +216,17 @@ export function dayMonth(date: string | Date | null | undefined): string {
   if (Number.isNaN(d.getTime())) return '—'
   return dayMonthFormat.format(d)
 }
+
+const monthYearFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Month and year: `Mar 2021`. */
+export function monthYear(date: string | Date | null | undefined): string {
+  if (!date) return '—'
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '—'
+  return monthYearFormat.format(d)
+}
