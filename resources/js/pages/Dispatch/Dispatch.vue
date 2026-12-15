@@ -256,7 +256,8 @@ if (props.lastPirep) {
 
 // --- Or with the aircraft asked for (?aircraft=REG, from My aircraft) ----------
 
-const asked = new URLSearchParams(page.url.split('?')[1] ?? '').get('aircraft')
+const query = new URLSearchParams(page.url.split('?')[1] ?? '')
+const asked = query.get('aircraft')
 const askedAircraft = asked
   ? props.aircraft.find((a) => a.registration === asked)
   : undefined
@@ -264,6 +265,20 @@ if (askedAircraft) {
   selected.value = askedAircraft
   variant.value = defaultVariant(askedAircraft)
   fuel.value = Number(askedAircraft.fuel_onboard)
+}
+
+// --- Or on the tour asked for (?tour=ID, from a tour's page) --------------------
+// Flown as a tour flight to the tour's next checkpoint. A tour the pilot
+// isn't flying is ignored.
+
+const askedTour = props.tours.find((t) => t.id === Number(query.get('tour')))
+if (askedTour) {
+  flightType.value = 'tour'
+  tourId.value = askedTour.id
+  const next = props.suggestions.find(
+    (s) => s.type === 'tour' && s.tour_id === askedTour.id
+  )
+  if (next) setDestination(next.identifier)
 }
 </script>
 
