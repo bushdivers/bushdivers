@@ -18,7 +18,6 @@ use Inertia\Response;
 class ShowUsedAircraftController extends Controller
 {
     public function __construct(
-        protected GenerateAircraft $generateAircraft,
         protected CalcAircraftPurchase $calcAircraftPurchase,
         protected DescribeAircraftHealth $describeAircraftHealth
     ) {
@@ -26,17 +25,15 @@ class ShowUsedAircraftController extends Controller
 
     /**
      * A type for sale: buying it new (with its variants) and the used ones
-     * within 300 nm. Opening the page tops up the used listings, so don't
-     * prefetch it.
+     * within 300 nm. The used listings are kept topped up by the
+     * va:top-up-marketplace job, so this only reads and can be prefetched.
      */
     public function __invoke($fleet, $buyer): Response
     {
         $here = Airport::findOrFail(Auth::user()->current_airport_id);
         $type = Fleet::with(['hq', 'variants', 'manufacturer'])->findOrFail($fleet);
 
-        $this->generateAircraft->execute($type->id, $here);
-
-        $nearby = Airport::inRangeOf($here, 0, 300)->pluck('id');
+        $nearby = Airport::inRangeOf($here, 0, GenerateAircraft::RANGE_NM)->pluck('id');
         $used = Aircraft::with('location', 'engines', 'previousOwner', 'lastVariant')
             ->whereNull('owner_id')
             ->where('fleet_id', $type->id)

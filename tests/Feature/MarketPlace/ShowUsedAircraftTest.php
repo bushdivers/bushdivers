@@ -8,7 +8,6 @@ use App\Models\Airport;
 use App\Models\Fleet;
 use App\Models\FleetVariant;
 use App\Models\User;
-use App\Services\Aircraft\GenerateAircraft;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,8 +17,6 @@ class ShowUsedAircraftTest extends TestCase
 
     public function test_shows_buy_new_options_and_nearby_used_aircraft(): void
     {
-        $this->mock(GenerateAircraft::class)->shouldReceive('execute')->once();
-
         $here = Airport::factory()->create(['lat' => -5.83, 'lon' => 144.29]);
         $seller = User::factory()->create(['name' => 'Sam Seller']);
         $user = User::factory()->create(['current_airport_id' => $here->id]);
@@ -51,12 +48,22 @@ class ShowUsedAircraftTest extends TestCase
 
     public function test_types_not_built_new_have_no_buy_new(): void
     {
-        $this->mock(GenerateAircraft::class)->shouldReceive('execute');
         $here = Airport::factory()->create();
         $user = User::factory()->create(['current_airport_id' => $here->id]);
         $fleet = Fleet::factory()->create(['can_purchase_new' => false]);
 
         $this->actingAs($user)->get("/marketplace/list/used/{$fleet->id}/user")
             ->assertInertia(fn ($page) => $page->where('buyNew', null)->has('used', 0));
+    }
+
+    public function test_opening_the_page_does_not_generate_aircraft(): void
+    {
+        $here = Airport::factory()->create(['size' => 4]);
+        $user = User::factory()->create(['current_airport_id' => $here->id]);
+        $fleet = Fleet::factory()->create(['popularity' => 3, 'size' => 'S', 'used_low_price' => 50000]);
+
+        $this->actingAs($user)->get("/marketplace/list/used/{$fleet->id}/user")->assertOk();
+
+        $this->assertDatabaseCount('aircraft', 0);
     }
 }

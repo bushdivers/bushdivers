@@ -230,6 +230,7 @@ const eyebrow =
           <li v-for="t in shown" :key="t.id">
             <Link
               :href="typePage({ fleet: t.id, buyer })"
+              prefetch="hover"
               class="flex h-full flex-col rounded-2xl border bg-card p-4 shadow-card transition-shadow outline-none hover:shadow-card-hover focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span class="flex items-start justify-between gap-2">
