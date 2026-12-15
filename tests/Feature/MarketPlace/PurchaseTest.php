@@ -66,7 +66,7 @@ class PurchaseTest extends TestCase
         $this->assertDatabaseHas('user_accounts', [
             'user_id' => $this->user->id,
             'type' => TransactionTypes::AircraftPurchase,
-            'total' => -10000,
+            'total' => -11250,
         ]);
         $this->assertDatabaseHas('aircraft', [
             'owner_id' => $this->user->id,
@@ -84,7 +84,7 @@ class PurchaseTest extends TestCase
         $this->assertDatabaseHas('user_accounts', [
             'user_id' => $this->user->id,
             'type' => TransactionTypes::AircraftPurchase,
-            'total' => -10000,
+            'total' => -11250,
         ]);
     }
 
@@ -99,7 +99,7 @@ class PurchaseTest extends TestCase
             ->where('user_id', $this->user->id)
             ->where('type', TransactionTypes::AircraftPurchase)
             ->value('total');
-        $this->assertGreaterThan(10000, $charged);
+        $this->assertGreaterThan(11250, $charged);
     }
 
     public function test_purchase_not_processed_with_insufficient_funds(): void
@@ -149,7 +149,7 @@ class PurchaseTest extends TestCase
         $this->assertDatabaseHas('user_accounts', [
             'user_id' => $this->user->id,
             'type' => TransactionTypes::AircraftPurchase,
-            'total' => -75000,
+            'total' => -76250,
         ]);
     }
 
@@ -176,7 +176,7 @@ class PurchaseTest extends TestCase
 
         $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['variant' => $floats->id]));
 
-        $this->assertDatabaseHas('user_accounts', ['user_id' => $this->user->id, 'type' => TransactionTypes::AircraftPurchase, 'total' => -14800]);
+        $this->assertDatabaseHas('user_accounts', ['user_id' => $this->user->id, 'type' => TransactionTypes::AircraftPurchase, 'total' => -16050]);
         $this->assertDatabaseHas('aircraft', ['registration' => 'N1234', 'fleet_variant_id' => $floats->id]);
     }
 
@@ -187,5 +187,36 @@ class PurchaseTest extends TestCase
 
         $this->actingAs($this->user)->post('/marketplace/purchase/user', $this->newPurchase(['variant' => $other->id]))
             ->assertSessionHas('error', 'This version cannot be bought new');
+    }
+
+    public function test_used_purchase_with_a_new_registration_and_inspection(): void
+    {
+        $this->fund(10000000);
+        $aircraft = Aircraft::factory()->create([
+            'fleet_id' => $this->fleet->id,
+            'owner_id' => null,
+            'current_airport_id' => $this->hq->id,
+            'registration' => 'P2-ABC',
+            'last_inspected_at' => now()->subMonths(10),
+        ]);
+        $aircraft->sale_price = 75000;
+        $aircraft->save();
+
+        $this->actingAs($this->user)->post('/marketplace/purchase/user', [
+            'purchaseType' => 'used',
+            'hub' => 'AYMR',
+            'reg' => 'p2-rus',
+            'id' => $aircraft->id,
+            'inspection' => true,
+        ]);
+
+        $aircraft->refresh();
+        $this->assertSame('P2-RUS', $aircraft->registration);
+        $this->assertTrue($aircraft->last_inspected_at->isToday());
+        $this->assertDatabaseHas('user_accounts', [
+            'user_id' => $this->user->id,
+            'type' => TransactionTypes::AircraftPurchase,
+            'total' => -77400,
+        ]);
     }
 }

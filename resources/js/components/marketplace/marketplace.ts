@@ -84,3 +84,47 @@ export function countBy<K extends string | number>(
   }
   return counts
 }
+
+/** One line on a purchase invoice (CalcAircraftPurchase). */
+export interface InvoiceLine {
+  key: string
+  label: string
+  amount: number
+}
+
+export interface Invoice {
+  lines: InvoiceLine[]
+  total: number
+}
+
+/** Does the buyer's registration differ from the aircraft's? Case doesn't count. */
+export const changesRegistration = (current: string, wanted: string) =>
+  wanted.trim() !== '' &&
+  wanted.trim().toUpperCase() !== current.trim().toUpperCase()
+
+/**
+ * A used aircraft's invoice with the optional fees the buyer picked, the
+ * same rule the server charges by (CalcAircraftPurchase::forUsed).
+ */
+export function usedInvoice(
+  base: Invoice,
+  fees: { reRegistration: number; inspection: number },
+  opts: { reRegister: boolean; inspection: boolean }
+): Invoice {
+  const lines = [...base.lines]
+  if (opts.reRegister)
+    lines.push({
+      key: 'reRegistration',
+      label: 'Re-registration',
+      amount: fees.reRegistration,
+    })
+  if (opts.inspection)
+    lines.push({
+      key: 'inspection',
+      label: 'Pre-purchase inspection',
+      amount: fees.inspection,
+    })
+  const total =
+    Math.round(lines.reduce((sum, l) => sum + l.amount, 0) * 100) / 100
+  return { lines, total }
+}

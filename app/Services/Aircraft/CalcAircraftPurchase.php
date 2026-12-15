@@ -4,6 +4,7 @@ namespace App\Services\Aircraft;
 
 use App\Models\Aircraft;
 use App\Models\Airport;
+use App\Models\Enums\PurchaseFees;
 use App\Models\Fleet;
 use App\Models\FleetVariant;
 use App\Services\Airports\CalcCostOfJumpseat;
@@ -35,19 +36,42 @@ class CalcAircraftPurchase
             $lines[] = ['key' => 'delivery', 'label' => 'Delivery', 'amount' => round($fare * 10, 2)];
         }
 
+        $lines[] = $this->registration();
+
         return $this->invoice($lines);
     }
 
     /**
-     * The invoice for buying a used aircraft at its asking price.
+     * The invoice for buying a used aircraft at its asking price, with the
+     * re-registration fee when the buyer changes its registration and the
+     * pre-purchase inspection if they ask for it.
      *
      * @return array{lines: list<array{key: string, label: string, amount: float}>, total: float}
      */
-    public function forUsed(Aircraft $aircraft): array
+    public function forUsed(Aircraft $aircraft, ?string $registration = null, bool $inspection = false): array
     {
-        return $this->invoice([
+        $lines = [
             ['key' => 'aircraft', 'label' => 'Aircraft', 'amount' => (float) $aircraft->sale_price],
-        ]);
+            $this->registration(),
+        ];
+
+        if ($registration !== null && strtoupper(trim($registration)) !== strtoupper($aircraft->registration)) {
+            $lines[] = ['key' => 'reRegistration', 'label' => 'Re-registration', 'amount' => (float) PurchaseFees::RE_REGISTRATION];
+        }
+
+        if ($inspection) {
+            $lines[] = ['key' => 'inspection', 'label' => 'Pre-purchase inspection', 'amount' => (float) PurchaseFees::INSPECTION];
+        }
+
+        return $this->invoice($lines);
+    }
+
+    /**
+     * @return array{key: string, label: string, amount: float}
+     */
+    private function registration(): array
+    {
+        return ['key' => 'registration', 'label' => 'Registration & transfer', 'amount' => (float) PurchaseFees::REGISTRATION];
     }
 
     /**

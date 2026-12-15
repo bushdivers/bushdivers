@@ -17,6 +17,7 @@ use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class PurchaseController extends Controller
 {
@@ -91,7 +92,7 @@ class PurchaseController extends Controller
                     return redirect()->back()->with(['error' => 'Aircraft registration already exists']);
                 }
             }
-            $invoice = $this->calcAircraftPurchase->forUsed($aircraft);
+            $invoice = $this->calcAircraftPurchase->forUsed($aircraft, $request->reg, $request->boolean('inspection'));
         }
 
         // check balance & process funds
@@ -112,7 +113,10 @@ class PurchaseController extends Controller
 
             $aircraft->owner_id = $buyer === 'admin' ? 0 : Auth::user()->id;
             $aircraft->hub_id = $hub->id;
-            $aircraft->registration = $request->reg;
+            $aircraft->registration = Str::upper($request->reg);
+            if ($request->boolean('inspection')) {
+                $aircraft->last_inspected_at = now();
+            }
             $aircraft->save();
         }
         if ($buyer === 'admin') {

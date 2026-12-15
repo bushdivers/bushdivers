@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   type MarketType,
+  changesRegistration,
   countBy,
   emptyFilters,
   filterMarket,
   lowestPrice,
+  usedInvoice,
 } from './marketplace'
 
 const make = (over: Partial<MarketType>): MarketType => ({
@@ -83,5 +85,33 @@ describe('marketplace', () => {
   it('counts by a key', () => {
     expect(countBy(list, (t) => t.manufacturer).get('Cessna')).toBe(1)
     expect(countBy(list, (t) => t.aircraftType).get(1)).toBe(2)
+  })
+
+  it('adds the optional used fees', () => {
+    const base = {
+      lines: [
+        { key: 'aircraft', label: 'Aircraft', amount: 74500 },
+        { key: 'registration', label: 'Registration', amount: 1250 },
+      ],
+      total: 75750,
+    }
+    const fees = { reRegistration: 250, inspection: 900 }
+    expect(
+      usedInvoice(base, fees, { reRegister: false, inspection: false }).total
+    ).toBe(75750)
+    const all = usedInvoice(base, fees, { reRegister: true, inspection: true })
+    expect(all.total).toBe(76900)
+    expect(all.lines.map((l) => l.key)).toEqual([
+      'aircraft',
+      'registration',
+      'reRegistration',
+      'inspection',
+    ])
+  })
+
+  it('only counts a different registration as a change', () => {
+    expect(changesRegistration('P2-ABC', 'p2-abc ')).toBe(false)
+    expect(changesRegistration('P2-ABC', '')).toBe(false)
+    expect(changesRegistration('P2-ABC', 'P2-RUS')).toBe(true)
   })
 })
