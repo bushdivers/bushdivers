@@ -154,14 +154,14 @@ function takeContract(id: number) {
     take.url(id),
     {},
     {
-      only: ['contracts', 'userContracts', 'flash'],
+      only: ['contracts', 'userContracts'],
       preserveScroll: true,
       preserveState: true,
       optimistic: (current) => ({
         contracts: (current.contracts as Contract[]).filter((c) => c.id !== id),
       }),
       onSuccess: (page) => {
-        const error = page.props.flash?.error
+        const error = page.flash.error
         if (error) failed(error)
       },
       onHttpException: () => failed("Couldn't take this contract. Try again."),

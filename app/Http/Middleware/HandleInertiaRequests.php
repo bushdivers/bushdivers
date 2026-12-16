@@ -6,7 +6,9 @@ use App\Models\Enums\PirepState;
 use App\Models\Enums\TripStatus;
 use App\Models\Pirep;
 use App\Models\Trip;
+use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -18,6 +20,27 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    /**
+     * Controllers flash messages the Laravel way (`redirect()->with('success',
+     * …)`). Pass them on as Inertia flash data: sent once with the next page
+     * and never kept in its props, so partial and deferred reloads don't show
+     * them again.
+     */
+    public function handle(Request $request, Closure $next)
+    {
+        if ($request->hasSession()) {
+            $messages = array_filter([
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ]);
+            if ($messages) {
+                Inertia::flash($messages);
+            }
+        }
+
+        return parent::handle($request, $next);
+    }
 
     /**
      * Determines the current asset version.
@@ -41,8 +64,6 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
-            'flash.success' => fn () => $request->session()->get('success'),
-            'flash.error' => fn () => $request->session()->get('error'),
             'auth.user' => fn () => $request->user()
                 ? $request->user()->only('id', 'name', 'email', 'private_name', 'pilot_id', 'current_airport_id', 'points', 'is_admin', 'user_roles', 'rank', 'balance', 'location')
                 : null,

@@ -60,7 +60,7 @@ function submit() {
       // Keep the aircraft, cargo and fuel already chosen.
       preserveState: true,
       onSuccess: (page) => {
-        if (!page.props.flash.error) emit('done')
+        if (!page.flash.error) emit('done')
       },
     })
 }

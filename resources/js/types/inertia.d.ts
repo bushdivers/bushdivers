@@ -33,7 +33,6 @@ export interface AuthUser {
 
 export interface SharedProps {
   auth: { user: AuthUser | null }
-  flash: { success: string | null; error: string | null }
   /** Trips the pilot is flying, for the sidebar badge (one at most). */
   activeTrips: number
   /** Admin pages only, for admins (HandleInertiaRequests). */
@@ -45,6 +44,8 @@ export interface SharedProps {
 declare module '@inertiajs/core' {
   export interface InertiaConfig {
     sharedPageProps: SharedProps
+    /** Session `success` / `error` messages (HandleInertiaRequests). */
+    flashDataType: { success?: string; error?: string }
     /** Set by pages with setLayoutProps(); reset on every new page. */
     layoutProps: {
       /** Edge-to-edge content under the top bar (the live map). */
