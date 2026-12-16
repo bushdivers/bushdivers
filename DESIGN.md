@@ -167,6 +167,17 @@ A tour is a start airport and numbered checkpoints; leg N is the hop to checkpoi
 - **Tabs** (underline `Tabs`, counts in mono): Legs (a table: number, `FROM → TO` with the checkpoint's name, distance, runway and surface, elevation; good **Flown**, solid info **Next** on an info-tinted row), Eligible aircraft (name, maker, type code and a Buy link to the marketplace) and Pilots (rank, initials disc, pilot ID and name, a legs bar with `done/legs`, last leg date, **Completed** good / **Flying** / **Not started**; the pilot's own row accent-tinted and called "You"). Pilots rank by legs flown, then who flew their last leg first.
 - **Right column** (22rem, sticky from `lg`): **Your progress** (accent border): a ring with the percentage, `done / legs` in mono, distance flown, join date and rank; the next leg in an inset (info eyebrow `Next · Leg N`, `FROM → TO` in 24px mono, name, distance and runway, and a line saying where the pilot is when it isn't either end); **Dispatch leg N**, the view's one accent button, opens Dispatch with `?tour=ID`. Complete: a good-tinted line. Not joined: a line on how tours count and **Join tour**. Below it, **At a glance**: legs, distance, start, shortest strip, highest airport, completed by.
 
+## Community jobs
+
+`Community/Jobs`, in the app shell. One community mission is live at a time; each job becomes a shared contract at its departure airport. Read-only, so the sidebar prefetches it on hover.
+
+- **Header**: an eyebrow (`Hub mission · ICAO` or "Community mission"), the name (22px) with an info **Live** badge, and `jobs · distance · pilots` in mono.
+- **Map** card: an embedded `BaseMap` (no wheel zoom) fitted to the jobs: done jobs solid 3px good, open ones dashed `--chart-ink`; airports are rings with their ICAO, the new hub an accent disc. Key in the card header.
+- **About** card: the description (admin HTML, sanitised), then the rules: which aircraft count (fleet only, or own and rental too), where to pick the jobs up, and the completion bonus.
+- **Tabs**: Jobs (`FROM → TO` with the destination name, load, a delivered bar with the amount, distance, good **Done** or a "Find at ICAO" link to the departure airport, not prefetched), Ferry flights (hub missions: aircraft, where it is, distance to the hub, pilot or **Unassigned**; the pilot's own ferry accent-tinted with **Dispatch** (`?aircraft=REG`) when they're with it, otherwise a Jumpseat link) and Contributors (rank, pilot, cargo and pax delivered, flights, last delivery; ranked by weight delivered with passengers at the standard person weight; the pilot's own row "You").
+- **Right column** (22rem, sticky from `lg`): **Mission progress**: a ring with the share of jobs done (good once all are), cargo and passengers delivered, and for hub missions a **New hub** inset (ICAO, flag, name, and that it opens with fuel when the mission completes).
+- **No live mission**: a card on the chart texture saying so, the last completed mission (name, date, hub, jobs, pilots) in an inset, and Find contracts.
+
 ## Admin
 
 Staff pages, in the app shell plus `AdminLayout` (`defineOptions({ layout: [AppLayout, AdminLayout] })`).
