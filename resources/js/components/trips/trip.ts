@@ -93,6 +93,10 @@ export interface TripSearch {
   leg: number
   radius: number
   icao: string
+  /** False when the searched ICAO isn't an airport. */
+  airport_found: boolean
+  /** The searched airport is low on contracts: ask for more. */
+  needs_contracts: boolean
 }
 
 export function planningVariant(

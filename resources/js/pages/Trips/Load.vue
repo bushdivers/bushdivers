@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { lb, money } from '@/lib/format'
+import { generate } from '@/routes/contracts'
 import { load, show } from '@/routes/trips'
 import {
   destroy as removeContract,
@@ -88,6 +89,31 @@ function reload() {
 }
 
 watch([leg, scope], reload)
+
+// An airport search can land on an airport that's low on contracts. Ask for
+// more, as Find contracts does (loading this page never writes), then the
+// redirect back reloads the results.
+const generating = ref(false)
+watch(
+  () => props.search.needs_contracts && props.search.icao,
+  (icao) => {
+    if (!icao) return
+    generating.value = true
+    router.post(
+      generate.url(icao),
+      {},
+      {
+        only: ['candidates', 'search'],
+        preserveState: true,
+        preserveScroll: true,
+        // Not cancelled by the radius restored on load, or a filter change.
+        async: true,
+        onFinish: () => (generating.value = false),
+      }
+    )
+  },
+  { immediate: true }
+)
 watch(radius, (r) => {
   savedRadius.value = r
   reload()
@@ -220,15 +246,18 @@ const eyebrow =
 
   <div class="space-y-3 pb-20">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <Stepper
-        label="Trip planning steps"
-        :current="1"
-        :steps="[
-          { label: 'Aircraft', detail: trip.aircraft?.registration },
-          { label: 'Load' },
-          { label: 'Review & dispatch', href: show.url(trip.id) },
-        ]"
-      />
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 class="text-base font-bold">{{ trip.name }}</h1>
+        <Stepper
+          label="Trip planning steps"
+          :current="1"
+          :steps="[
+            { label: 'Aircraft', detail: trip.aircraft?.registration },
+            { label: 'Load' },
+            { label: 'Review & dispatch', href: show.url(trip.id) },
+          ]"
+        />
+      </div>
       <p
         v-if="trip.aircraft && variant"
         class="font-mono text-sm text-foreground-2"
@@ -237,8 +266,6 @@ const eyebrow =
         payload
       </p>
     </div>
-
-    <h1 class="text-[22px] font-bold">Load across {{ trip.name }}</h1>
 
     <TripLegStrip v-model:selected="leg" :trip="trip" :plans="plans" />
     <p v-if="!hasLegs" class="text-sm text-foreground-2">
@@ -501,9 +528,23 @@ const eyebrow =
               />
             </ul>
             <p v-else class="px-4 py-4 text-sm text-muted-foreground">
-              <template v-if="scope === 'anywhere' && !icao"
+              <template v-if="scope === 'anywhere' && !search.icao"
                 >Enter an airport to see contracts leaving from or going to
                 it.</template
+              >
+              <template
+                v-else-if="scope === 'anywhere' && !search.airport_found"
+                >There's no airport
+                <span class="font-mono">{{ search.icao }}</span>.</template
+              >
+              <template v-else-if="scope === 'anywhere' && generating"
+                >Finding work at
+                <span class="font-mono">{{ search.icao }}</span>…</template
+              >
+              <template v-else-if="scope === 'anywhere'"
+                >No contracts leave from or go to
+                <span class="font-mono">{{ search.icao }}</span> right
+                now.</template
               >
               <template v-else-if="scope === 'leg'"
                 >Nothing rides this leg on the route as it is. Try Along the

@@ -71,4 +71,31 @@ class FindTripContractsTest extends TripTestCase
 
         $this->assertSame([$mine->id], $this->found(['scope' => 'leg', 'leg' => 0], $trip));
     }
+
+    public function test_an_airport_search_says_when_the_airport_is_low_on_contracts(): void
+    {
+        $quiet = Airport::factory()->nearby($this->ap['A'])->create(['identifier' => 'QUIET', 'size' => 1]);
+        Airport::factory()->nearby($quiet)->count(5)->create();
+        $trip = $this->trip(['A']);
+
+        $this->actingAs($this->user)
+            ->get(route('trips.load', ['trip' => $trip, 'scope' => 'anywhere', 'icao' => 'quiet']))
+            ->assertInertia(fn ($page) => $page
+                ->where('search.airport_found', true)
+                ->where('search.needs_contracts', true));
+
+        // Loading the page never generates them; the page asks.
+        $this->assertSame(0, \App\Models\Contract::where('dep_airport_id', $quiet->id)->count());
+    }
+
+    public function test_an_airport_search_says_when_there_is_no_such_airport(): void
+    {
+        $trip = $this->trip(['A']);
+
+        $this->actingAs($this->user)
+            ->get(route('trips.load', ['trip' => $trip, 'scope' => 'anywhere', 'icao' => 'NOPE']))
+            ->assertInertia(fn ($page) => $page
+                ->where('search.airport_found', false)
+                ->where('search.needs_contracts', false));
+    }
 }
