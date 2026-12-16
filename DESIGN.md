@@ -7,7 +7,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 **Sidebar**: always dark navy, whatever the theme. It's a flat list, with thin dividers between groups and no group headings.
 
 - Fly: Home, Dispatch, Find contracts, Plan a trip (badge with the active trip count), Tours, Live map
-- Until trips are built, Plan a trip is shown as a disabled item with a "Soon" tag instead of the count, and isn't a link.
+- Plan a trip shows a badge (sidebar accent, mono count) while a trip is being flown.
 - You: Logbook, My aircraft, Finances, Bush Tracker
 - Community: Bush Divers HQ, Community jobs
 - Admin: last item, under its own divider, shown only to staff (admins, and anyone with a role that has an Admin page)
@@ -25,7 +25,7 @@ The source of truth for how the app looks and behaves. `CLAUDE.md` points here f
 
 **Home**:
 
-- If a trip is active, the **Next leg** card leads. It shows the route in large mono type (PATK → PAMC), one row of stats (cargo, fuel, ETE, pay), **Dispatch leg 1** as the primary button and "View whole trip" as a link.
+- If a trip is active, the **Next leg** card leads. It shows the route in large mono type (PATK → PAMC), one row of stats (cargo, fuel, ETE, pay, from `trip.ts`), **Dispatch leg N** as the primary button (Dispatch with `?trip=ID`) and "View whole trip" as a link.
 - The Next leg card has a **sectional-chart background**: contour lines, a lat/long grid with tick marks, faint maximum-elevation figures, and a water area. The trip is plotted on the right, with the current leg as a solid accent line and the rest dashed. A left-to-right fade in the chart's paper colour keeps the text readable. The chart is decorative SVG, gets `aria-hidden` on the fade, and uses its own tokens so it follows the theme.
 - Below: three action cards (Quick dispatch, Find contracts, Plan a new trip), then two cards side by side: Aircraft near you and Recent flights (links to the logbook).
 - With no active trip, the three actions are the main content.
@@ -88,6 +88,16 @@ Filing the active flight by hand when Bush Tracker couldn't (`Pireps/Submission`
 
 - **Flight** card: eyebrow "Manual pirep", `AYMH → AYOW` in 24px mono with an accent arrow, then the airport names and the aircraft.
 - **Form** card: a line saying it lands the aircraft at the destination and management reviews it, then fuel used, distance flown and flight time. Each is a mono text field with a decimal keypad and its unit inside on the right, and a `FormField` hint below (the fuel loaded, the direct distance, the time read back as `1:25 h`). A field's error clears when it's edited. "Back to dispatch" (ghost) and "Submit for review" (accent) at the bottom right.
+
+## Plan a trip
+
+A trip is a plan, not a booking: one aircraft, ordered stops and taken contracts. Each leg is still dispatched and flown as normal. Load, fuel and weight per leg come from `components/trips/trip.ts`, which uses Dispatch's own helpers; the server decides which contracts ride which leg.
+
+- **Steps**: a `Stepper` across the top: Aircraft (with the registration), Load (with the contract count), Review & dispatch. Done steps get an info check and link back where they can.
+- **Trips list** (`Trips/Index`): title, one line, **New trip** (accent); one list card: name, a status badge (info **Flying**, muted **Draft**, good **Completed**), the route in mono, contracts and when it changed. Drafts open Load; others open Review. Empty: an icon tile and a line on what trips are.
+- **Aircraft** (`Trips/Create`): "What can you fly from PATK?", a starting contract (from `?contract=ID`) in an info-tinted strip, then a table of the aircraft the pilot could dispatch here (registration and type, source badge, payload, seats, fuel on board, range); those that can't carry the starting contract are dimmed with a danger "Can't carry it". A sticky card on the right: the picked aircraft, variant, numbers, a note that planning doesn't book it (fleet aircraft should finish at a base), an optional name, and **Continue to load** (accent).
+- **Load** (`Trips/Load`): the **leg strip**: stops in mono (with a remove ✕ for stops not yet reached) between leg cards (Leg N, distance, a `LoadBar` with cargo riding through lighter than cargo loaded at the leg's start, weight on board and "free" in good, Empty in warn, the first weight problem in danger; flown legs at 60%). The picked leg has an accent border. Below, two columns: the **route** card (`TripRouteMap`: flown legs solid ink, the picked leg solid accent, the rest dashed; **Add stop** opens an ICAO field and an "After" select of the stops still ahead) and, on the right, **On board leg N** (each contract with what it does on the leg and Remove; a deadhead says so), a warn card for contracts not on the route in order, and **Add contracts**: a `SegmentedControl` (Rides leg N, Along the trip with 10 / 25 / 50 nm remembered on the device as `bd-trip-radius`, Search an airport), then rows: title, route, load, legs it rides or "a new leg", time left (warn under 24 h), any stops it adds with the extra distance, a fit word (good **Fits**, warn **No room**, danger **Too heavy**; fitting first), pay in good and an outline **Add**. The search is a deferred prop. A sticky footer: contracts, average load, pay and **Review trip** (accent).
+- **Review** (`Trips/Show`): the name (rename inline) and route; a table per leg: route and distance, load bar with weight and share, minimum fuel and what to buy, time, paid on landing (good), and checks (danger for weight problems or beyond range, warn for a stop without enough fuel or an empty leg, otherwise a good "Weight and fuel ok"; flown legs say so); a total row. A note that legs are flown one at a time and fuel is planned at the minimum. On the right: **Trip summary** (pay, estimated fuel to buy; whether a fleet trip ends at a base, the soonest deadline, empty legs; no profit or fleet share), **Next up · Leg N** in a navy card with **Dispatch leg N** (accent) when the pilot is at its start, otherwise where to get to, and **Delete trip** (danger ghost, confirmed; the contracts stay taken).
 
 ## Logbook
 
