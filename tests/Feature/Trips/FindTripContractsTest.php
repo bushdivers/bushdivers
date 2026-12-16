@@ -4,6 +4,7 @@ namespace Tests\Feature\Trips;
 
 use App\Models\Airport;
 use App\Models\Trip;
+use App\Services\Contracts\TopUpContracts;
 
 class FindTripContractsTest extends TripTestCase
 {
@@ -97,5 +98,42 @@ class FindTripContractsTest extends TripTestCase
             ->assertInertia(fn ($page) => $page
                 ->where('search.airport_found', false)
                 ->where('search.needs_contracts', false));
+    }
+
+    public function test_searching_along_the_trip_says_when_its_stops_are_low_on_contracts(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+
+        $this->actingAs($this->user)
+            ->get(route('trips.load', ['trip' => $trip, 'scope' => 'trip']))
+            ->assertInertia(fn ($page) => $page->where('search.needs_contracts', true));
+    }
+
+    public function test_topping_up_asks_for_contracts_at_the_stops_ahead(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+        $toppedUp = [];
+        $this->mock(TopUpContracts::class, function ($mock) use (&$toppedUp) {
+            $mock->shouldReceive('isNeeded')->andReturn(true);
+            $mock->shouldReceive('execute')->andReturnUsing(function (Airport $airport) use (&$toppedUp) {
+                $toppedUp[] = $airport->identifier;
+            });
+        });
+
+        $this->actingAs($this->user)
+            ->from(route('trips.load', ['trip' => $trip, 'scope' => 'trip']))
+            ->post(route('trips.top-up', $trip), ['scope' => 'trip'])
+            ->assertRedirect(route('trips.load', ['trip' => $trip, 'scope' => 'trip']));
+
+        $this->assertSame(['TA', 'TB'], $toppedUp);
+    }
+
+    public function test_only_the_owner_can_top_up_a_trip(): void
+    {
+        $trip = $this->trip(['A']);
+
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->post(route('trips.top-up', $trip), ['scope' => 'trip'])
+            ->assertForbidden();
     }
 }

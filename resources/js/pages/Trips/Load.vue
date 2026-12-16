@@ -32,8 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { lb, money } from '@/lib/format'
-import { generate } from '@/routes/contracts'
-import { load, show } from '@/routes/trips'
+import { load, show, topUp } from '@/routes/trips'
 import {
   destroy as removeContract,
   store as addContract,
@@ -90,18 +89,22 @@ function reload() {
 
 watch([leg, scope], reload)
 
-// An airport search can land on an airport that's low on contracts. Ask for
-// more, as Find contracts does (loading this page never writes), then the
-// redirect back reloads the results.
+// Contracts are only made when asked for. If the airports this search uses
+// (the stops ahead, or the airport searched for) are low, ask for more, as
+// Find contracts does (loading this page never writes); the redirect back
+// reloads the results.
 const generating = ref(false)
 watch(
-  () => props.search.needs_contracts && props.search.icao,
-  (icao) => {
-    if (!icao) return
+  () =>
+    props.search.needs_contracts
+      ? `${props.search.scope}:${props.search.icao}:${props.trip.stops.map((s) => s.id).join(',')}`
+      : null,
+  (key) => {
+    if (!key) return
     generating.value = true
     router.post(
-      generate.url(icao),
-      {},
+      topUp.url(props.trip.id),
+      { scope: props.search.scope, icao: props.search.icao || null },
       {
         only: ['candidates', 'search'],
         preserveState: true,
@@ -536,6 +539,9 @@ const eyebrow =
                 v-else-if="scope === 'anywhere' && !search.airport_found"
                 >There's no airport
                 <span class="font-mono">{{ search.icao }}</span>.</template
+              >
+              <template v-else-if="generating && scope !== 'anywhere'"
+                >Finding work along the trip…</template
               >
               <template v-else-if="scope === 'anywhere' && generating"
                 >Finding work at

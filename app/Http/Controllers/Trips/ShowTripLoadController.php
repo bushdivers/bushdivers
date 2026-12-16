@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Trips;
 use App\Http\Controllers\Controller;
 use App\Models\Airport;
 use App\Models\Trip;
-use App\Services\Contracts\GetAvailableContracts;
-use App\Services\Contracts\TopUpContracts;
 use App\Services\Trips\DescribeTrip;
 use App\Services\Trips\FindTripContracts;
+use App\Services\Trips\TopUpTripContracts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -24,8 +23,7 @@ class ShowTripLoadController extends Controller
     public function __construct(
         protected DescribeTrip $describeTrip,
         protected FindTripContracts $findTripContracts,
-        protected GetAvailableContracts $getAvailableContracts,
-        protected TopUpContracts $topUpContracts,
+        protected TopUpTripContracts $topUpTripContracts,
     ) {
     }
 
@@ -43,7 +41,7 @@ class ShowTripLoadController extends Controller
             'radius' => in_array($request->integer('radius'), FindTripContracts::RADII, true) ? $request->integer('radius') : 25,
             'icao' => $request->string('icao')->upper()->trim()->value(),
         ];
-        $search += $this->searchedAirport($search);
+        $search += $this->searchState($trip, $search);
 
         return Inertia::render('Trips/Load', [
             'trip' => $described,
@@ -61,26 +59,21 @@ class ShowTripLoadController extends Controller
     }
 
     /**
-     * For an airport search: whether the airport exists, and whether it is low
-     * on contracts. The page then asks for more with contracts.generate, as
-     * Find contracts does, so loading this page never writes.
+     * Whether a searched ICAO is an airport, and whether the airports the
+     * search uses are low on contracts. The page then asks for more with
+     * trips.top-up, as Find contracts does, so loading this page never writes.
      *
      * @param  array<string, mixed>  $search
      * @return array{airport_found: bool, needs_contracts: bool}
      */
-    protected function searchedAirport(array $search): array
+    protected function searchState(Trip $trip, array $search): array
     {
-        if ($search['scope'] !== 'anywhere' || $search['icao'] === '') {
-            return ['airport_found' => true, 'needs_contracts' => false];
-        }
+        $icao = $search['icao'] ?: null;
+        $found = $search['scope'] !== 'anywhere' || ! $icao || Airport::where('identifier', $icao)->exists();
 
-        $airport = Airport::where('identifier', $search['icao'])->first();
-        if (! $airport) {
-            return ['airport_found' => false, 'needs_contracts' => false];
-        }
-
-        $count = $this->getAvailableContracts->execute($airport, Auth::user())->count();
-
-        return ['airport_found' => true, 'needs_contracts' => $this->topUpContracts->isNeeded($airport, $count)];
+        return [
+            'airport_found' => $found,
+            'needs_contracts' => (bool) $this->topUpTripContracts->needed($trip, Auth::user(), $search['scope'], $icao),
+        ];
     }
 }
