@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Head,
+  Link,
   setLayoutProps,
   useForm,
   useHttp,
@@ -37,6 +38,7 @@ import {
 import { bearing } from '@/lib/geo'
 import { search as airportSearch } from '@/routes/airport'
 import { create as createDispatch } from '@/routes/dispatch'
+import { show as showTrip } from '@/routes/trips'
 
 const props = defineProps<{
   cargo: { cargoAtAirport: DispatchContract[] }
@@ -51,6 +53,18 @@ const props = defineProps<{
   } | null
   suggestions: Suggestion[]
   nearestWork?: NearestWork | null
+  /** A trip's next leg to fill in (?trip=ID), when the pilot is at its start. */
+  tripLeg: {
+    trip_id: number
+    name: string
+    leg: number
+    legs: number
+    destination: string
+    aircraft_id: number | null
+    is_rental: boolean
+    fleet_variant_id: number | null
+    contracts: number[]
+  } | null
 }>()
 
 // On wide, tall windows the page fits the window and each column scrolls
@@ -230,6 +244,7 @@ function file() {
       cargo: chosen.value.map((c) => c.id),
       is_empty: flyEmpty.value,
       tour: tour.value?.id ?? null,
+      trip: props.tripLeg?.trip_id ?? null,
     }))
     .submit(createDispatch(), { preserveScroll: true, preserveState: true })
 }
@@ -280,12 +295,49 @@ if (askedTour) {
   )
   if (next) setDestination(next.identifier)
 }
+
+// --- Or a trip's next leg (?trip=ID, from the trip's Review) -------------------
+// The planning aircraft and variant, the leg's destination and the trip's
+// contracts on board for it. Fuel is left to the pilot, as for any flight.
+
+if (props.tripLeg) {
+  const leg = props.tripLeg
+  const ac = props.aircraft.find(
+    (a) =>
+      a.id === leg.aircraft_id && Boolean(a.rental_airport_id) === leg.is_rental
+  )
+  if (ac) {
+    selected.value = ac
+    variant.value =
+      ac.fleet.variants.find((v) => v.id === leg.fleet_variant_id) ??
+      defaultVariant(ac)
+    fuel.value = Number(ac.fuel_onboard)
+  }
+  selectedIds.value = contracts.value
+    .filter((c) => leg.contracts.includes(c.id))
+    .map((c) => c.id)
+  flyEmpty.value = selectedIds.value.length === 0
+  setDestination(leg.destination)
+}
 </script>
 
 <template>
   <Head title="Dispatch" />
 
   <div class="flex flex-col gap-4 columns:h-[calc(100dvh-4rem)]">
+    <p
+      v-if="tripLeg"
+      class="shrink-0 rounded-2xl border border-info/30 bg-info-soft px-4 py-2.5 text-sm"
+    >
+      Leg <span class="font-mono">{{ tripLeg.leg + 1 }}</span> of
+      <span class="font-mono">{{ tripLeg.legs }}</span> ·
+      <span class="font-semibold">{{ tripLeg.name }}</span>
+      <Link
+        :href="showTrip(tripLeg.trip_id)"
+        class="ml-2 font-semibold text-primary-text underline-offset-4 hover:underline"
+        >View trip</Link
+      >
+    </p>
     <RouteHeader
       v-model:flight-type="flightType"
       v-model:tour-id="tourId"

@@ -12,12 +12,14 @@ use App\Models\Enums\FuelType;
 use App\Models\Enums\PirepState;
 use App\Models\Enums\PirepStatus;
 use App\Models\Enums\TransactionTypes;
+use App\Models\Enums\TripStatus;
 use App\Models\FleetVariant;
 use App\Models\Pirep;
 use App\Models\PirepCargo;
 use App\Models\Rental;
 use App\Models\Tour;
 use App\Models\TourUser;
+use App\Models\Trip;
 use App\Services\Dispatch\CalcFuelCost;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
@@ -79,6 +81,22 @@ class CreateDispatchController extends Controller
             }
         }
 
+        // A leg of a trip: the pilot's own, not finished, and no other trip being flown
+        $trip = null;
+        if ($request->trip) {
+            $trip = Trip::where('user_id', Auth::user()->id)->find($request->trip);
+            if (!$trip || $trip->status === TripStatus::COMPLETED) {
+                return redirect()->back()->with(['error' => 'That trip is not available']);
+            }
+            $otherActive = Trip::where('user_id', Auth::user()->id)
+                ->where('status', TripStatus::ACTIVE)
+                ->whereKeyNot($trip->id)
+                ->first();
+            if ($otherActive) {
+                return redirect()->back()->with(['error' => 'You are already flying '.$otherActive->name.'. Finish or delete it first.']);
+            }
+        }
+
         $destAirport = Airport::forUser(Auth::user())->whereClosed(false)->where('identifier', $request->destination)->first();
         if (!$destAirport) {
             return redirect()->back()->with(['error' => 'Destination airport not found']);
@@ -125,6 +143,7 @@ class CreateDispatchController extends Controller
         $pirep->is_empty = $request->is_empty;
         $pirep->is_rental = $isRental;
         $pirep->tour_id = $request->tour;
+        $pirep->trip_id = $trip?->id;
         $pirep->fleet_variant_id = $variant->id;
         $pirep->current_lat = $currentLocation->lat;
         $pirep->current_lon = $currentLocation->lon;
@@ -132,6 +151,10 @@ class CreateDispatchController extends Controller
         $pirep->current_heading = 0;
         $pirep->current_indicated_speed = 0;
         $pirep->save();
+
+        if ($trip && $trip->status !== TripStatus::ACTIVE) {
+            $trip->update(['status' => TripStatus::ACTIVE]);
+        }
 
         if (!$request->is_empty) {
             // add contract cargo to pirep_cargos

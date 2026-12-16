@@ -12,11 +12,13 @@ use App\Models\PirepCargo;
 use App\Models\Rental;
 use App\Models\Tour;
 use App\Models\TourUser;
+use App\Models\Trip;
 use App\Services\Aircraft\GetAvailableAircraft;
 use App\Services\Contracts\FindNearestWork;
 use App\Services\Dispatch\CalcCargoWeight;
 use App\Services\Dispatch\CalcFuelWeight;
 use App\Services\Dispatch\CalcPassengerCount;
+use App\Services\Trips\DescribeNextLeg;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +38,7 @@ class ShowDispatchController extends Controller
         CalcFuelWeight $calcFuelWeight,
         GetAvailableAircraft $getAvailableAircraft,
         protected FindNearestWork $findNearestWork,
+        protected DescribeNextLeg $describeNextLeg,
     ) {
         $this->calcCargoWeight = $calcCargoWeight;
         $this->calcPassengerCount = $calcPassengerCount;
@@ -109,7 +112,17 @@ class ShowDispatchController extends Controller
             'suggestions' => $suggestions,
             // Only shown when there's no cargo here, so it doesn't hold up the page.
             'nearestWork' => Inertia::defer(fn () => $this->findNearestWork->execute($currentAirport, Auth::user())),
+            // A trip's next leg to fill in (?trip=ID), when the pilot is at its departure
+            'tripLeg' => $this->tripLeg($request),
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    protected function tripLeg(Request $request): ?array
+    {
+        $trip = $request->integer('trip') ? Trip::find($request->integer('trip')) : null;
+
+        return $trip ? $this->describeNextLeg->execute($trip, Auth::user()) : null;
     }
 
     /**

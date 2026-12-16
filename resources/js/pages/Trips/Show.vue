@@ -57,6 +57,11 @@ const isFleet = computed(
     !!props.trip.aircraft &&
     sourceOf(props.trip.aircraft, page.props.auth.user?.id ?? 0) === 'fleet'
 )
+const atNextStart = computed(
+  () =>
+    !!next.value &&
+    Number(page.props.auth.user?.current_airport_id) === next.value.from.id
+)
 const lastStop = computed(() => props.trip.stops.at(-1)?.airport ?? null)
 
 /** The leg's checks, worst first; empty when all is well. */
@@ -414,14 +419,21 @@ const eyebrow =
               {{ lb(next.takeoff.max) }}</template
             >
           </p>
-          <Button as-child size="lg" class="w-full text-[15px]">
-            <Link :href="dispatch({ query: { trip: trip.id } })">
-              Dispatch leg {{ next.leg.index + 1 }}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-          <p class="text-center text-xs text-sidebar-foreground">
-            Opens Dispatch with this leg filled in
+          <template v-if="atNextStart">
+            <Button as-child size="lg" class="w-full text-[15px]">
+              <Link :href="dispatch({ query: { trip: trip.id } })">
+                Dispatch leg {{ next.leg.index + 1 }}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <p class="text-center text-xs text-sidebar-foreground">
+              Opens Dispatch with this leg filled in
+            </p>
+          </template>
+          <p v-else class="text-sm text-sidebar-foreground">
+            You're not at
+            <span class="font-mono text-white">{{ next.from.identifier }}</span>
+            yet. Get there to dispatch this leg.
           </p>
         </section>
 
