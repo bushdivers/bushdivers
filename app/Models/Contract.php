@@ -7,6 +7,7 @@ use App\Models\Enums\ContractType as ContractTypeEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Override;
 
 /**
@@ -38,6 +39,16 @@ class Contract extends Model
             'is_fuel' => 'boolean', // Fuel contract - no cargo, just fuel
             'is_paid' => 'boolean', // Paid contract - has been paid out, should match is_completed
         ];
+    }
+
+    /**
+     * The trip this contract is planned in (one at most).
+     *
+     * @return BelongsToMany<Trip, $this>
+     */
+    public function trips(): BelongsToMany
+    {
+        return $this->belongsToMany(Trip::class)->withTimestamps();
     }
 
     /**

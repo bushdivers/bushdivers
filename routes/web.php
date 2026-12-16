@@ -189,6 +189,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/marketplace/sell/{id}/{seller}', \App\Http\Controllers\MarketPlace\SellAircraftController::class)
         ->name('marketplace.sell');
 
+    // Trips
+    Route::get('/trips', \App\Http\Controllers\Trips\ShowTripsController::class)
+        ->name('trips.index');
+    Route::get('/trips/create', \App\Http\Controllers\Trips\ShowCreateTripController::class)
+        ->name('trips.create');
+    Route::post('/trips', \App\Http\Controllers\Trips\CreateTripController::class)
+        ->name('trips.store');
+    Route::get('/trips/{trip}', \App\Http\Controllers\Trips\ShowTripController::class)
+        ->name('trips.show');
+    Route::get('/trips/{trip}/load', \App\Http\Controllers\Trips\ShowTripLoadController::class)
+        ->name('trips.load');
+    Route::patch('/trips/{trip}', \App\Http\Controllers\Trips\UpdateTripController::class)
+        ->name('trips.update');
+    Route::delete('/trips/{trip}', \App\Http\Controllers\Trips\DeleteTripController::class)
+        ->name('trips.destroy');
+    Route::post('/trips/{trip}/stops', \App\Http\Controllers\Trips\AddTripStopController::class)
+        ->name('trips.stops.store');
+    Route::delete('/trips/{trip}/stops/{stop}', \App\Http\Controllers\Trips\RemoveTripStopController::class)
+        ->scopeBindings()
+        ->name('trips.stops.destroy');
+    Route::post('/trips/{trip}/contracts/{contract}', \App\Http\Controllers\Trips\AddTripContractController::class)
+        ->name('trips.contracts.store');
+    Route::delete('/trips/{trip}/contracts/{contract}', \App\Http\Controllers\Trips\RemoveTripContractController::class)
+        ->name('trips.contracts.destroy');
+
     // Flights
     Route::get('/dispatch', \App\Http\Controllers\Dispatch\ShowDispatchController::class)
         ->name('dispatch');

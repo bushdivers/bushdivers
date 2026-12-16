@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
 /**
+ * @property TripStatus $status
+ *
  * A pilot's plan for one aircraft: ordered stops and the taken contracts
  * flown between them. Legs aren't stored; each pair of stops is one.
  */
@@ -80,7 +82,7 @@ class Trip extends Model
         }
 
         return $this->is_rental
-            ? Rental::with('fleet')->find($this->aircraft_id)
-            : Aircraft::with('fleet')->find($this->aircraft_id);
+            ? Rental::with('fleet.variants')->find($this->aircraft_id)
+            : Aircraft::with('fleet.variants')->find($this->aircraft_id);
     }
 }

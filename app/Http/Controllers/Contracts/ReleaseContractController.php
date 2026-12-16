@@ -35,6 +35,7 @@ class ReleaseContractController extends Controller
         $contract->is_available = true;
         $contract->user_id = null;
         $contract->save();
+        $contract->trips()->detach();
         Cache::forget($contract->dep_airport_id.'-contracts');
 
         return redirect()->back()->with(['success' => 'Contract removed from My contracts']);
