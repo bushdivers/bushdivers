@@ -41,6 +41,6 @@ class GetAvailableContracts
                 return $q->forUser($user);
             })
             ->where('is_available', true)
-            ->whereRaw('expires_at >= Now()');
+            ->where('expires_at', '>=', now());
     }
 }
