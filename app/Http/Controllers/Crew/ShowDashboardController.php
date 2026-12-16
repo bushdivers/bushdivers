@@ -48,7 +48,7 @@ class ShowDashboardController extends Controller
             'nearbyAircraftTotal' => $available->count(),
             'recentFlights' => $this->recentFlights($userId),
             'weather' => Inertia::defer(fn () => $location ? $this->weather($location) : null),
-            // The trip being flown leads Home with its next leg.
+            // The trip planned or being flown leads Home with its next leg.
             'trip' => $this->activeTrip($userId),
         ]);
     }
@@ -56,7 +56,7 @@ class ShowDashboardController extends Controller
     /** @return array<string, mixed>|null */
     protected function activeTrip(int $userId): ?array
     {
-        $trip = Trip::where('user_id', $userId)->where('status', TripStatus::ACTIVE)->first();
+        $trip = Trip::where('user_id', $userId)->whereIn('status', TripStatus::current())->first();
 
         return $trip ? $this->describeTrip->execute($trip) : null;
     }

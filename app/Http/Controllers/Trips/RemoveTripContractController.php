@@ -20,6 +20,7 @@ class RemoveTripContractController extends Controller
         }
 
         $trip->contracts()->detach($contract);
+        $trip->markEdited();
 
         return redirect()->back()->with(['success' => 'Removed from the trip; still in My contracts']);
     }

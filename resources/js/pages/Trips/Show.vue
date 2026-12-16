@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { useIntervalFn, useNow } from '@vueuse/core'
 import { AlertTriangle, ArrowRight, Check, RefreshCw } from '@lucide/vue'
 import { computed } from 'vue'
@@ -19,7 +19,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { gal, hhmm, lb, money, nm, timeLeft } from '@/lib/format'
 import { dispatch } from '@/routes'
-import { aircraft as aircraftStep, load } from '@/routes/trips'
+import {
+  aircraft as aircraftStep,
+  finalise as finaliseRoute,
+  load,
+} from '@/routes/trips'
 
 /**
  * Step 3 of planning a trip: every leg with its load, fuel, time, pay and
@@ -43,6 +47,10 @@ const atNextStart = computed(
     !!next.value &&
     Number(page.props.auth.user?.current_airport_id) === next.value.from.id
 )
+const finaliseForm = useForm({})
+const finalise = () =>
+  finaliseForm.submit(finaliseRoute(props.trip.id), { preserveScroll: true })
+
 const lastStop = computed(() => props.trip.stops.at(-1)?.airport ?? null)
 
 /** The leg's checks, worst first; empty when all is well. */
@@ -92,8 +100,9 @@ const eyebrow =
             {
               label: 'Aircraft',
               detail: trip.aircraft?.registration,
-              href:
-                trip.status === 'draft' ? aircraftStep.url(trip.id) : undefined,
+              href: ['draft', 'planned'].includes(trip.status)
+                ? aircraftStep.url(trip.id)
+                : undefined,
             },
             {
               label: 'Load',
@@ -355,7 +364,21 @@ const eyebrow =
               {{ lb(next.takeoff.max) }}</template
             >
           </p>
-          <template v-if="atNextStart">
+          <template v-if="trip.status === 'draft'">
+            <Button
+              size="lg"
+              class="w-full text-[15px]"
+              :disabled="finaliseForm.processing"
+              @click="finalise"
+            >
+              <Check aria-hidden="true" /> Finalise plan
+            </Button>
+            <p class="text-center text-xs text-sidebar-foreground">
+              Then dispatch it a leg at a time. Changing it later puts it back
+              to draft.
+            </p>
+          </template>
+          <template v-else-if="atNextStart">
             <Button as-child size="lg" class="w-full text-[15px]">
               <Link :href="dispatch({ query: { trip: trip.id } })">
                 Dispatch leg {{ next.leg.index + 1 }}

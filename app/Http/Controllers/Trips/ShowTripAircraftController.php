@@ -14,14 +14,15 @@ use Inertia\Response;
 
 /**
  * Step 1 again, for a trip already planned: change the aircraft, from those
- * the pilot could dispatch at the trip's start. Only before it's flown.
+ * the pilot could dispatch at the trip's start. Only before it's flown; a
+ * planned trip goes back to draft.
  */
 class ShowTripAircraftController extends Controller
 {
     public function __invoke(Trip $trip, GetAvailableAircraft $getAvailableAircraft): Response|RedirectResponse
     {
         Gate::authorize('update', $trip);
-        if ($trip->status !== TripStatus::DRAFT) {
+        if (! in_array($trip->status, [TripStatus::DRAFT, TripStatus::PLANNED], true)) {
             return redirect()->route('trips.show', $trip)
                 ->with(['error' => 'The aircraft can only change before the first leg is dispatched']);
         }

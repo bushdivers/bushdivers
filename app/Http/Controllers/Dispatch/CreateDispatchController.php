@@ -81,19 +81,15 @@ class CreateDispatchController extends Controller
             }
         }
 
-        // A leg of a trip: the pilot's own, not finished, and no other trip being flown
+        // A leg of a trip: the pilot's own, finalised (planned) or being flown
         $trip = null;
         if ($request->trip) {
             $trip = Trip::where('user_id', Auth::user()->id)->find($request->trip);
             if (!$trip || $trip->status === TripStatus::COMPLETED) {
                 return redirect()->back()->with(['error' => 'That trip is not available']);
             }
-            $otherActive = Trip::where('user_id', Auth::user()->id)
-                ->where('status', TripStatus::ACTIVE)
-                ->whereKeyNot($trip->id)
-                ->first();
-            if ($otherActive) {
-                return redirect()->back()->with(['error' => 'You are already flying '.$otherActive->name.'. Finish or delete it first.']);
+            if ($trip->status === TripStatus::DRAFT) {
+                return redirect()->back()->with(['error' => 'Finalise the plan for '.$trip->name.' before flying it']);
             }
         }
 

@@ -80,6 +80,7 @@ const nextLeg = computed<NextLeg | null>(() => {
   if (!p) return null
   return {
     tripId: trip.id,
+    atStart: Number(user.value.current_airport_id) === p.from.id,
     legNumber: p.leg.index + 1,
     legCount: plans.length,
     tripName: trip.name,

@@ -24,7 +24,7 @@ class UpdateTripController extends Controller
         }
 
         if ($request->filled('aircraft')) {
-            if ($trip->status !== TripStatus::DRAFT) {
+            if (! in_array($trip->status, [TripStatus::DRAFT, TripStatus::PLANNED], true)) {
                 return redirect()->back()->with(['error' => 'The aircraft can only change before the first leg is dispatched']);
             }
             $start = Airport::findOrFail($trip->stops()->value('airport_id'));
@@ -34,6 +34,7 @@ class UpdateTripController extends Controller
             }
             $trip->fill($aircraft);
             $trip->save();
+            $trip->markEdited();
 
             // From the Aircraft step: on to the load, as for a new trip.
             return redirect()->route('trips.load', $trip);

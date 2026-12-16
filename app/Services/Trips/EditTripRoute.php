@@ -40,6 +40,7 @@ class EditTripRoute
         }
 
         $this->insertAt($trip, $airport, $position);
+        $trip->markEdited();
 
         return null;
     }
@@ -66,6 +67,7 @@ class EditTripRoute
             $stop->delete();
             $this->renumber($trip);
         });
+        $trip->markEdited();
 
         return null;
     }
@@ -102,6 +104,7 @@ class EditTripRoute
             }
             $trip->contracts()->attach($contract);
         });
+        $trip->markEdited();
 
         return null;
     }

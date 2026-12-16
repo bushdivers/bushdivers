@@ -23,7 +23,7 @@ class DescribeNextLeg
      */
     public function execute(Trip $trip, User $user): ?array
     {
-        if ((int) $trip->user_id !== $user->id || $trip->status === TripStatus::COMPLETED) {
+        if ((int) $trip->user_id !== $user->id || !in_array($trip->status, TripStatus::current(), true)) {
             return null;
         }
 

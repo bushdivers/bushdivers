@@ -27,7 +27,7 @@ import {
 } from '@/components/dispatch/dispatch'
 
 /** Matches `App\Models\Enums\TripStatus`. */
-export type TripStatus = 'draft' | 'active' | 'completed'
+export type TripStatus = 'draft' | 'planned' | 'active' | 'completed'
 
 export type TripContract = DispatchContract &
   Pick<

@@ -26,4 +26,13 @@ class ActiveTripTest extends TripTestCase
             ->get(route('dashboard'))
             ->assertInertia(fn ($page) => $page->where('trip', null)->where('activeTrips', 0));
     }
+
+    public function test_home_leads_with_a_planned_trip(): void
+    {
+        $this->trip(['A', 'B'])->update(['status' => TripStatus::PLANNED]);
+
+        $this->actingAs($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn ($page) => $page->where('trip.status', 'planned')->where('activeTrips', 1));
+    }
 }

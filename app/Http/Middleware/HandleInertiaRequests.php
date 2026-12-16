@@ -67,9 +67,9 @@ class HandleInertiaRequests extends Middleware
             'auth.user' => fn () => $request->user()
                 ? $request->user()->only('id', 'name', 'email', 'private_name', 'pilot_id', 'current_airport_id', 'points', 'is_admin', 'user_roles', 'rank', 'balance', 'location')
                 : null,
-            // The sidebar's Plan a trip badge: trips being flown (one at most).
+            // The sidebar's Plan a trip badge: the trip planned or being flown (one at most).
             'activeTrips' => fn () => $request->user()
-                ? Trip::where('user_id', $request->user()->id)->where('status', TripStatus::ACTIVE)->count()
+                ? Trip::where('user_id', $request->user()->id)->whereIn('status', TripStatus::current())->count()
                 : 0,
             // Admin pages only: the PIREPs badge in the admin sub-nav.
             'admin' => fn () => $request->is('admin/*') && $request->user()?->is_admin

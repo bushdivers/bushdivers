@@ -269,8 +269,9 @@ const eyebrow =
             {
               label: 'Aircraft',
               detail: trip.aircraft?.registration,
-              href:
-                trip.status === 'draft' ? aircraftStep.url(trip.id) : undefined,
+              href: ['draft', 'planned'].includes(trip.status)
+                ? aircraftStep.url(trip.id)
+                : undefined,
             },
             { label: 'Load' },
             { label: 'Review & dispatch', href: show.url(trip.id) },
@@ -285,6 +286,11 @@ const eyebrow =
         payload
       </p>
     </div>
+
+    <p v-if="trip.status === 'planned'" class="text-sm text-foreground-2">
+      This trip is planned. Changing it puts it back to draft until you finalise
+      it again on Review.
+    </p>
 
     <TripLegStrip v-model:selected="leg" :trip="trip" :plans="plans" />
     <p v-if="!hasLegs" class="text-sm text-foreground-2">

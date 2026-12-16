@@ -29,6 +29,7 @@ class DispatchTripLegTest extends TripTestCase
     public function test_dispatch_fills_in_the_next_leg(): void
     {
         $trip = $this->trip(['A', 'B', 'C']);
+        $trip->update(['status' => TripStatus::PLANNED]);
         $contract = $this->contract('A', 'C', ['is_available' => false, 'user_id' => $this->user->id]);
         $trip->contracts()->attach($contract);
 
@@ -41,9 +42,19 @@ class DispatchTripLegTest extends TripTestCase
                 ->where('tripLeg.contracts', [$contract->id]));
     }
 
+    public function test_no_leg_to_fill_in_for_a_draft(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+
+        $this->actingAs($this->user)
+            ->get(route('dispatch', ['trip' => $trip->id]))
+            ->assertInertia(fn ($page) => $page->where('tripLeg', null));
+    }
+
     public function test_no_leg_to_fill_in_away_from_its_start(): void
     {
         $trip = $this->trip(['B', 'C']);
+        $trip->update(['status' => TripStatus::PLANNED]);
 
         $this->actingAs($this->user)
             ->get(route('dispatch', ['trip' => $trip->id]))
@@ -53,6 +64,7 @@ class DispatchTripLegTest extends TripTestCase
     public function test_dispatching_a_leg_records_the_trip_and_starts_it(): void
     {
         $trip = $this->trip(['A', 'B']);
+        $trip->update(['status' => TripStatus::PLANNED]);
 
         $this->actingAs($this->user)
             ->post(route('dispatch.create'), $this->dispatchBody($trip, []))
@@ -62,9 +74,8 @@ class DispatchTripLegTest extends TripTestCase
         $this->assertSame(TripStatus::ACTIVE, $trip->fresh()->status);
     }
 
-    public function test_cannot_fly_a_second_trip_while_one_is_active(): void
+    public function test_cannot_fly_a_draft(): void
     {
-        $this->trip(['A', 'C'])->update(['status' => TripStatus::ACTIVE]);
         $trip = $this->trip(['A', 'B']);
 
         $this->actingAs($this->user)

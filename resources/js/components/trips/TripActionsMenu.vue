@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3'
+import { router, useForm } from '@inertiajs/vue3'
 import { Ellipsis } from '@lucide/vue'
 import { ref } from 'vue'
 
@@ -21,12 +21,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { update } from '@/routes/trips'
+import { unfinalise, update } from '@/routes/trips'
 
 import DeleteTripDialog from './DeleteTripDialog.vue'
+import type { TripStatus } from './trip'
 
-/** A trip's other actions on the trips list: rename it, or delete it. */
-const props = defineProps<{ trip: { id: number; name: string } }>()
+/**
+ * A trip's other actions on the trips list: rename it, set a planned trip
+ * back to draft, or delete it.
+ */
+const props = defineProps<{
+  trip: { id: number; name: string; status: TripStatus }
+}>()
+
+const toDraft = () =>
+  router.delete(unfinalise.url(props.trip.id), { preserveScroll: true })
 
 const open = ref<'rename' | 'delete' | null>(null)
 const close = () => (open.value = null)
@@ -57,6 +66,9 @@ const rename = () =>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-40">
       <DropdownMenuItem @select="startRename">Rename…</DropdownMenuItem>
+      <DropdownMenuItem v-if="trip.status === 'planned'" @select="toDraft">
+        Set back to draft
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem class="text-danger" @select="open = 'delete'">
         Delete trip…

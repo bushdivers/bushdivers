@@ -85,4 +85,12 @@ class Trip extends Model
             ? Rental::with('fleet.variants')->find($this->aircraft_id)
             : Aircraft::with('fleet.variants')->find($this->aircraft_id);
     }
+
+    /** A planned trip that's changed goes back to draft, to be finalised again. */
+    public function markEdited(): void
+    {
+        if ($this->status === TripStatus::PLANNED) {
+            $this->update(['status' => TripStatus::DRAFT]);
+        }
+    }
 }

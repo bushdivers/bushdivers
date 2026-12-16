@@ -10,6 +10,8 @@ import { hhmm, lb, money } from '@/lib/format'
 
 export interface NextLeg {
   tripId: number
+  /** The pilot is at the leg's start, so it can be dispatched now. */
+  atStart: boolean
   legNumber: number
   legCount: number
   tripName: string
@@ -45,7 +47,8 @@ defineProps<{ leg: NextLeg }>()
         class="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-primary-text uppercase"
       >
         <span class="size-2 rounded-full bg-primary" aria-hidden="true" />
-        Next leg ready · {{ leg.legNumber }} of {{ leg.legCount }}
+        {{ leg.atStart ? 'Next leg ready' : 'Next leg' }} ·
+        {{ leg.legNumber }} of {{ leg.legCount }}
       </p>
 
       <h2
@@ -111,6 +114,7 @@ defineProps<{ leg: NextLeg }>()
 
       <div class="mt-4 flex flex-wrap items-center gap-5">
         <Button
+          v-if="leg.atStart"
           as-child
           size="lg"
           class="h-10 rounded-lg px-5 text-[15px] font-semibold"
@@ -120,6 +124,10 @@ defineProps<{ leg: NextLeg }>()
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
+        <p v-else class="text-sm text-foreground-2">
+          Get to <span class="font-mono">{{ leg.from.icao }}</span> to dispatch
+          it.
+        </p>
         <Link
           :href="showTrip(leg.tripId)"
           prefetch="hover"

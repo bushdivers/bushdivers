@@ -215,6 +215,10 @@ Route::middleware('auth')->group(function () {
         ->name('trips.contracts.store');
     Route::delete('/trips/{trip}/contracts/{contract}', \App\Http\Controllers\Trips\RemoveTripContractController::class)
         ->name('trips.contracts.destroy');
+    Route::post('/trips/{trip}/finalise', \App\Http\Controllers\Trips\FinaliseTripController::class)
+        ->name('trips.finalise');
+    Route::delete('/trips/{trip}/finalise', \App\Http\Controllers\Trips\UnfinaliseTripController::class)
+        ->name('trips.unfinalise');
     Route::post('/trips/{trip}/top-up', \App\Http\Controllers\Trips\TopUpTripContractsController::class)
         ->name('trips.top-up');
 

@@ -16,7 +16,7 @@ class ShowTripsController extends Controller
         $trips = Trip::with('stops.airport:id,identifier')
             ->withCount('contracts')
             ->where('user_id', Auth::id())
-            ->orderByRaw("FIELD(status, 'active', 'draft', 'completed')")
+            ->orderByRaw("FIELD(status, 'active', 'planned', 'draft', 'completed')")
             ->latest('updated_at')
             ->limit(30)
             ->get()
