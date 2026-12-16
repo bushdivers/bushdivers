@@ -1,4 +1,5 @@
 /** Types and helpers for a logbook flight (`ShowPirepController`). */
+import type { AirportInfo } from '@/components/airport/airport'
 
 export interface LogbookAirport {
   icao: string
@@ -34,8 +35,9 @@ export interface LogbookFlight {
   /** US gallons. */
   fuelUsed: number | null
   score: number
-  departure: LogbookAirport
-  arrival: LogbookAirport
+  /** The full airport, for its hover card. */
+  departure: LogbookAirport & AirportInfo
+  arrival: LogbookAirport & AirportInfo
   aircraft: {
     /** Null for rentals, which have no aircraft page. */
     id: number | null

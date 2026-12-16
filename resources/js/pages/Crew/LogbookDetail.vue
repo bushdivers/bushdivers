@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3'
 import { Plane } from '@lucide/vue'
 import { computed } from 'vue'
 
+import AirportLink from '@/components/airport/AirportLink.vue'
 import { contractTitle, loadText } from '@/components/contracts/contract'
 import { sourceBadge } from '@/components/dispatch/dispatch'
 import FlightRouteMap from '@/components/logbook/FlightRouteMap.vue'
@@ -159,7 +160,7 @@ const eyebrow =
 
       <div>
         <p class="font-mono text-[32px] leading-none font-semibold">
-          <span class="sr-only">From </span>{{ from.icao }}
+          <span class="sr-only">From </span><AirportLink :airport="from" />
         </p>
         <p class="mt-1.5 text-sm text-foreground-2">
           {{ from.name }}
@@ -182,7 +183,7 @@ const eyebrow =
 
       <div class="lg:text-right">
         <p class="font-mono text-[32px] leading-none font-semibold">
-          <span class="sr-only">To </span>{{ to.icao }}
+          <span class="sr-only">To </span><AirportLink :airport="to" />
         </p>
         <p class="mt-1.5 text-sm text-foreground-2">
           {{ to.name }}

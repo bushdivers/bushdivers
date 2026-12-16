@@ -110,15 +110,14 @@ class ShowPirepController extends Controller
         ]);
     }
 
-    /** @return array{icao: string, name: string, lat: float, lon: float} */
+    /**
+     * The full airport, for its hover card, plus the `icao` the map reads.
+     *
+     * @return array<string, mixed>
+     */
     protected function airport(Airport $airport): array
     {
-        return [
-            'icao' => $airport->identifier,
-            'name' => $airport->name,
-            'lat' => (float) $airport->lat,
-            'lon' => (float) $airport->lon,
-        ];
+        return [...$airport->info(), 'icao' => $airport->identifier];
     }
 
     /** @return array<string, mixed>|null */

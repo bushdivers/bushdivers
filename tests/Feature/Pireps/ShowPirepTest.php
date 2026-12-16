@@ -87,6 +87,8 @@ class ShowPirepTest extends TestCase
                 ->component('Crew/LogbookDetail')
                 ->where('flight.departure.icao', 'AYMR')
                 ->where('flight.arrival.icao', 'WX53')
+                ->where('flight.arrival.identifier', 'WX53')
+                ->has('flight.departure.longest_runway_length')
                 ->where('flight.aircraft.registration', 'G-RUSS')
                 ->where('flight.aircraft.type', 'Piper Aerostar 600')
                 ->where('flight.aircraft.source', 'fleet')
