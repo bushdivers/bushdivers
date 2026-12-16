@@ -17,7 +17,7 @@ The design system: principles, layout, components, patterns and tokens that ever
 **App shell** (`AppLayout`):
 
 - **Sidebar**: always dark navy, whatever the theme. A flat list (order in `navigation.ts`) with thin dividers between groups and no group headings; Admin last, under its own divider, for staff only. The bottom holds the pilot location card and the balance, nothing else. Active item: slightly lighter navy, white text, a 3px accent bar on the left edge, the icon in the light accent. Counts are small mono badges in the sidebar accent.
-- **Top bar**: on the page background, no fill or border at rest; it sticks to the top and gets a hairline and `shadow-bar` once content scrolls under it. Search on the left; theme toggle, Help, notifications and the avatar menu on the right. No sim connection status in the web app.
+- **Top bar**: on the page background, no fill or border at rest; it sticks to the top and gets a hairline and `shadow-bar` once content scrolls under it. Search on the left; theme toggle, Help and the avatar menu on the right. No sim connection status in the web app.
 - **Small screens** (below `lg`, 1024px): the sidebar becomes a sheet from the left, opened from a menu button in the top bar; it closes on navigation, Esc or a click outside.
 
 **Public pages** (`PublicLayout`, signed out): a 56px header (logo, theme toggle, **Log in** / **Join**), the page at most 1140px wide, and a footer. Long text is a single column at most 68 characters wide.
@@ -177,7 +177,7 @@ The `dark:` variant follows the `th-dark` class.
 ## Accessibility
 
 - Text contrast is at least 4.5:1 in both themes. Check any new token pair, and the accent-as-text on tinted backgrounds.
-- Use real `<button>`, `<a>` and `<label>`. Icon-only buttons (theme toggle, help, notifications, avatar) get an `aria-label`. The avatar menu uses `aria-haspopup` and `aria-expanded`, closes on Esc and on a click outside, and returns focus to its button.
+- Use real `<button>`, `<a>` and `<label>`. Icon-only buttons (theme toggle, help, avatar) get an `aria-label`. The avatar menu uses `aria-haspopup` and `aria-expanded`, closes on Esc and on a click outside, and returns focus to its button.
 - Everything must be reachable by keyboard with a visible focus ring.
 - Decorative SVG (the chart texture) is `aria-hidden`. The trip it shows is also given in text.
 - Don't rely on colour alone. Pair status colours with text ("Over by 300 lb").
