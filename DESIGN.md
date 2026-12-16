@@ -76,7 +76,7 @@ The design system: principles, layout, components, patterns and tokens that ever
 
 **Feedback**
 
-- Success and error messages from the server are toasts, shown once.
+- Success and error messages from the server are toasts, bottom right, shown once.
 - Where the result belongs on the page (after taking a contract, say), a good- or danger-tinted line says what happened, with the next step or **Try again**.
 - Slow or secondary data loads after the page (deferred props) with pulse placeholders. Long lists load as you scroll, with "Loading…" and "Showing n of N" below.
 - Empty states: a card with an icon tile in a soft tint, a line on why it's empty, and the next thing to do.

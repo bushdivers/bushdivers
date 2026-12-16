@@ -20,7 +20,7 @@ onBeforeUnmount(stop)
 
 <template>
   <Toaster
-    position="top-right"
+    position="bottom-right"
     :toast-options="{
       classes: {
         toast: 'group',
