@@ -256,3 +256,48 @@ export function tripTotals(
 /** The fuel a leg takes, in lb, for the weight legend. */
 export const legFuelWeight = (plan: LegPlan, type: FuelType) =>
   fuelWeight(type, plan.fuel?.minimum ?? 0)
+
+/** A stop placed on the Home card's chart (800 × 360 viewBox, right side). */
+export interface ChartPoint {
+  code: string
+  x: number
+  y: number
+  label?: 'above' | 'below' | 'left' | 'right'
+}
+
+/**
+ * Lays the stops out on the chart, keeping their shape: north up, east
+ * right, longitude narrowed by latitude, fitted into the right-hand part of
+ * the chart (the left is under the card's text).
+ */
+export function chartStops(stops: TripStop[]): ChartPoint[] {
+  const box = { left: 360, right: 760, top: 60, bottom: 310 }
+  if (!stops.length) return []
+  const lat0 =
+    stops.reduce((sum, s) => sum + Number(s.airport.lat), 0) / stops.length
+  const k = Math.cos((lat0 * Math.PI) / 180)
+  const pts = stops.map((s) => ({
+    code: s.airport.identifier,
+    e: Number(s.airport.lon) * k,
+    n: Number(s.airport.lat),
+  }))
+  const minE = Math.min(...pts.map((p) => p.e))
+  const maxE = Math.max(...pts.map((p) => p.e))
+  const minN = Math.min(...pts.map((p) => p.n))
+  const maxN = Math.max(...pts.map((p) => p.n))
+  const width = box.right - box.left
+  const height = box.bottom - box.top
+  const scale = Math.min(
+    width / Math.max(maxE - minE, 1e-6),
+    height / Math.max(maxN - minN, 1e-6)
+  )
+  // Centre the route in the box
+  const offX = box.left + (width - (maxE - minE) * scale) / 2
+  const offY = box.top + (height - (maxN - minN) * scale) / 2
+  return pts.map((p) => ({
+    code: p.code,
+    x: Math.round(offX + (p.e - minE) * scale),
+    y: Math.round(offY + (maxN - p.n) * scale),
+    label: p.e === minE && pts.length > 1 ? 'left' : 'right',
+  }))
+}

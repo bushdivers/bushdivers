@@ -10,7 +10,9 @@ import {
   type Candidate,
   type Trip,
   type TripContract,
+  type TripStop,
   candidateFit,
+  chartStops,
   legPlans,
   planningVariant,
   tripTotals,
@@ -247,5 +249,27 @@ describe('planningVariant and tripTotals', () => {
     expect(totals.fuel).toBe(330)
     expect(totals.pay).toBe(5000)
     expect(totals.averageLoad).toBeCloseTo((800 + 900 + 300) / 3 / 2400)
+  })
+})
+
+describe('chartStops', () => {
+  it('keeps north up and east right, inside the chart', () => {
+    const stops = [
+      { id: 1, position: 0, airport: { identifier: 'TA', lat: 62, lon: -150 } },
+      { id: 2, position: 1, airport: { identifier: 'TB', lat: 63, lon: -155 } },
+      { id: 3, position: 2, airport: { identifier: 'TC', lat: 61, lon: -152 } },
+    ] as TripStop[]
+    const [a, b, c] = chartStops(stops)
+    expect(b.x).toBeLessThan(c.x)
+    expect(c.x).toBeLessThan(a.x)
+    expect(b.y).toBeLessThan(a.y)
+    expect(a.y).toBeLessThan(c.y)
+    for (const p of [a, b, c]) {
+      expect(p.x).toBeGreaterThanOrEqual(360)
+      expect(p.x).toBeLessThanOrEqual(760)
+      expect(p.y).toBeGreaterThanOrEqual(60)
+      expect(p.y).toBeLessThanOrEqual(310)
+    }
+    expect(b.label).toBe('left')
   })
 })

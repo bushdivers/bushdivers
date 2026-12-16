@@ -11,7 +11,9 @@ import { isActive, navigationGroups } from './navigation'
 const props = defineProps<{ user: AuthUser }>()
 
 const page = usePage()
-const groups = computed(() => navigationGroups(props.user))
+const groups = computed(() =>
+  navigationGroups(props.user, page.props.activeTrips ?? 0)
+)
 </script>
 
 <template>
@@ -65,6 +67,12 @@ const groups = computed(() => navigationGroups(props.user))
                 aria-hidden="true"
               />
               {{ item.label }}
+              <span
+                v-if="item.badge"
+                class="ml-auto rounded-full bg-sidebar-primary px-1.5 py-px font-mono text-[11px] font-semibold text-sidebar"
+                :aria-label="`${item.badge} being flown`"
+                >{{ item.badge }}</span
+              >
             </Link>
           </li>
         </ul>

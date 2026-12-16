@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Enums\PirepState;
+use App\Models\Enums\TripStatus;
 use App\Models\Pirep;
 use App\Models\Rental;
+use App\Models\Trip;
 use App\Services\Aircraft\GetAvailableAircraft;
+use App\Services\Trips\DescribeTrip;
 use App\Services\Weather\GetMetarForAirport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -25,7 +28,8 @@ class ShowDashboardController extends Controller
 
     public function __construct(
         protected GetAvailableAircraft $getAvailableAircraft,
-        protected GetMetarForAirport $getMetarForAirport
+        protected GetMetarForAirport $getMetarForAirport,
+        protected DescribeTrip $describeTrip,
     ) {
     }
 
@@ -44,7 +48,17 @@ class ShowDashboardController extends Controller
             'nearbyAircraftTotal' => $available->count(),
             'recentFlights' => $this->recentFlights($userId),
             'weather' => Inertia::defer(fn () => $location ? $this->weather($location) : null),
+            // The trip being flown leads Home with its next leg.
+            'trip' => $this->activeTrip($userId),
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    protected function activeTrip(int $userId): ?array
+    {
+        $trip = Trip::where('user_id', $userId)->where('status', TripStatus::ACTIVE)->first();
+
+        return $trip ? $this->describeTrip->execute($trip) : null;
     }
 
     /**

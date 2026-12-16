@@ -34,6 +34,8 @@ export interface AuthUser {
 export interface SharedProps {
   auth: { user: AuthUser | null }
   flash: { success: string | null; error: string | null }
+  /** Trips the pilot is flying, for the sidebar badge (one at most). */
+  activeTrips: number
   /** Admin pages only, for admins (HandleInertiaRequests). */
   admin?: { pirepsToReview: number } | null
 }

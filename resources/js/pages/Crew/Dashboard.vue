@@ -8,6 +8,8 @@ import { computed } from 'vue'
 import ActionCard from '@/components/ActionCard.vue'
 import ListCard from '@/components/ListCard.vue'
 import NextLegCard, { type NextLeg } from '@/components/home/NextLegCard.vue'
+import { type Trip, chartStops, legPlans } from '@/components/trips/trip'
+import trips from '@/routes/trips'
 import { daysAgo, money } from '@/lib/format'
 
 interface NearbyAircraft {
@@ -34,11 +36,13 @@ interface Weather {
   gustKts: number | null
 }
 
-defineProps<{
+const props = defineProps<{
   nearbyAircraft: NearbyAircraft[]
   nearbyAircraftTotal: number
   recentFlights: RecentFlight[]
   weather?: Weather | null
+  /** The trip being flown, if any. */
+  trip: Trip | null
 }>()
 
 const page = usePage()
@@ -66,28 +70,32 @@ const sourceBadge = {
   owned: { label: 'Owned', class: 'bg-primary-soft text-primary-text' },
 }
 
-// TODO: trips aren't built yet. This hard-coded leg stands in for the
-// pilot's active trip until the trips feature lands (see CLAUDE.md).
-const nextLeg: NextLeg = {
-  legNumber: 1,
-  legCount: 5,
-  tripName: 'Western loop',
-  from: { icao: 'PATK', name: 'Talkeetna' },
-  to: { icao: 'PAMC', name: 'McGrath' },
-  aircraft: { registration: 'N208BK', type: 'Caravan' },
-  cargoLb: 2050,
-  fuelGal: 120,
-  eteMinutes: 61,
-  pay: 4920,
-  stops: [
-    { code: 'PATK', x: 730, y: 92, label: 'right' },
-    { code: 'PAMC', x: 545, y: 62 },
-    { code: 'PABE', x: 330, y: 150, label: 'left' },
-    { code: 'PADL', x: 420, y: 315, label: 'below' },
-    { code: 'PAIL', x: 590, y: 270, label: 'right' },
-    { code: 'PAMR', x: 750, y: 220, label: 'right' },
-  ],
-}
+// The trip being flown leads Home with its next leg, worked out as on the
+// trip's own pages.
+const nextLeg = computed<NextLeg | null>(() => {
+  const trip = props.trip
+  if (!trip) return null
+  const plans = legPlans(trip)
+  const p = plans.find((plan) => !plan.flown)
+  if (!p) return null
+  return {
+    tripId: trip.id,
+    legNumber: p.leg.index + 1,
+    legCount: plans.length,
+    tripName: trip.name,
+    from: { icao: p.from.identifier, name: p.from.name },
+    to: { icao: p.to.identifier, name: p.to.name },
+    aircraft: {
+      registration: trip.aircraft?.registration ?? '',
+      type: trip.aircraft?.fleet.name ?? '',
+    },
+    cargoLb: p.load.weight,
+    fuelGal: p.fuel?.minimum ?? 0,
+    eteMinutes: p.fuel?.eteMinutes ?? 0,
+    pay: p.pay,
+    stops: chartStops(trip.stops),
+  }
+})
 </script>
 
 <template>
@@ -119,7 +127,7 @@ const nextLeg: NextLeg = {
         </h1>
       </header>
 
-      <NextLegCard :leg="nextLeg" />
+      <NextLegCard v-if="nextLeg" :leg="nextLeg" />
     </div>
 
     <section aria-labelledby="actions-title" class="space-y-3">
@@ -145,6 +153,8 @@ const nextLeg: NextLeg = {
           description="Chain contracts and fill every leg."
           :icon="Route"
           tone="good"
+          :href="trips.create.url()"
+          prefetch="hover"
         />
       </div>
     </section>

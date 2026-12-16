@@ -13,6 +13,7 @@ import admin from '@/routes/admin'
 import aircraft from '@/routes/aircraft'
 import crew from '@/routes/crew'
 import flights from '@/routes/flights'
+import trips from '@/routes/trips'
 import type { AuthUser } from '@/types/inertia'
 import {
   CircleDollarSign,
@@ -44,10 +45,12 @@ export interface NavItem {
    * `click` (mouse-down) for heavy ones; leave unset for none.
    */
   prefetch?: 'hover' | 'click'
+  /** A count shown after the label, e.g. trips being flown. */
+  badge?: number
 }
 
 /** Sidebar groups, in order, as listed in DESIGN.md. */
-export function navigationGroups(user: AuthUser): NavItem[][] {
+export function navigationGroups(user: AuthUser, activeTrips = 0): NavItem[][] {
   const groups: NavItem[][] = [
     [
       { label: 'Home', href: dashboard.url(), icon: House, prefetch: 'hover' },
@@ -64,8 +67,13 @@ export function navigationGroups(user: AuthUser): NavItem[][] {
         activeFor: [airport.url()],
         prefetch: 'click',
       },
-      // Trips aren't built yet; see DESIGN.md.
-      { label: 'Plan a trip', href: null, icon: Route },
+      {
+        label: 'Plan a trip',
+        href: trips.index.url(),
+        icon: Route,
+        prefetch: 'hover',
+        badge: activeTrips || undefined,
+      },
       { label: 'Tours', href: tours.url(), icon: Flag, prefetch: 'hover' },
       {
         label: 'Live map',

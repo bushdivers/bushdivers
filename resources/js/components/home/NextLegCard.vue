@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { dispatch } from '@/routes'
+import { show as showTrip } from '@/routes/trips'
 import { ArrowRight } from '@lucide/vue'
 import { Link } from '@inertiajs/vue3'
 
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { hhmm, lb, money } from '@/lib/format'
 
 export interface NextLeg {
+  tripId: number
   legNumber: number
   legCount: number
   tripName: string
@@ -113,19 +115,17 @@ defineProps<{ leg: NextLeg }>()
           size="lg"
           class="h-10 rounded-lg px-5 text-[15px] font-semibold"
         >
-          <Link :href="dispatch()" prefetch="click">
+          <Link :href="dispatch({ query: { trip: leg.tripId } })">
             Dispatch leg {{ leg.legNumber }}
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
-        <!-- Trips aren't built yet, so there's nothing to link to. -->
-        <span
-          aria-disabled="true"
-          class="text-sm text-muted-foreground"
-          title="Coming soon"
+        <Link
+          :href="showTrip(leg.tripId)"
+          prefetch="hover"
+          class="text-sm font-semibold text-primary-text underline-offset-4 hover:underline"
+          >View whole trip</Link
         >
-          View whole trip <span class="text-[11px] uppercase">(soon)</span>
-        </span>
       </div>
     </div>
   </section>
