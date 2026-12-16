@@ -519,7 +519,13 @@ const eyebrow =
                 />
               </div>
             </template>
-            <ul v-if="found.length" class="mt-3 divide-y border-t">
+            <!-- Scrolls on its own so the route and footer stay in view. -->
+            <ul
+              v-if="found.length"
+              class="mt-3 max-h-[calc(100dvh-29rem)] min-h-60 divide-y overflow-y-auto overscroll-contain rounded-b-xl border-t focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              tabindex="0"
+              aria-label="Contracts found"
+            >
               <CandidateRow
                 v-for="{ c, fit } in found"
                 :key="c.contract.id"
