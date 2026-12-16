@@ -47,7 +47,7 @@ Run the tests and the linters before saying a task is done.
 
 ## Design
 
-Before any UI work, read `DESIGN.md`. It covers the app shell, Home, design tokens (light and dark), component styling and accessibility rules. Follow it rather than inventing new colours, spacing or patterns. If something you need isn't covered, ask, or propose an addition to `DESIGN.md` in the same change.
+Before any UI work, read `DESIGN.md`. It's the design system: principles, layout, components and patterns, maps, tokens (light and dark) and accessibility. It doesn't describe pages one by one. Follow it rather than inventing new colours, spacing or patterns. If something you need isn't covered, ask, or propose an addition to `DESIGN.md` in the same change.
 
 ## Modern Inertia
 

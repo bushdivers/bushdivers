@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 /**
- * Decorative sectional-chart texture (DESIGN.md: Home → Next leg card).
+ * Decorative sectional-chart texture (DESIGN.md: Sectional-chart texture).
  * Contours, a lat/long grid with ticks, faint maximum-elevation figures,
  * a water area and, optionally, a route. It is aria-hidden: whatever the
  * route shows must also be given in text next to it.

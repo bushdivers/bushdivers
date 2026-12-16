@@ -49,7 +49,7 @@ export interface NavItem {
   badge?: number
 }
 
-/** Sidebar groups, in order, as listed in DESIGN.md. */
+/** Sidebar groups, in order: Fly, You, Community, then Admin for staff. */
 export function navigationGroups(user: AuthUser, activeTrips = 0): NavItem[][] {
   const groups: NavItem[][] = [
     [
