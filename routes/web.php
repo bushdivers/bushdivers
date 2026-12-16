@@ -52,14 +52,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/live-flights', \App\Http\Controllers\Pireps\ShowLiveFlightsController::class)
         ->name('flights.map');
-    Route::get('/ranks', \App\Http\Controllers\General\ShowRanksController::class)
-        ->name('ranks');
 
     // Crew
     Route::get('/dashboard', \App\Http\Controllers\Crew\ShowDashboardController::class)
         ->name('dashboard');
-    Route::any('/roster', \App\Http\Controllers\Crew\ShowPilotRosterController::class)
-        ->name('roster');
     Route::get('/pilots/{user}', \App\Http\Controllers\Crew\ShowPilotController::class)
         ->name('pilots.show');
     Route::get('/profile', \App\Http\Controllers\Crew\ShowProfileController::class)
