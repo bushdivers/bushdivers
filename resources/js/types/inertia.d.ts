@@ -33,10 +33,19 @@ export interface AuthUser {
   location: AirportInfo | null
 }
 
+export interface ActiveFlight {
+  state: 'filed' | 'flying'
+  /** ICAO codes. */
+  from: string | null
+  to: string | null
+}
+
 export interface SharedProps {
   auth: { user: AuthUser | null }
   /** Trips the pilot is flying, for the sidebar badge (one at most). */
   activeTrips: number
+  /** A flight filed or in the air, for the top bar's status chip. */
+  activeFlight: ActiveFlight | null
   /** Admin pages only, for admins (HandleInertiaRequests). */
   admin?: { pirepsToReview: number } | null
 }

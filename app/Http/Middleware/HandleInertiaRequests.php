@@ -6,6 +6,7 @@ use App\Models\Enums\PirepState;
 use App\Models\Enums\TripStatus;
 use App\Models\Pirep;
 use App\Models\Trip;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -71,10 +72,27 @@ class HandleInertiaRequests extends Middleware
             'activeTrips' => fn () => $request->user()
                 ? Trip::where('user_id', $request->user()->id)->whereIn('status', TripStatus::current())->count()
                 : 0,
+            // The top bar's flight status chip: a flight filed or in the air, if any.
+            'activeFlight' => fn () => $request->user() ? $this->activeFlight($request->user()) : null,
             // Admin pages only: the PIREPs badge in the admin sub-nav.
             'admin' => fn () => $request->is('admin/*') && $request->user()?->is_admin
                 ? ['pirepsToReview' => Pirep::query()->where('state', PirepState::REVIEW)->count()]
                 : null,
         ]);
+    }
+
+    /** @return array{state: 'filed'|'flying', from: string|null, to: string|null}|null */
+    protected function activeFlight(User $user): ?array
+    {
+        $pirep = Pirep::with('depAirport:id,identifier', 'arrAirport:id,identifier')
+            ->where('user_id', $user->id)
+            ->whereIn('state', [PirepState::DISPATCH, PirepState::IN_PROGRESS])
+            ->first();
+
+        return $pirep ? [
+            'state' => (int) $pirep->state === PirepState::IN_PROGRESS ? 'flying' : 'filed',
+            'from' => $pirep->depAirport?->identifier,
+            'to' => $pirep->arrAirport?->identifier,
+        ] : null;
     }
 }

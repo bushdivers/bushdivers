@@ -5,6 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 import type { AuthUser } from '@/types/inertia'
 
 import AvatarMenu from './AvatarMenu.vue'
+import FlightStatusChip from './FlightStatusChip.vue'
 import TopBarSearch from './TopBarSearch.vue'
 
 defineProps<{ user: AuthUser }>()
@@ -28,6 +29,7 @@ const iconButton =
     <TopBarSearch />
 
     <div class="ml-auto flex items-center gap-2">
+      <FlightStatusChip />
       <ThemeToggle />
       <a
         href="https://bush-divers-1.gitbook.io/bush-divers/"
