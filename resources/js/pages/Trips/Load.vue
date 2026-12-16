@@ -166,6 +166,16 @@ const found = computed(() =>
     )
 )
 
+// The contract shown as a ghost on the map; gone once it leaves the results
+// (added, or a new search).
+const previewId = ref<number | null>(null)
+const previewRoute = computed(() => {
+  const c = props.candidates?.find((x) => x.contract.id === previewId.value)
+  return c
+    ? { from: c.contract.current_airport, to: c.contract.arr_airport }
+    : null
+})
+
 const picked = computed(() =>
   leg.value === null ? null : (plans.value[leg.value] ?? null)
 )
@@ -350,6 +360,7 @@ const eyebrow =
         </form>
         <div class="h-80 overflow-hidden rounded-xl lg:h-[28rem]">
           <TripRouteMap
+            :preview="previewRoute"
             :stops="trip.stops"
             :reached="trip.reached"
             :selected="leg"
@@ -539,6 +550,11 @@ const eyebrow =
                   :fit="fit"
                   :busy="busyId === c.contract.id"
                   :now="now"
+                  :previewing="previewId === c.contract.id"
+                  @preview="
+                    previewId =
+                      previewId === c.contract.id ? null : c.contract.id
+                  "
                   @add="add(c)"
                 />
               </ul>
