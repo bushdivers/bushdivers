@@ -6,6 +6,7 @@ import { Deferred, Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 import ActionCard from '@/components/ActionCard.vue'
+import AirportLink from '@/components/airport/AirportLink.vue'
 import ListCard from '@/components/ListCard.vue'
 import NextLegCard, { type NextLeg } from '@/components/home/NextLegCard.vue'
 import { type Trip, chartStops, legPlans } from '@/components/trips/trip'
@@ -108,7 +109,7 @@ const nextLeg = computed<NextLeg | null>(() => {
         <p class="text-sm text-foreground-2">
           {{ greeting }}, Captain
           <template v-if="user.location">
-            · <span class="font-mono">{{ user.location.identifier }}</span>
+            · <AirportLink :airport="user.location" />
             {{ user.location.name }}
           </template>
           <Deferred data="weather">

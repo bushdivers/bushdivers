@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, X } from '@lucide/vue'
 import { computed } from 'vue'
 
 import { categoryBadge, runwaySurface } from '@/components/airport/airport'
+import AirportLink from '@/components/airport/AirportLink.vue'
 import FuelOffers from '@/components/airport/FuelOffers.vue'
 import MetarSummary from '@/components/airport/MetarSummary.vue'
 import { Badge } from '@/components/ui/badge'
@@ -101,13 +102,13 @@ const runway = computed(() => {
 
     <!-- Route -->
     <div class="flex items-center gap-3 font-mono text-base font-semibold">
-      {{ contract.dep_airport.identifier }}
+      <AirportLink :airport="contract.dep_airport" />
       <span
         class="flex-1 border-t-2 border-dashed border-primary"
         aria-hidden="true"
       />
       <span class="sr-only">to</span>
-      {{ destination.identifier }}
+      <AirportLink :airport="destination" />
     </div>
 
     <dl class="grid grid-cols-2 gap-x-4 gap-y-3">

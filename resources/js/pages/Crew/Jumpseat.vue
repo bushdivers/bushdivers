@@ -4,6 +4,8 @@ import { MapPin, Search } from '@lucide/vue'
 import { watchDebounced } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
+import { type AirportInfo } from '@/components/airport/airport'
+import AirportLink from '@/components/airport/AirportLink.vue'
 import {
   type Destination,
   type HubProp,
@@ -20,18 +22,12 @@ import { Input } from '@/components/ui/input'
 import { cents, money, nm } from '@/lib/format'
 import { airport, rentals } from '@/routes'
 import { process, search as searchAirports } from '@/routes/jumpseat'
-import type { Airport } from '@/types/inertia'
 
 /**
  * Move the pilot to another airport: search any airport (a paid ticket) or
  * pick a hub (free from a hub). Aircraft stay where they are.
  */
-type Here = Airport & {
-  name: string
-  location: string | null
-  country: string | null
-  is_hub: boolean
-}
+type Here = AirportInfo & { location: string | null }
 
 const props = defineProps<{
   user: { location: Here }
@@ -161,7 +157,7 @@ const freeBadge = 'border-transparent bg-good-soft text-good'
       >
         <MapPin class="size-4 text-primary" aria-hidden="true" />
         <span class="text-foreground-2">You’re at</span>
-        <span class="font-mono font-bold">{{ here.identifier }}</span>
+        <AirportLink :airport="here" class="font-bold" />
         <span class="font-semibold">{{ here.name }}</span>
         <Badge
           v-if="here.is_hub"

@@ -4,6 +4,7 @@ import { Ellipsis } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 
+import AirportLink from '@/components/airport/AirportLink.vue'
 import {
   contractTitle,
   isPassenger,
@@ -152,7 +153,7 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
           :id="`${id}-detail`"
           class="mt-0.5 font-mono text-xs text-muted-foreground"
         >
-          → {{ c.arr_airport.identifier }} · {{ nm(c.distance) }} ·
+          → <AirportLink :airport="c.arr_airport" /> · {{ nm(c.distance) }} ·
           {{ loadText(c) }} ·
           <span :class="hoursLeft < 24 ? 'font-semibold text-warn' : ''">
             {{ timeLeft(c.expires_at, now) }}

@@ -4,6 +4,7 @@ import { useIntervalFn, useNow } from '@vueuse/core'
 import { AlertTriangle, ArrowRight, Check, RefreshCw } from '@lucide/vue'
 import { computed } from 'vue'
 
+import AirportLink from '@/components/airport/AirportLink.vue'
 import { fuelName, sourceOf } from '@/components/dispatch/dispatch'
 import LoadBar from '@/components/LoadBar.vue'
 import Stepper from '@/components/Stepper.vue'
@@ -114,7 +115,10 @@ const eyebrow =
         />
       </div>
       <p class="font-mono text-sm text-foreground-2">
-        {{ trip.stops.map((s) => s.airport.identifier).join(' → ') }}
+        <template v-for="(s, i) in trip.stops" :key="s.id"
+          ><template v-if="i > 0"> → </template
+          ><AirportLink :airport="s.airport"
+        /></template>
       </p>
     </div>
 
@@ -169,7 +173,8 @@ const eyebrow =
               >
                 <td class="px-3 py-3 font-mono">{{ p.leg.index + 1 }}</td>
                 <td class="px-3 py-3 font-mono font-semibold whitespace-nowrap">
-                  {{ p.from.identifier }} → {{ p.to.identifier }}
+                  <AirportLink :airport="p.from" /> →
+                  <AirportLink :airport="p.to" />
                   <span
                     class="block text-xs font-normal text-muted-foreground"
                     >{{ nm(p.leg.distance) }}</span

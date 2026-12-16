@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { ArrowRight, Info, Package } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
+import AirportLink from '@/components/airport/AirportLink.vue'
 import type { AirportInfo } from '@/components/airport/airport'
 import {
   type Contract,
@@ -132,9 +133,8 @@ const th =
         <h1 class="text-base font-bold">
           <template v-if="trip">{{ trip.name }}</template>
           <template v-else
-            >New trip from
-            <span class="font-mono">{{ airport.identifier }}</span></template
-          >
+            >New trip from <AirportLink :airport="airport"
+          /></template>
         </h1>
         <Stepper
           label="Trip planning steps"
@@ -176,8 +176,8 @@ const th =
             >Starting with {{ contractTitle(contract) }}</span
           >
           <span class="font-mono text-foreground-2"
-            >{{ contract.current_airport.identifier }} →
-            {{ contract.arr_airport.identifier }} ·
+            ><AirportLink :airport="contract.current_airport" /> →
+            <AirportLink :airport="contract.arr_airport" /> ·
             {{ loadText(contract) }}</span
           >
           <span class="text-foreground-2 sm:ml-auto"

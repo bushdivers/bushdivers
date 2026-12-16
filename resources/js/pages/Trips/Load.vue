@@ -4,6 +4,7 @@ import { useIntervalFn, useNow, useStorage } from '@vueuse/core'
 import { AlertTriangle, ArrowRight, Plus, Search } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
+import AirportLink from '@/components/airport/AirportLink.vue'
 import { contractTitle, loadText } from '@/components/contracts/contract'
 import FormField from '@/components/forms/FormField.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
@@ -295,8 +296,8 @@ const eyebrow =
     <TripLegStrip v-model:selected="leg" :trip="trip" :plans="plans" />
     <p v-if="!hasLegs" class="text-sm text-foreground-2">
       Your trip starts at
-      <span class="font-mono">{{ trip.stops[0]?.airport.identifier }}</span>.
-      Add a contract or a stop to make the first leg.
+      <AirportLink v-if="trip.stops[0]" :airport="trip.stops[0].airport" />. Add
+      a contract or a stop to make the first leg.
     </p>
 
     <div
@@ -405,10 +406,9 @@ const eyebrow =
                 <span>
                   {{ contractTitle(c) }}
                   <span class="font-mono text-xs"
-                    >{{ c.current_airport.identifier }}→{{
-                      c.arr_airport.identifier
-                    }}</span
-                  >
+                    ><AirportLink :airport="c.current_airport" />→<AirportLink
+                      :airport="c.arr_airport"
+                  /></span>
                 </span>
                 <Button
                   size="xs"
@@ -459,9 +459,9 @@ const eyebrow =
                     {{ contractTitle(c) }}
                   </p>
                   <p class="font-mono text-xs text-foreground-2">
-                    {{ c.current_airport.identifier }}→{{
-                      c.arr_airport.identifier
-                    }}
+                    <AirportLink :airport="c.current_airport" />→<AirportLink
+                      :airport="c.arr_airport"
+                    />
                     · {{ loadText(c) }} · {{ legRole(c) }}
                   </p>
                 </div>

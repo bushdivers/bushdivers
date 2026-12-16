@@ -1,3 +1,4 @@
+import type { AirportInfo } from '@/components/airport/airport'
 import '@inertiajs/core'
 
 export interface Airport {
@@ -28,7 +29,8 @@ export interface AuthUser {
   user_roles: string[]
   rank: Rank
   balance: number
-  location: Airport | null
+  /** The full airport record. */
+  location: AirportInfo | null
 }
 
 export interface SharedProps {
