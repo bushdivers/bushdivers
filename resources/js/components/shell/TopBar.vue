@@ -5,6 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 import type { AuthUser } from '@/types/inertia'
 
 import AvatarMenu from './AvatarMenu.vue'
+import TopBarSearch from './TopBarSearch.vue'
 
 defineProps<{ user: AuthUser }>()
 defineEmits<{ openNavigation: [] }>()
@@ -23,6 +24,8 @@ const iconButton =
     >
       <Menu class="size-4" aria-hidden="true" />
     </button>
+
+    <TopBarSearch />
 
     <div class="ml-auto flex items-center gap-2">
       <ThemeToggle />
