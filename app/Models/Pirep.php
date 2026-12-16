@@ -112,6 +112,16 @@ class Pirep extends Model
     }
 
     /**
+     * The trip this leg was dispatched from, if any.
+     *
+     * @return BelongsTo<Trip, $this>
+     */
+    public function trip(): BelongsTo
+    {
+        return $this->belongsTo(Trip::class);
+    }
+
+    /**
      * @return BelongsTo<FleetVariant, $this>
      */
     public function variant(): BelongsTo
