@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3'
 import type { Component } from 'vue'
 
 /**
- * DESIGN.md action card: a 40px icon tile in a soft status tint, a bold
+ * DESIGN.md action card: a 36px icon tile in a soft status tint, a bold
  * title, a one-line muted description and a slight lift on hover. With no
  * `href` it's shown as not built yet ("Soon") and isn't a link.
  */
