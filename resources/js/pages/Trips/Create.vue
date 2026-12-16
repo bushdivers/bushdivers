@@ -32,17 +32,27 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { count, gal, lb, nm } from '@/lib/format'
-import { index as tripsIndex, store } from '@/routes/trips'
+import { index as tripsIndex, load, show, store, update } from '@/routes/trips'
 
 /**
  * Step 1 of planning a trip: the aircraft to plan with, from those the
- * pilot could dispatch here now. Planning doesn't book it.
+ * pilot could dispatch here now. Planning doesn't book it. With `trip`, it
+ * changes the aircraft of a draft trip (from the trip's start).
  */
 const props = defineProps<{
   airport: AirportInfo
   aircraft: DispatchAircraft[]
   /** The contract the trip starts from, if any. */
   contract: Contract | null
+  /** The draft trip whose aircraft is changing, if any. */
+  trip: {
+    id: number
+    name: string
+    aircraft_id: number | null
+    is_rental: boolean
+    fleet_variant_id: number | null
+    contracts: number
+  } | null
 }>()
 
 const page = usePage()
@@ -59,12 +69,23 @@ function carries(v: Variant | null): boolean {
     : loadLb(props.contract) <= v.cargo_capacity
 }
 
-const firstThatCarries = props.aircraft.find((ac) =>
-  carries(defaultVariant(ac))
-)
+// Changing a trip's aircraft starts from the one it has (if still here).
+const current = props.trip
+  ? props.aircraft.find(
+      (ac) =>
+        ac.id === props.trip!.aircraft_id &&
+        Boolean(ac.rental_airport_id) === props.trip!.is_rental
+    )
+  : undefined
+const firstThatCarries =
+  current ?? props.aircraft.find((ac) => carries(defaultVariant(ac)))
 const selected = ref<DispatchAircraft | null>(firstThatCarries ?? null)
 const variantId = ref<number | null>(
-  firstThatCarries ? (defaultVariant(firstThatCarries)?.id ?? null) : null
+  current?.fleet.variants.some((v) => v.id === props.trip?.fleet_variant_id)
+    ? props.trip!.fleet_variant_id
+    : firstThatCarries
+      ? (defaultVariant(firstThatCarries)?.id ?? null)
+      : null
 )
 const variant = computed(
   () =>
@@ -85,44 +106,64 @@ const form = useForm({
 
 function submit() {
   if (!selected.value || !variant.value) return
-  form
-    .transform((data) => ({
-      ...data,
-      aircraft: selected.value!.registration,
-      fleet_variant_id: variant.value!.id,
-    }))
-    .submit(store())
+  const aircraft = {
+    aircraft: selected.value.registration,
+    fleet_variant_id: variant.value.id,
+  }
+  if (props.trip) {
+    form.transform(() => aircraft).submit(update(props.trip.id))
+  } else {
+    form.transform((data) => ({ ...data, ...aircraft })).submit(store())
+  }
 }
+
+const tripCount = (n: number) => `${n} ${n === 1 ? 'contract' : 'contracts'}`
 
 const th =
   'px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
 </script>
 
 <template>
-  <Head title="Plan a trip" />
+  <Head :title="trip ? `${trip.name} · Aircraft` : 'Plan a trip'" />
 
   <div class="space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <Stepper
-        label="Trip planning steps"
-        :current="0"
-        :steps="[
-          { label: 'Aircraft' },
-          { label: 'Load' },
-          { label: 'Review & dispatch' },
-        ]"
-      />
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 class="text-base font-bold">
+          <template v-if="trip">{{ trip.name }}</template>
+          <template v-else
+            >New trip from
+            <span class="font-mono">{{ airport.identifier }}</span></template
+          >
+        </h1>
+        <Stepper
+          label="Trip planning steps"
+          :current="0"
+          :steps="
+            trip
+              ? [
+                  { label: 'Aircraft' },
+                  {
+                    label: 'Load',
+                    detail: tripCount(trip.contracts),
+                    href: load.url(trip.id),
+                  },
+                  { label: 'Review & dispatch', href: show.url(trip.id) },
+                ]
+              : [
+                  { label: 'Aircraft' },
+                  { label: 'Load' },
+                  { label: 'Review & dispatch' },
+                ]
+          "
+        />
+      </div>
       <Link
-        :href="tripsIndex()"
+        :href="trip ? load(trip.id) : tripsIndex()"
         class="text-sm font-semibold text-primary-text underline-offset-4 hover:underline"
         >Cancel</Link
       >
     </div>
-
-    <h1 class="text-[22px] font-bold">
-      What can you fly from
-      <span class="font-mono">{{ airport.identifier }}</span>?
-    </h1>
 
     <div class="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
       <div class="min-w-0 space-y-3">
@@ -334,6 +375,7 @@ const th =
           </p>
 
           <FormField
+            v-if="!trip"
             id="trip-name"
             label="Trip name"
             :hint="`Optional; “${airport.identifier} trip” if left blank`"
@@ -356,7 +398,8 @@ const th =
             class="w-full text-[15px]"
             :disabled="!variant || form.processing"
           >
-            Continue to load <ArrowRight aria-hidden="true" />
+            {{ trip ? 'Save aircraft' : 'Continue to load' }}
+            <ArrowRight aria-hidden="true" />
           </Button>
         </template>
         <p v-else class="text-sm text-muted-foreground">

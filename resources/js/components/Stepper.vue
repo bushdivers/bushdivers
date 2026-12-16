@@ -3,8 +3,9 @@ import { Link } from '@inertiajs/vue3'
 import { Check } from '@lucide/vue'
 
 /**
- * Numbered steps of a flow, joined by lines: done steps get a check (and a
- * link back when they have one), the current step is accent.
+ * Numbered steps of a flow, joined by lines: done steps get a check, the
+ * current step is accent. Any other step with an `href` is a link, with a
+ * hover tint so it reads as one.
  */
 export interface Step {
   label: string
@@ -13,7 +14,10 @@ export interface Step {
   href?: string
 }
 
-defineProps<{ steps: Step[]; current: number; label: string }>()
+const props = defineProps<{ steps: Step[]; current: number; label: string }>()
+
+const linked = (step: Step, i: number) =>
+  Boolean(step.href) && i !== props.current
 </script>
 
 <template>
@@ -34,9 +38,13 @@ defineProps<{ steps: Step[]; current: number; label: string }>()
           aria-hidden="true"
         />
         <component
-          :is="step.href && i < current ? Link : 'span'"
-          :href="step.href && i < current ? step.href : undefined"
-          class="flex items-center gap-2 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          :is="linked(step, i) ? Link : 'span'"
+          :href="linked(step, i) ? step.href : undefined"
+          :class="[
+            'group flex items-center gap-2 rounded-lg text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            linked(step, i) &&
+              '-mx-2 -my-1 px-2 py-1 transition-colors hover:bg-sunken',
+          ]"
         >
           <span
             :class="[
@@ -52,13 +60,15 @@ defineProps<{ steps: Step[]; current: number; label: string }>()
             <template v-else>{{ i + 1 }}</template>
           </span>
           <span
-            :class="
+            :class="[
               i === current
                 ? 'font-semibold'
                 : i < current
                   ? 'text-foreground-2'
-                  : 'text-muted-foreground'
-            "
+                  : 'text-muted-foreground',
+              linked(step, i) &&
+                'underline-offset-4 group-hover:text-foreground group-hover:underline',
+            ]"
             >{{ step.label }}</span
           >
           <span

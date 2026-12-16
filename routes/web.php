@@ -200,6 +200,8 @@ Route::middleware('auth')->group(function () {
         ->name('trips.show');
     Route::get('/trips/{trip}/load', \App\Http\Controllers\Trips\ShowTripLoadController::class)
         ->name('trips.load');
+    Route::get('/trips/{trip}/aircraft', \App\Http\Controllers\Trips\ShowTripAircraftController::class)
+        ->name('trips.aircraft');
     Route::patch('/trips/{trip}', \App\Http\Controllers\Trips\UpdateTripController::class)
         ->name('trips.update');
     Route::delete('/trips/{trip}', \App\Http\Controllers\Trips\DeleteTripController::class)

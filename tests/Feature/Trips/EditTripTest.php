@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Trips;
 
+use App\Models\Enums\TripStatus;
 use App\Models\Trip;
 use App\Models\User;
 
@@ -143,5 +144,48 @@ class EditTripTest extends TripTestCase
         $this->actingAs($this->user)->patch(route('trips.update', $trip), ['name' => 'Western loop']);
 
         $this->assertSame('Western loop', $trip->fresh()->name);
+    }
+
+    public function test_shows_the_aircraft_step_for_a_draft(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+
+        $this->actingAs($this->user)
+            ->get(route('trips.aircraft', $trip))
+            ->assertInertia(fn ($page) => $page
+                ->component('Trips/Create')
+                ->where('airport.identifier', 'TA')
+                ->where('trip.id', $trip->id)
+                ->has('aircraft', 1));
+    }
+
+    public function test_the_aircraft_step_is_closed_once_flying(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+        $trip->update(['status' => TripStatus::ACTIVE]);
+
+        $this->actingAs($this->user)
+            ->get(route('trips.aircraft', $trip))
+            ->assertRedirect(route('trips.show', $trip));
+    }
+
+    public function test_only_the_owner_sees_the_aircraft_step(): void
+    {
+        $trip = $this->trip(['A']);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('trips.aircraft', $trip))
+            ->assertForbidden();
+    }
+
+    public function test_changing_the_aircraft_goes_on_to_the_load(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+
+        $this->actingAs($this->user)
+            ->patch(route('trips.update', $trip), ['aircraft' => $this->aircraft->registration, 'fleet_variant_id' => $this->variantId()])
+            ->assertRedirect(route('trips.load', $trip));
+
+        $this->assertSame($this->aircraft->id, (int) $trip->fresh()->aircraft_id);
     }
 }

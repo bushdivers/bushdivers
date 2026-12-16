@@ -33,6 +33,10 @@ class UpdateTripController extends Controller
                 return redirect()->back()->with(['error' => 'That aircraft is not available at '.$start->identifier]);
             }
             $trip->fill($aircraft);
+            $trip->save();
+
+            // From the Aircraft step: on to the load, as for a new trip.
+            return redirect()->route('trips.load', $trip);
         }
 
         $trip->save();

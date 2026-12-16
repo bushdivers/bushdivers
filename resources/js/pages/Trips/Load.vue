@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { lb, money } from '@/lib/format'
-import { load, show, topUp } from '@/routes/trips'
+import { aircraft as aircraftStep, load, show, topUp } from '@/routes/trips'
 import {
   destroy as removeContract,
   store as addContract,
@@ -266,7 +266,12 @@ const eyebrow =
           label="Trip planning steps"
           :current="1"
           :steps="[
-            { label: 'Aircraft', detail: trip.aircraft?.registration },
+            {
+              label: 'Aircraft',
+              detail: trip.aircraft?.registration,
+              href:
+                trip.status === 'draft' ? aircraftStep.url(trip.id) : undefined,
+            },
             { label: 'Load' },
             { label: 'Review & dispatch', href: show.url(trip.id) },
           ]"

@@ -32,6 +32,7 @@ class ShowCreateTripController extends Controller
             'airport' => $airport,
             'aircraft' => $getAvailableAircraft->execute($airport, Auth::id()),
             'contract' => $contract,
+            'trip' => null,
         ]);
     }
 }

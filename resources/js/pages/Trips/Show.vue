@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
+import { Head, Link, usePage } from '@inertiajs/vue3'
 import { useIntervalFn, useNow } from '@vueuse/core'
-import {
-  AlertTriangle,
-  ArrowRight,
-  Check,
-  Pencil,
-  RefreshCw,
-} from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { AlertTriangle, ArrowRight, Check, RefreshCw } from '@lucide/vue'
+import { computed } from 'vue'
 
 import { fuelName, sourceOf } from '@/components/dispatch/dispatch'
-import FormField from '@/components/forms/FormField.vue'
 import LoadBar from '@/components/LoadBar.vue'
 import Stepper from '@/components/Stepper.vue'
 import DeleteTripButton from '@/components/trips/DeleteTripButton.vue'
@@ -24,10 +17,9 @@ import {
   tripTotals,
 } from '@/components/trips/trip'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { gal, hhmm, lb, money, nm, timeLeft } from '@/lib/format'
 import { dispatch } from '@/routes'
-import { load, update } from '@/routes/trips'
+import { aircraft as aircraftStep, load } from '@/routes/trips'
 
 /**
  * Step 3 of planning a trip: every leg with its load, fuel, time, pay and
@@ -80,17 +72,6 @@ const loadParts = (p: LegPlan) => [
   { label: 'On board', value: p.load.weight, class: 'bg-primary' },
 ]
 
-// --- Rename and delete -------------------------------------------------------
-
-const renaming = ref(false)
-const nameForm = useForm({ name: props.trip.name })
-function rename() {
-  nameForm.patch(update.url(props.trip.id), {
-    preserveScroll: true,
-    onSuccess: () => (renaming.value = false),
-  })
-}
-
 const th =
   'px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
 const eyebrow =
@@ -101,63 +82,32 @@ const eyebrow =
   <Head :title="trip.name" />
 
   <div class="space-y-3">
-    <Stepper
-      label="Trip planning steps"
-      :current="2"
-      :steps="[
-        { label: 'Aircraft', detail: trip.aircraft?.registration },
-        {
-          label: 'Load',
-          detail: `${trip.contracts.length} ${trip.contracts.length === 1 ? 'contract' : 'contracts'}`,
-          href: load.url(trip.id),
-        },
-        { label: 'Review & dispatch' },
-      ]"
-    />
-
-    <header class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <form
-        v-if="renaming"
-        class="flex items-end gap-2"
-        @submit.prevent="rename"
-      >
-        <FormField
-          id="trip-name"
-          label="Trip name"
-          :error="nameForm.errors.name"
-        >
-          <template #default="{ id, invalid, describedby }">
-            <Input
-              :id="id"
-              v-model="nameForm.name"
-              maxlength="60"
-              :aria-invalid="invalid"
-              :aria-describedby="describedby"
-            />
-          </template>
-        </FormField>
-        <Button type="submit" variant="outline" :disabled="nameForm.processing"
-          >Save</Button
-        >
-        <Button type="button" variant="ghost" @click="renaming = false"
-          >Cancel</Button
-        >
-      </form>
-      <template v-else>
-        <h1 class="text-[22px] font-bold">{{ trip.name }}</h1>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Rename trip"
-          @click="renaming = true"
-        >
-          <Pencil aria-hidden="true" />
-        </Button>
-      </template>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 class="text-base font-bold">{{ trip.name }}</h1>
+        <Stepper
+          label="Trip planning steps"
+          :current="2"
+          :steps="[
+            {
+              label: 'Aircraft',
+              detail: trip.aircraft?.registration,
+              href:
+                trip.status === 'draft' ? aircraftStep.url(trip.id) : undefined,
+            },
+            {
+              label: 'Load',
+              detail: `${trip.contracts.length} ${trip.contracts.length === 1 ? 'contract' : 'contracts'}`,
+              href: load.url(trip.id),
+            },
+            { label: 'Review & dispatch' },
+          ]"
+        />
+      </div>
       <p class="font-mono text-sm text-foreground-2">
         {{ trip.stops.map((s) => s.airport.identifier).join(' → ') }}
       </p>
-    </header>
+    </div>
 
     <div class="grid items-start gap-4 xl:grid-cols-[1fr_22rem]">
       <div class="min-w-0 space-y-4">

@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3'
 import { ArrowRight, Plus, Route } from '@lucide/vue'
 
 import type { TripStatus } from '@/components/trips/trip'
+import TripActionsMenu from '@/components/trips/TripActionsMenu.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { daysAgo } from '@/lib/format'
@@ -60,12 +61,19 @@ const status: Record<TripStatus, { label: string; class: string }> = {
       </p>
     </div>
 
-    <ul v-else class="divide-y rounded-2xl border bg-card shadow-card">
-      <li v-for="trip in trips" :key="trip.id">
+    <ul
+      v-else
+      class="divide-y overflow-hidden rounded-2xl border bg-card shadow-card"
+    >
+      <li
+        v-for="trip in trips"
+        :key="trip.id"
+        class="flex items-center pr-2 transition-colors hover:bg-sunken/60"
+      >
         <Link
           :href="trip.status === 'draft' ? load(trip.id) : show(trip.id)"
           prefetch="hover"
-          class="flex items-center gap-4 px-4 py-3 outline-none hover:bg-sunken/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+          class="flex min-w-0 flex-1 items-center gap-4 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <div class="min-w-0 flex-1">
             <p class="flex items-center gap-2">
@@ -86,6 +94,7 @@ const status: Record<TripStatus, { label: string; class: string }> = {
           >
           <ArrowRight class="size-4 text-muted-foreground" aria-hidden="true" />
         </Link>
+        <TripActionsMenu :trip="trip" />
       </li>
     </ul>
   </div>
