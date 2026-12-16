@@ -69,13 +69,11 @@ class ShowAircraftController extends Controller
                     $aircraft->owner_id === null => 'forSale',
                     default => 'private',
                 },
-                'location' => $aircraft->location ? [
-                    'icao' => $aircraft->location->identifier,
-                    'name' => $aircraft->location->name,
-                    'lat' => (float) $aircraft->location->lat,
-                    'lon' => (float) $aircraft->location->lon,
-                ] : null,
-                'hub' => $aircraft->hub ? ['icao' => $aircraft->hub->identifier, 'name' => $aircraft->hub->name] : null,
+                // Full airports, for their hover cards, plus the `icao` the page reads.
+                'location' => $aircraft->location
+                    ? [...$aircraft->location->info(), 'icao' => $aircraft->location->identifier]
+                    : null,
+                'hub' => $aircraft->hub ? [...$aircraft->hub->info(), 'icao' => $aircraft->hub->identifier] : null,
                 'fuelOnboard' => (float) $aircraft->fuel_onboard,
                 'fuelCapacity' => $variant ? (int) $variant->fuel_capacity : null,
                 'fuelType' => (int) $aircraft->fleet->fuel_type,

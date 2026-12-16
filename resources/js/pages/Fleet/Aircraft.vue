@@ -13,6 +13,8 @@ import {
   conditionTone,
   toneText,
 } from '@/components/aircraft/aircraft'
+import { type AirportInfo } from '@/components/airport/airport'
+import AirportLink from '@/components/airport/AirportLink.vue'
 import AircraftImage from '@/components/aircraft/AircraftImage.vue'
 import AircraftLocationMap from '@/components/aircraft/AircraftLocationMap.vue'
 import AircraftManageMenu from '@/components/aircraft/AircraftManageMenu.vue'
@@ -52,8 +54,9 @@ const props = defineProps<{
     name: string
     imageUrl: string | null
     source: Source
-    location: { icao: string; name: string; lat: number; lon: number } | null
-    hub: { icao: string; name: string } | null
+    /** Full airports, for their hover cards. */
+    location: (AirportInfo & { icao: string; lat: number; lon: number }) | null
+    hub: (AirportInfo & { icao: string }) | null
     fuelOnboard: number
     fuelCapacity: number | null
     fuelType: 1 | 2
@@ -268,12 +271,12 @@ const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
           </span>
           <template v-if="ac.location">
             at
-            <span class="font-mono font-semibold">{{ ac.location.icao }}</span>
+            <AirportLink :airport="ac.location" class="font-semibold" />
             {{ ac.location.name }}
           </template>
           <template v-if="ac.hub">
             · home hub
-            <span class="font-mono font-semibold">{{ ac.hub.icao }}</span>
+            <AirportLink :airport="ac.hub" class="font-semibold" />
           </template>
         </p>
       </div>
@@ -629,9 +632,7 @@ const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
             <div class="flex justify-between gap-4 py-2">
               <dt class="text-foreground-2">Parked at</dt>
               <dd class="text-right">
-                <span class="font-mono font-semibold">{{
-                  ac.location.icao
-                }}</span>
+                <AirportLink :airport="ac.location" class="font-semibold" />
                 {{ ac.location.name }}
               </dd>
             </div>
@@ -639,7 +640,7 @@ const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
               <dt class="text-foreground-2">Home hub</dt>
               <dd class="text-right">
                 <template v-if="ac.hub">
-                  <span class="font-mono font-semibold">{{ ac.hub.icao }}</span>
+                  <AirportLink :airport="ac.hub" class="font-semibold" />
                   {{ ac.hub.name }}
                 </template>
                 <template v-else>—</template>

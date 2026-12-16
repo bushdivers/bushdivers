@@ -44,6 +44,8 @@ class ShowAircraftControllerTest extends TestCase
                 ->where('aircraft.registration', 'G-RUSS')
                 ->where('aircraft.source', 'owned')
                 ->where('aircraft.location.icao', 'EGBJ')
+                ->where('aircraft.location.identifier', 'EGBJ')
+                ->has('aircraft.location.longest_runway_length')
                 ->where('stats.flights', 1)
                 ->where('stats.distance', 452)
                 ->has('recentFlights', 1)
