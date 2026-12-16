@@ -45,6 +45,7 @@ Every map uses `BaseMap` (`components/map`): maplibre on OpenFreeMap's positron 
 - Map pages are full bleed (`setLayoutProps({ fullBleed: true })`), with panels floating over the map: a 360px card top left on `md` and up, a bottom sheet (max 45% height) on phones.
 - Aircraft markers: a white (surface) disc with the plane icon rotated to the heading, coloured by phase: on ground `--text-3`, climb `--info`, cruise `--accent`, descent `--warn`. Selected: larger with a ring; the rest fade to 40%.
 - Routes: flown solid 3px, still to fly dashed 1.75px, in the flight's phase colour. Airports: a ring in `--chart-ink` with the ICAO in bold.
+- Planned routes: flown legs solid ink, the selected leg solid accent, the rest dashed ink. A previewed change (e.g. a contract before it's added) is a ghost: a dotted accent line at about 55% opacity, with faint rings for airports not yet on the route; the map refits to include it.
 - A key along the bottom explains the colours and lines.
 - Page tools (weather, filters, layers) sit in a toolbar card at the top centre of the free map area, between the panels: 32px buttons with icon and label, icons only (with tooltips) below 1440px wide. Each opens a popover below it; one at a time. An open tool's button is tinted accent.
 - Map layer colours come from base tokens only: maplibre can't read the derived `color-mix()` ones (`--accent-soft`, `--accent-text`, the dark `-soft` tints).
@@ -88,16 +89,6 @@ Filing the active flight by hand when Bush Tracker couldn't (`Pireps/Submission`
 
 - **Flight** card: eyebrow "Manual pirep", `AYMH → AYOW` in 24px mono with an accent arrow, then the airport names and the aircraft.
 - **Form** card: a line saying it lands the aircraft at the destination and management reviews it, then fuel used, distance flown and flight time. Each is a mono text field with a decimal keypad and its unit inside on the right, and a `FormField` hint below (the fuel loaded, the direct distance, the time read back as `1:25 h`). A field's error clears when it's edited. "Back to dispatch" (ghost) and "Submit for review" (accent) at the bottom right.
-
-## Plan a trip
-
-A trip is a plan, not a booking: one aircraft, ordered stops and taken contracts. Each leg is still dispatched and flown as normal. Load, fuel and weight per leg come from `components/trips/trip.ts`, which uses Dispatch's own helpers; the server decides which contracts ride which leg.
-
-- **Steps**: a `Stepper` across the top: Aircraft (with the registration), Load (with the contract count), Review & dispatch. Done steps get an info check and link back where they can.
-- **Trips list** (`Trips/Index`): title, one line, **New trip** (accent); one list card: name, a status badge (info **Flying**, muted **Draft**, good **Completed**), the route in mono, contracts and when it changed. Drafts open Load; others open Review. Empty: an icon tile and a line on what trips are.
-- **Aircraft** (`Trips/Create`): "What can you fly from PATK?", a starting contract (from `?contract=ID`) in an info-tinted strip, then a table of the aircraft the pilot could dispatch here (registration and type, source badge, payload, seats, fuel on board, range); those that can't carry the starting contract are dimmed with a danger "Can't carry it". A sticky card on the right: the picked aircraft, variant, numbers, a note that planning doesn't book it (fleet aircraft should finish at a base), an optional name, and **Continue to load** (accent).
-- **Load** (`Trips/Load`): the **leg strip**: stops in mono (with a remove ✕ for stops not yet reached) between leg cards (Leg N, distance, a `LoadBar` with cargo riding through lighter than cargo loaded at the leg's start, weight on board and "free" in good, Empty in warn, the first weight problem in danger; flown legs at 60%). The picked leg has an accent border. Below, two columns: the **route** card (`TripRouteMap`: flown legs solid ink, the picked leg solid accent, the rest dashed; **Add stop** opens an ICAO field and an "After" select of the stops still ahead) and, on the right, **On board leg N** (each contract with what it does on the leg and Remove; a deadhead says so), a warn card for contracts not on the route in order, and **Add contracts**: a `SegmentedControl` (Rides leg N, Along the trip with 10 / 25 / 50 nm remembered on the device as `bd-trip-radius`, Search an airport), then rows: title, route with distance and a bearing arrow (from where the cargo is), load, legs it rides or "a new leg", time left (warn under 24 h), any stops it adds with the extra distance, a fit word (good **Fits**, warn **No room**, danger **Too heavy**; fitting first), pay in good and an outline **Add**. Clicking a row's details previews it on the route map as a ghost (faint dashed accent line, rings for airports not on the route) and tints the row; clicking again clears it. The search is a deferred prop; when the airports it searches from (the stops ahead, or the airport searched for) are low on contracts, the page asks for more (`trips.top-up`) and the results reload. A sticky footer: contracts, average load, pay, **Delete trip** (danger ghost, confirmed) and **Review trip** (accent).
-- **Review** (`Trips/Show`): the name (rename inline) and route; a table per leg: route and distance, load bar with weight and share, minimum fuel and what to buy, time, paid on landing (good), and checks (danger for weight problems or beyond range, warn for a stop without enough fuel or an empty leg, otherwise a good "Weight and fuel ok"; flown legs say so); a total row. A note that legs are flown one at a time and fuel is planned at the minimum. On the right: **Trip summary** (pay, estimated fuel to buy; whether a fleet trip ends at a base, the soonest deadline, empty legs; no profit or fleet share), **Next up · Leg N** in a navy card with **Dispatch leg N** (accent) when the pilot is at its start, otherwise where to get to, and **Delete trip** (danger ghost, confirmed; the contracts stay taken).
 
 ## Logbook
 
@@ -297,6 +288,13 @@ Rules:
 - Action cards: a 36px icon tile in a soft status tint, a bold title, a one-line muted description, and a slight lift on hover.
 - Status colours: good = fits or paid, warn = spare capacity or rental, info = fleet, accent tint = owned, danger = overweight or expired.
 - Load bars (`LoadBar`): one coloured block per part, with a hatched pattern (`bg-hatch`) for empty space, and a danger ring when over the limit.
+- Fit words, next to a load: good **Fits**, warn **No room**, danger **Too heavy**.
+- Direction: distance, then a small up-arrow rotated to the bearing, then the bearing in mono (`72 nm ↗ 045°`).
+- Multi-step flows: a `Stepper` beside the page title (16px bold, on its left), with no separate H1. The current step is accent, done steps get an info check, and any step that links gets a sunken tint and underline on hover.
+- Step footers: a sticky bar along the bottom with the step's running totals on the left and its primary action on the right, secondary actions just before it.
+- Row actions: a list row's secondary actions go in a ⋯ menu (ghost icon button) at the end of the row; destructive items in danger. The whole row, menu included, tints on hover.
+- Destructive actions: a danger ghost button, confirmed in an `AlertDialog` that says what is kept.
+- A long list beside a taller card fills that card's height and scrolls inside, so the page around it stays put.
 
 ## Sizing
 

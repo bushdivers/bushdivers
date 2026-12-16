@@ -88,4 +88,4 @@ We're on Inertia 3. Reach for its built-in features where they fit, rather than 
 - The old React/Chakra files stay in `resources/js` for reference until their Vue replacement exists, then they are deleted in the same change.
 - Keep Inertia page names and controller props stable. If a redesign needs different data, propose the backend change first.
 - Backend follow-up for the airport (Find contracts) redesign: `ShowAirportController` generates and stores contracts when the page is opened with 20 or fewer. Move that out of the page load (e.g. a scheduled job or an explicit action) so the page is safe to prefetch.
-- Trips are built: a plan of stops and taken contracts for one aircraft, flown leg by leg through Dispatch (`?trip=ID`). See `DESIGN.md` → Plan a trip.
+- Trips are built: a plan of stops and taken contracts for one aircraft, flown leg by leg through Dispatch (`?trip=ID`).
