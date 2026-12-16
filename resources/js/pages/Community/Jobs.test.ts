@@ -1,4 +1,8 @@
-import type { Ferry, Mission } from '@/components/community/community'
+import type {
+  Ferry,
+  Mission,
+  MissionAirport,
+} from '@/components/community/community'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { type Slots, h } from 'vue'
@@ -24,14 +28,35 @@ vi.mock('@/components/community/MissionRouteMap.vue', () => ({
   default: { render: () => null },
 }))
 
-const ap = (icao: string) => ({ icao, name: `${icao} strip`, lat: 0, lon: 0 })
+const ap = (icao: string): MissionAirport => ({
+  id: 1,
+  identifier: icao,
+  icao,
+  name: `${icao} strip`,
+  country: 'PG',
+  flag: null,
+  lat: 0,
+  lon: 0,
+  altitude: 5000,
+  size: 2,
+  is_hub: false,
+  is_thirdparty: false,
+  sim_type: null,
+  longest_runway_length: 1800,
+  longest_runway_width: 60,
+  longest_runway_surface: 'G',
+  avgas_price: null,
+  avgas_qty: null,
+  jetfuel_price: null,
+  jetfuel_qty: null,
+})
 
 const mission: Mission = {
   id: 1,
   name: 'Supply AYMR',
   description: '<p>Hello</p><script>alert(1)</script>',
   allowPrivate: false,
-  hub: { ...ap('AYMR'), country: 'PG', flag: null },
+  hub: ap('AYMR'),
 }
 
 const ferry = (over: Partial<Ferry>): Ferry => ({

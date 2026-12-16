@@ -84,6 +84,8 @@ class ShowCommunityTest extends TestCase
                 ->has('jobs', 2)
                 ->where('jobs.0.from.icao', 'AYPY')
                 ->where('jobs.0.to.icao', 'AYMH')
+                ->where('jobs.0.to.identifier', 'AYMH')
+                ->has('jobs.0.to.longest_runway_length')
                 ->where('jobs.0.kind', 'cargo')
                 ->where('jobs.0.qty', 1000)
                 ->where('jobs.0.remaining', 400)

@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify'
 import { computed, ref } from 'vue'
 
 import SectionalChart from '@/components/SectionalChart.vue'
+import AirportLink from '@/components/airport/AirportLink.vue'
 import MissionProgressCard from '@/components/community/MissionProgressCard.vue'
 import MissionRouteMap from '@/components/community/MissionRouteMap.vue'
 import {
@@ -103,8 +104,7 @@ const link =
           <p class="mt-1 font-semibold">{{ lastMission.name }}</p>
           <p class="mt-0.5 text-xs text-foreground-2">
             <template v-if="lastMission.hub"
-              >Opened the
-              <span class="font-mono">{{ lastMission.hub.icao }}</span> hub ·
+              >Opened the <AirportLink :airport="lastMission.hub" /> hub ·
             </template>
             <span class="font-mono">{{ count(lastMission.jobs) }}</span>
             jobs ·
@@ -125,9 +125,8 @@ const link =
     <header>
       <p :class="eyebrow">
         <template v-if="mission.hub"
-          >Hub mission ·
-          <span class="font-mono">{{ mission.hub.icao }}</span></template
-        >
+          >Hub mission · <AirportLink :airport="mission.hub"
+        /></template>
         <template v-else>Community mission</template>
       </p>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -250,8 +249,15 @@ const link =
                   <tr v-for="j in jobs" :key="j.id">
                     <td :class="td">
                       <span class="font-mono font-semibold whitespace-nowrap"
-                        >{{ j.from?.icao ?? '?' }} →
-                        {{ j.to?.icao ?? '?' }}</span
+                        ><AirportLink
+                          v-if="j.from"
+                          :airport="j.from"
+                        /><template v-else>?</template>
+                        →
+                        <AirportLink v-if="j.to" :airport="j.to" /><template
+                          v-else
+                          >?</template
+                        ></span
                       >
                       <span
                         class="block truncate text-xs text-muted-foreground"
@@ -349,7 +355,7 @@ const link =
                     </td>
                     <td :class="td">
                       <template v-if="f.location">
-                        <span class="font-mono">{{ f.location.icao }}</span>
+                        <AirportLink :airport="f.location" />
                         <span
                           class="block truncate text-xs text-muted-foreground"
                           >{{ f.location.name }}</span

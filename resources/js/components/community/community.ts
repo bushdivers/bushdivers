@@ -1,8 +1,9 @@
 /** Types and helpers for the Community jobs page. */
+import type { AirportInfo } from '@/components/airport/airport'
 
-export interface MissionAirport {
+/** The full airport, for its hover card, plus the `icao` the map reads. */
+export type MissionAirport = AirportInfo & {
   icao: string
-  name: string
   lat: number
   lon: number
 }
@@ -13,7 +14,7 @@ export interface Mission {
   /** HTML from the admin editor; sanitise before showing. */
   description: string | null
   allowPrivate: boolean
-  hub: (MissionAirport & { country: string | null; flag: string | null }) | null
+  hub: MissionAirport | null
 }
 
 export interface MissionJob {

@@ -42,11 +42,7 @@ class DescribeMission
                 'name' => $mission->name,
                 'description' => $mission->description,
                 'allowPrivate' => (bool) $mission->allow_private,
-                'hub' => $hub ? [
-                    ...$this->airport($hub),
-                    'country' => $hub->country,
-                    'flag' => $hub->flag,
-                ] : null,
+                'hub' => $hub ? $this->airport($hub) : null,
             ],
             'jobs' => $jobs->map(fn (CommunityJobContract $j) => [
                 'id' => $j->id,
@@ -171,14 +167,13 @@ class DescribeMission
             ->all();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The full airport, for its hover card, plus the `icao` the map reads.
+     *
+     * @return array<string, mixed>
+     */
     protected function airport(Airport $a): array
     {
-        return [
-            'icao' => $a->identifier,
-            'name' => $a->name,
-            'lat' => (float) $a->lat,
-            'lon' => (float) $a->lon,
-        ];
+        return [...$a->info(), 'icao' => $a->identifier];
     }
 }
