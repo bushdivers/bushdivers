@@ -278,7 +278,7 @@ const eyebrow =
     </p>
 
     <div
-      class="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+      class="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-stretch"
     >
       <!-- Map and stops -->
       <section
@@ -356,219 +356,225 @@ const eyebrow =
         </div>
       </section>
 
-      <div class="space-y-4">
-        <!-- Contracts off the route -->
-        <section
-          v-if="offRoute.length"
-          class="rounded-2xl border border-warn/40 bg-warn-soft p-4 text-sm"
-          aria-labelledby="off-route-title"
-        >
-          <h2
-            id="off-route-title"
-            class="flex items-center gap-2 font-semibold text-warn"
+      <!-- On wide screens this column is as tall as the route card, and the
+           search results scroll in what's left of it. -->
+      <div class="lg:relative">
+        <div class="flex flex-col gap-4 lg:absolute lg:inset-0">
+          <!-- Contracts off the route -->
+          <section
+            v-if="offRoute.length"
+            class="shrink-0 rounded-2xl border border-warn/40 bg-warn-soft p-4 text-sm"
+            aria-labelledby="off-route-title"
           >
-            <AlertTriangle class="size-4" aria-hidden="true" />
-            Not on the route in order
-          </h2>
-          <ul class="mt-2 space-y-1">
-            <li
-              v-for="c in offRoute"
-              :key="c.id"
-              class="flex items-center justify-between gap-2"
+            <h2
+              id="off-route-title"
+              class="flex items-center gap-2 font-semibold text-warn"
             >
-              <span>
-                {{ contractTitle(c) }}
-                <span class="font-mono text-xs"
-                  >{{ c.current_airport.identifier }}→{{
-                    c.arr_airport.identifier
-                  }}</span
-                >
-              </span>
-              <Button
-                size="xs"
-                variant="ghost"
-                :disabled="busyId === c.id"
-                @click="remove(c)"
-                >Remove</Button
-              >
-            </li>
-          </ul>
-        </section>
-
-        <!-- On board the picked leg -->
-        <section
-          v-if="picked"
-          aria-labelledby="on-board-title"
-          class="rounded-2xl border bg-card shadow-card"
-        >
-          <div class="flex items-baseline justify-between gap-2 px-4 pt-4">
-            <h2 id="on-board-title" class="text-sm font-bold">
-              On board leg {{ picked.leg.index + 1 }}
-              <span class="ml-1 font-mono font-normal text-foreground-2"
-                >{{ picked.from.identifier }} → {{ picked.to.identifier }}</span
-              >
+              <AlertTriangle class="size-4" aria-hidden="true" />
+              Not on the route in order
             </h2>
-            <span class="font-mono text-xs text-foreground-2"
-              >{{ lb(picked.load.weight) }}
-              <template v-if="variant"
-                >· {{ lb(picked.freeWeight) }} free</template
-              ></span
-            >
-          </div>
-          <p
-            v-if="onLeg.length === 0"
-            class="px-4 py-3 text-sm text-muted-foreground"
-          >
-            Nothing on board yet: this leg is a deadhead.
-          </p>
-          <ul v-else class="mt-2 divide-y">
-            <li
-              v-for="c in onLeg"
-              :key="c.id"
-              class="flex items-center gap-3 px-4 py-2.5"
-            >
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium">
+            <ul class="mt-2 space-y-1">
+              <li
+                v-for="c in offRoute"
+                :key="c.id"
+                class="flex items-center justify-between gap-2"
+              >
+                <span>
                   {{ contractTitle(c) }}
-                </p>
-                <p class="font-mono text-xs text-foreground-2">
-                  {{ c.current_airport.identifier }}→{{
-                    c.arr_airport.identifier
-                  }}
-                  · {{ loadText(c) }} · {{ legRole(c) }}
-                </p>
-              </div>
-              <span class="font-mono text-sm text-good">{{
-                money(c.contract_value)
-              }}</span>
-              <Button
-                size="xs"
-                variant="ghost"
-                :disabled="busyId === c.id || picked.flown"
-                :aria-label="`Remove ${contractTitle(c)} from the trip`"
-                @click="remove(c)"
-                >Remove</Button
-              >
-            </li>
-          </ul>
-          <p
-            v-for="problem in picked.problems"
-            :key="problem"
-            class="border-t px-4 py-2 text-xs font-medium text-danger"
+                  <span class="font-mono text-xs"
+                    >{{ c.current_airport.identifier }}→{{
+                      c.arr_airport.identifier
+                    }}</span
+                  >
+                </span>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  :disabled="busyId === c.id"
+                  @click="remove(c)"
+                  >Remove</Button
+                >
+              </li>
+            </ul>
+          </section>
+
+          <!-- On board the picked leg -->
+          <section
+            v-if="picked"
+            aria-labelledby="on-board-title"
+            class="shrink-0 rounded-2xl border bg-card shadow-card"
           >
-            {{ problem }}
-          </p>
-        </section>
-
-        <!-- Search -->
-        <section
-          aria-labelledby="search-title"
-          class="rounded-2xl border bg-card shadow-card"
-        >
-          <div class="space-y-3 px-4 pt-4">
-            <h2 id="search-title" class="text-sm font-bold">
-              Add contracts
-              <span
-                v-if="picked && scope === 'leg'"
-                class="ml-1 font-mono font-normal text-foreground-2"
-                >{{ picked.from.identifier }} → {{ picked.to.identifier }}</span
+            <div class="flex items-baseline justify-between gap-2 px-4 pt-4">
+              <h2 id="on-board-title" class="text-sm font-bold">
+                On board leg {{ picked.leg.index + 1 }}
+                <span class="ml-1 font-mono font-normal text-foreground-2"
+                  >{{ picked.from.identifier }} →
+                  {{ picked.to.identifier }}</span
+                >
+              </h2>
+              <span class="font-mono text-xs text-foreground-2"
+                >{{ lb(picked.load.weight) }}
+                <template v-if="variant"
+                  >· {{ lb(picked.freeWeight) }} free</template
+                ></span
               >
-            </h2>
-            <div class="flex flex-wrap items-center gap-2">
-              <SegmentedControl
-                v-model="scope"
-                label="Where to look"
-                :options="scopes"
-              />
-              <SegmentedControl
-                v-if="scope === 'trip'"
-                v-model="radiusChoice"
-                label="Distance from the route"
-                :options="
-                  radii.map((r) => ({ value: String(r), label: `${r} nm` }))
-                "
-              />
             </div>
-            <form
-              v-if="scope === 'anywhere'"
-              class="flex gap-2"
-              role="search"
-              @submit.prevent="reload"
+            <p
+              v-if="onLeg.length === 0"
+              class="px-4 py-3 text-sm text-muted-foreground"
             >
-              <label for="search-icao" class="sr-only">Airport ICAO</label>
-              <Input
-                id="search-icao"
-                v-model="icao"
-                class="font-mono uppercase"
-                placeholder="Leaving from or going to (ICAO)"
-                autocomplete="off"
-              />
-              <Button type="submit" variant="outline">
-                <Search aria-hidden="true" /> Search
-              </Button>
-            </form>
-          </div>
+              Nothing on board yet: this leg is a deadhead.
+            </p>
+            <ul v-else class="mt-2 divide-y">
+              <li
+                v-for="c in onLeg"
+                :key="c.id"
+                class="flex items-center gap-3 px-4 py-2.5"
+              >
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium">
+                    {{ contractTitle(c) }}
+                  </p>
+                  <p class="font-mono text-xs text-foreground-2">
+                    {{ c.current_airport.identifier }}→{{
+                      c.arr_airport.identifier
+                    }}
+                    · {{ loadText(c) }} · {{ legRole(c) }}
+                  </p>
+                </div>
+                <span class="font-mono text-sm text-good">{{
+                  money(c.contract_value)
+                }}</span>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  :disabled="busyId === c.id || picked.flown"
+                  :aria-label="`Remove ${contractTitle(c)} from the trip`"
+                  @click="remove(c)"
+                  >Remove</Button
+                >
+              </li>
+            </ul>
+            <p
+              v-for="problem in picked.problems"
+              :key="problem"
+              class="border-t px-4 py-2 text-xs font-medium text-danger"
+            >
+              {{ problem }}
+            </p>
+          </section>
 
-          <Deferred data="candidates">
-            <template #fallback>
-              <div class="space-y-2 p-4" aria-label="Loading contracts">
-                <div
-                  v-for="n in 4"
-                  :key="n"
-                  class="h-12 animate-pulse rounded-xl bg-sunken"
+          <!-- Search -->
+          <section
+            aria-labelledby="search-title"
+            class="flex min-h-0 flex-1 flex-col rounded-2xl border bg-card shadow-card"
+          >
+            <div class="space-y-3 px-4 pt-4">
+              <h2 id="search-title" class="text-sm font-bold">
+                Add contracts
+                <span
+                  v-if="picked && scope === 'leg'"
+                  class="ml-1 font-mono font-normal text-foreground-2"
+                  >{{ picked.from.identifier }} →
+                  {{ picked.to.identifier }}</span
+                >
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <SegmentedControl
+                  v-model="scope"
+                  label="Where to look"
+                  :options="scopes"
+                />
+                <SegmentedControl
+                  v-if="scope === 'trip'"
+                  v-model="radiusChoice"
+                  label="Distance from the route"
+                  :options="
+                    radii.map((r) => ({ value: String(r), label: `${r} nm` }))
+                  "
                 />
               </div>
-            </template>
-            <!-- Scrolls on its own so the route and footer stay in view. -->
-            <ul
-              v-if="found.length"
-              class="mt-3 max-h-[calc(100dvh-29rem)] min-h-60 divide-y overflow-y-auto overscroll-contain rounded-b-xl border-t focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              tabindex="0"
-              aria-label="Contracts found"
-            >
-              <CandidateRow
-                v-for="{ c, fit } in found"
-                :key="c.contract.id"
-                :candidate="c"
-                :fit="fit"
-                :busy="busyId === c.contract.id"
-                :now="now"
-                @add="add(c)"
-              />
-            </ul>
-            <p v-else class="px-4 py-4 text-sm text-muted-foreground">
-              <template v-if="scope === 'anywhere' && !search.icao"
-                >Enter an airport to see contracts leaving from or going to
-                it.</template
+              <form
+                v-if="scope === 'anywhere'"
+                class="flex gap-2"
+                role="search"
+                @submit.prevent="reload"
               >
-              <template
-                v-else-if="scope === 'anywhere' && !search.airport_found"
-                >There's no airport
-                <span class="font-mono">{{ search.icao }}</span>.</template
+                <label for="search-icao" class="sr-only">Airport ICAO</label>
+                <Input
+                  id="search-icao"
+                  v-model="icao"
+                  class="font-mono uppercase"
+                  placeholder="Leaving from or going to (ICAO)"
+                  autocomplete="off"
+                />
+                <Button type="submit" variant="outline">
+                  <Search aria-hidden="true" /> Search
+                </Button>
+              </form>
+            </div>
+
+            <Deferred data="candidates">
+              <template #fallback>
+                <div class="space-y-2 p-4" aria-label="Loading contracts">
+                  <div
+                    v-for="n in 4"
+                    :key="n"
+                    class="h-12 animate-pulse rounded-xl bg-sunken"
+                  />
+                </div>
+              </template>
+              <!-- Scrolls on its own so the route and footer stay in view. -->
+              <ul
+                v-if="found.length"
+                class="mt-3 max-h-[70vh] min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain rounded-b-xl border-t focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:max-h-none"
+                tabindex="0"
+                aria-label="Contracts found"
               >
-              <template v-else-if="generating && scope !== 'anywhere'"
-                >Finding work along the trip…</template
-              >
-              <template v-else-if="scope === 'anywhere' && generating"
-                >Finding work at
-                <span class="font-mono">{{ search.icao }}</span>…</template
-              >
-              <template v-else-if="scope === 'anywhere'"
-                >No contracts leave from or go to
-                <span class="font-mono">{{ search.icao }}</span> right
-                now.</template
-              >
-              <template v-else-if="scope === 'leg'"
-                >Nothing rides this leg on the route as it is. Try Along the
-                trip, or search an airport.</template
-              >
-              <template v-else
-                >No contracts found. Try a wider distance, or search an
-                airport.</template
-              >
-            </p>
-          </Deferred>
-        </section>
+                <CandidateRow
+                  v-for="{ c, fit } in found"
+                  :key="c.contract.id"
+                  :candidate="c"
+                  :fit="fit"
+                  :busy="busyId === c.contract.id"
+                  :now="now"
+                  @add="add(c)"
+                />
+              </ul>
+              <p v-else class="px-4 py-4 text-sm text-muted-foreground">
+                <template v-if="scope === 'anywhere' && !search.icao"
+                  >Enter an airport to see contracts leaving from or going to
+                  it.</template
+                >
+                <template
+                  v-else-if="scope === 'anywhere' && !search.airport_found"
+                  >There's no airport
+                  <span class="font-mono">{{ search.icao }}</span>.</template
+                >
+                <template v-else-if="generating && scope !== 'anywhere'"
+                  >Finding work along the trip…</template
+                >
+                <template v-else-if="scope === 'anywhere' && generating"
+                  >Finding work at
+                  <span class="font-mono">{{ search.icao }}</span>…</template
+                >
+                <template v-else-if="scope === 'anywhere'"
+                  >No contracts leave from or go to
+                  <span class="font-mono">{{ search.icao }}</span> right
+                  now.</template
+                >
+                <template v-else-if="scope === 'leg'"
+                  >Nothing rides this leg on the route as it is. Try Along the
+                  trip, or search an airport.</template
+                >
+                <template v-else
+                  >No contracts found. Try a wider distance, or search an
+                  airport.</template
+                >
+              </p>
+            </Deferred>
+          </section>
+        </div>
       </div>
     </div>
 
