@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { Deferred, useForm, usePage } from '@inertiajs/vue3'
-import { Anchor, Star } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
 import FormField from '@/components/forms/FormField.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ft } from '@/lib/format'
 import { rename } from '@/routes/airport'
 
 import {
   type AirportInfo,
   type Metar,
   categoryBadge,
-  isWater,
-  runwaySurface,
-  simTypeNames,
+  runwayLine,
 } from './airport'
+import AirportTags from './AirportTags.vue'
 import FuelOffers from './FuelOffers.vue'
 import MetarSummary from './MetarSummary.vue'
 
@@ -39,17 +36,7 @@ function submitRename() {
   form.post(rename.url(), { onSuccess: () => (renaming.value = false) })
 }
 
-const runway = computed(() => {
-  const a = props.airport
-  const parts = []
-  if (a.longest_runway_length) {
-    parts.push(
-      `${runwaySurface(a.longest_runway_surface)} ${ft(a.longest_runway_length)}`
-    )
-  }
-  if (a.altitude !== null) parts.push(`elev ${ft(a.altitude)}`)
-  return parts.join(' · ')
-})
+const runway = computed(() => runwayLine(props.airport))
 </script>
 
 <template>
@@ -82,30 +69,7 @@ const runway = computed(() => {
         {{ runway }}
       </p>
 
-      <ul class="mt-2 flex flex-wrap gap-1.5" aria-label="Airport tags">
-        <li v-if="airport.is_hub">
-          <Badge class="border-transparent bg-primary-soft text-primary-text">
-            <Star class="size-3 fill-current" aria-hidden="true" />
-            Hub
-          </Badge>
-        </li>
-        <li v-if="isWater(airport)">
-          <Badge class="border-transparent bg-info-soft text-info">
-            <Anchor class="size-3" aria-hidden="true" />
-            Water
-          </Badge>
-        </li>
-        <li v-if="airport.is_thirdparty">
-          <Badge class="border-transparent bg-sunken text-foreground-2">
-            Third-party
-          </Badge>
-        </li>
-        <li v-for="sim in airport.sim_type ?? []" :key="sim">
-          <Badge class="border-transparent bg-sunken text-foreground-2">
-            {{ simTypeNames[sim] ?? sim.toUpperCase() }}
-          </Badge>
-        </li>
-      </ul>
+      <AirportTags :airport="airport" class="mt-2" />
     </header>
 
     <Deferred data="metar">

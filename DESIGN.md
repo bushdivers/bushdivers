@@ -60,6 +60,7 @@ The design system: principles, layout, components, patterns and tokens that ever
 
 **Figures**
 
+- Airports: an ICAO code in mono accent that links to the airport's page (`AirportLink`). Hovering or focusing it shows a card with the airport's name, country, runway, tags and fuel. Use it wherever the airport's record is loaded; a code without its record stays plain mono text.
 - Routes: `FROM → TO` in mono. A hero route is 32px mono (24px in a card). The route line (`82 nm · 127° · 0:16 h`) is solid accent once both ends are known, dashed `--border-strong` before.
 - Direction: distance, a small up-arrow rotated to the bearing, then the bearing in mono (`72 nm ↗ 045°`).
 - Money: pay and income in good, costs in danger; ledgers to the cent with a + on income; estimates get a `~`.

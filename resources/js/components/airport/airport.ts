@@ -2,12 +2,15 @@
  * Airport data as the airport page receives it, and the small helpers that
  * turn it into text. Decimal columns arrive as strings.
  */
+import { ft } from '@/lib/format'
 
 export interface AirportInfo {
   id: number
   identifier: string
   name: string
   country: string | null
+  /** URL of the country's flag image. */
+  flag?: string | null
   lat: number | string
   lon: number | string
   altitude: number | null
@@ -73,6 +76,18 @@ const SURFACES: Record<string, string> = {
 
 export function runwaySurface(code: string | null | undefined): string {
   return (code && SURFACES[code]) || 'Unknown surface'
+}
+
+/** Longest runway and elevation, as `Grass 1,800 ft · elev 5,000 ft`. */
+export function runwayLine(airport: AirportInfo): string {
+  const parts = []
+  if (airport.longest_runway_length) {
+    parts.push(
+      `${runwaySurface(airport.longest_runway_surface)} ${ft(airport.longest_runway_length)}`
+    )
+  }
+  if (airport.altitude !== null) parts.push(`elev ${ft(airport.altitude)}`)
+  return parts.join(' · ')
 }
 
 export function isWater(airport: AirportInfo): boolean {
