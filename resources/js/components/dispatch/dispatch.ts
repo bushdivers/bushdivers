@@ -46,6 +46,8 @@ export interface Variant {
   mtow: number
   /** Used as the empty weight. */
   zfw: number
+  /** Nautical miles. */
+  range?: number
   sim_type: string[] | null
 }
 

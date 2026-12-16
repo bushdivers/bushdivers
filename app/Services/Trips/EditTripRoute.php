@@ -81,8 +81,11 @@ class EditTripRoute
         if ($inTrip !== null) {
             return (int) $inTrip === $trip->id ? null : 'That contract is already in another trip';
         }
-        if ($contract->is_completed || $contract->expires_at < now()) {
+        if ($contract->is_completed) {
             return 'That contract is no longer available';
+        }
+        if ($contract->expires_at < now()) {
+            return 'That contract has expired';
         }
         if ((int) $contract->user_id !== $user->id && !$contract->is_available) {
             return 'Another pilot has just taken this contract';

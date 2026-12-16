@@ -192,6 +192,7 @@ class FindTripContracts
         $mine = Contract::with($with)
             ->where('user_id', $user->id)
             ->where('is_completed', false)
+            ->where('expires_at', '>=', now())
             ->whereNull('active_pirep')
             ->whereNotIn('id', fn ($q) => $q->select('contract_id')->from('contract_trip'))
             ->tap($where)

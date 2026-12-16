@@ -66,6 +66,7 @@ class FindTripContractsTest extends TripTestCase
         $trip = $this->trip(['A', 'B']);
         $mine = $this->contract('A', 'B', ['is_available' => false, 'user_id' => $this->user->id]);
         $planned = $this->contract('A', 'B', ['is_available' => false, 'user_id' => $this->user->id]);
+        $this->contract('A', 'B', ['is_available' => false, 'user_id' => $this->user->id, 'expires_at' => now()->subHour()]);
         $this->trip()->contracts()->attach($planned);
 
         $this->assertSame([$mine->id], $this->found(['scope' => 'leg', 'leg' => 0], $trip));

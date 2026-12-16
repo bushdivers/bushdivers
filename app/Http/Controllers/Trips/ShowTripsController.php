@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Trips;
 
 use App\Http\Controllers\Controller;
-use App\Models\Enums\TripStatus;
 use App\Models\Trip;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -30,9 +29,6 @@ class ShowTripsController extends Controller
                 'updated_at' => $t->updated_at,
             ]);
 
-        return Inertia::render('Trips/Index', [
-            'trips' => $trips,
-            'hasActive' => $trips->contains('status', TripStatus::ACTIVE),
-        ]);
+        return Inertia::render('Trips/Index', ['trips' => $trips]);
     }
 }
