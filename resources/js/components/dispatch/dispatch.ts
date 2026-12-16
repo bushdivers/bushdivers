@@ -364,6 +364,8 @@ export type Step = 'aircraft' | 'destination' | 'cargo' | 'fuel' | 'weight'
 export interface Check {
   step: Step
   label: string
+  /** Shown after the label in mono: the aircraft's registration. */
+  detail?: string
   done: boolean
   /** Why it isn't done, when there is something to fix. */
   problem?: string
@@ -415,6 +417,7 @@ export function checklist(s: DispatchState): Check[] {
     {
       step: 'aircraft',
       label: 'Aircraft',
+      detail: s.aircraft?.registration,
       done: Boolean(s.aircraft) && !aircraftProblem,
       problem: aircraftProblem,
     },

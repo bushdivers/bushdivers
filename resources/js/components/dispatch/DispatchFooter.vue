@@ -59,6 +59,11 @@ const problem = computed(() => props.checks.find((c) => c.problem))
           <span :class="check.done ? '' : 'text-muted-foreground'">
             {{ check.label }}
           </span>
+          <span
+            v-if="check.detail"
+            class="font-mono text-xs font-normal text-foreground-2"
+            >{{ check.detail }}</span
+          >
           <span class="sr-only">{{
             check.done ? 'done' : (check.problem ?? 'to do')
           }}</span>

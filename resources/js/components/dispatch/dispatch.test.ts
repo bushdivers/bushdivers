@@ -258,6 +258,13 @@ describe('checklist', () => {
     expect(failing(state())).toEqual([])
   })
 
+  it('names the aircraft once one is picked', () => {
+    expect(checklist(state())[0]?.detail).toBe(aircraft().registration)
+    expect(
+      checklist(state({ aircraft: null, variant: null }))[0]?.detail
+    ).toBeUndefined()
+  })
+
   it('needs cargo or fly empty', () => {
     expect(failing(state({ cargo: [] }))).toEqual(['cargo'])
     expect(failing(state({ cargo: [], flyEmpty: true }))).toEqual([])

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Ship, Wrench } from '@lucide/vue'
+import { nextTick, onMounted, useTemplateRef, watch } from 'vue'
 
 import { simTypeNames } from '@/components/airport/airport'
 import { Badge } from '@/components/ui/badge'
@@ -67,6 +68,25 @@ const capacity = (ac: DispatchAircraft) => {
     : null
 }
 
+// A picked aircraft (filled in from a trip leg, say) may sit further down
+// the list: scroll the list, not the page, until its card is in view.
+const list = useTemplateRef<HTMLElement>('list')
+async function revealSelected() {
+  await nextTick()
+  const box = list.value
+  if (!box || !selected.value) return
+  const card = box.querySelector<HTMLElement>(
+    `[data-aircraft="${key(selected.value)}"]`
+  )
+  if (!card || box.scrollHeight <= box.clientHeight) return
+  const view = box.getBoundingClientRect()
+  const at = card.getBoundingClientRect()
+  if (at.top < view.top) box.scrollTop -= view.top - at.top + 4
+  else if (at.bottom > view.bottom) box.scrollTop += at.bottom - view.bottom + 4
+}
+onMounted(revealSelected)
+watch(() => selected.value && key(selected.value), revealSelected)
+
 function pickVariant(id: unknown) {
   variant.value =
     selected.value?.fleet.variants.find((v) => v.id === id) ?? null
@@ -87,6 +107,7 @@ function pickVariant(id: unknown) {
 
     <!-- The 4px inset keeps focus rings and shadows from being clipped. -->
     <div
+      ref="list"
       class="space-y-2 columns:-m-1 columns:min-h-0 columns:overflow-y-auto columns:p-1"
     >
       <p
@@ -100,6 +121,7 @@ function pickVariant(id: unknown) {
       <div
         v-for="ac in props.aircraft"
         :key="key(ac)"
+        :data-aircraft="key(ac)"
         :class="[
           'relative rounded-2xl border bg-card shadow-card transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
           selected && key(selected) === key(ac)

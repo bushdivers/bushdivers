@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   Head,
-  Link,
   setLayoutProps,
   useForm,
   useHttp,
@@ -38,7 +37,6 @@ import {
 import { bearing } from '@/lib/geo'
 import { search as airportSearch } from '@/routes/airport'
 import { create as createDispatch } from '@/routes/dispatch'
-import { show as showTrip } from '@/routes/trips'
 
 const props = defineProps<{
   cargo: { cargoAtAirport: DispatchContract[] }
@@ -325,19 +323,6 @@ if (props.tripLeg) {
   <Head title="Dispatch" />
 
   <div class="flex flex-col gap-4 columns:h-[calc(100dvh-4rem)]">
-    <p
-      v-if="tripLeg"
-      class="shrink-0 rounded-2xl border border-info/30 bg-info-soft px-4 py-2.5 text-sm"
-    >
-      Leg <span class="font-mono">{{ tripLeg.leg + 1 }}</span> of
-      <span class="font-mono">{{ tripLeg.legs }}</span> ·
-      <span class="font-semibold">{{ tripLeg.name }}</span>
-      <Link
-        :href="showTrip(tripLeg.trip_id)"
-        class="ml-2 font-semibold text-primary-text underline-offset-4 hover:underline"
-        >View trip</Link
-      >
-    </p>
     <RouteHeader
       v-model:flight-type="flightType"
       v-model:tour-id="tourId"
