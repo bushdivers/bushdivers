@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { useIntervalFn, useNow } from '@vueuse/core'
 import {
   AlertTriangle,
@@ -7,7 +7,6 @@ import {
   Check,
   Pencil,
   RefreshCw,
-  Trash2,
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
@@ -15,6 +14,7 @@ import { fuelName, sourceOf } from '@/components/dispatch/dispatch'
 import FormField from '@/components/forms/FormField.vue'
 import LoadBar from '@/components/LoadBar.vue'
 import Stepper from '@/components/Stepper.vue'
+import DeleteTripButton from '@/components/trips/DeleteTripButton.vue'
 import {
   type LegPlan,
   type Trip,
@@ -23,22 +23,11 @@ import {
   planningVariant,
   tripTotals,
 } from '@/components/trips/trip'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { gal, hhmm, lb, money, nm, timeLeft } from '@/lib/format'
 import { dispatch } from '@/routes'
-import { destroy, load, update } from '@/routes/trips'
+import { load, update } from '@/routes/trips'
 
 /**
  * Step 3 of planning a trip: every leg with its load, fuel, time, pay and
@@ -100,9 +89,6 @@ function rename() {
     preserveScroll: true,
     onSuccess: () => (renaming.value = false),
   })
-}
-function remove() {
-  router.delete(destroy.url(props.trip.id))
 }
 
 const th =
@@ -437,30 +423,7 @@ const eyebrow =
           </p>
         </section>
 
-        <AlertDialog>
-          <AlertDialogTrigger as-child>
-            <Button variant="ghost" class="w-full text-danger">
-              <Trash2 aria-hidden="true" /> Delete trip
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete {{ trip.name }}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                The plan goes; its contracts stay in My contracts, still yours
-                to fly. Legs already flown stay in your logbook.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep it</AlertDialogCancel>
-              <AlertDialogAction
-                class="bg-destructive text-white hover:bg-destructive/90"
-                @click="remove"
-                >Delete trip</AlertDialogAction
-              >
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <DeleteTripButton :trip="trip" class="w-full" />
       </div>
     </div>
   </div>

@@ -9,6 +9,7 @@ import FormField from '@/components/forms/FormField.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import Stepper from '@/components/Stepper.vue'
 import CandidateRow from '@/components/trips/CandidateRow.vue'
+import DeleteTripButton from '@/components/trips/DeleteTripButton.vue'
 import TripLegStrip from '@/components/trips/TripLegStrip.vue'
 import TripRouteMap from '@/components/trips/TripRouteMap.vue'
 import {
@@ -593,7 +594,8 @@ const eyebrow =
       <span class="font-mono text-sm font-semibold text-good">{{
         money(totals.pay)
       }}</span>
-      <Button as-child size="lg" class="ml-auto text-[15px]">
+      <DeleteTripButton :trip="trip" class="ml-auto" />
+      <Button as-child size="lg" class="text-[15px]">
         <Link :href="show(trip.id)">
           Review trip <ArrowRight aria-hidden="true" />
         </Link>
