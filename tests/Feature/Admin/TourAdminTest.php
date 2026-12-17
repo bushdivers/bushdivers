@@ -71,4 +71,41 @@ class TourAdminTest extends TestCase
             ->assertRedirect(route('admin.tours'));
         $this->assertModelMissing($tour);
     }
+
+    public function test_creates_a_tour_adds_checkpoints_in_order_and_publishes_it(): void
+    {
+        foreach (['AYMR', 'AYMN', 'AYMH'] as $icao) {
+            Airport::factory()->create(['identifier' => $icao]);
+        }
+
+        $this->actingAs($this->admin)
+            ->post('/admin/tours', ['title' => 'Highlands', 'description' => 'Up the valleys', 'start' => 'AYMR']);
+        $tour = Tour::where('title', 'Highlands')->firstOrFail();
+        $this->assertFalse((bool) $tour->is_published);
+
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMN', 'tour' => $tour->id]);
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/publish")
+            ->assertSessionHas('error', 'Tour requires at least 2 checkpoints');
+
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMH', 'tour' => $tour->id]);
+        $this->assertSame(['AYMN', 'AYMH'], TourCheckpoint::where('tour_id', $tour->id)->orderBy('section')
+            ->with('airport')->get()->pluck('airport.identifier')->all());
+
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/publish")
+            ->assertSessionHas('success', 'Tour has been published');
+        $this->assertTrue((bool) $tour->fresh()->is_published);
+    }
+
+    public function test_refuses_an_unknown_start_or_checkpoint_airport(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/admin/tours', ['title' => 'Nowhere', 'description' => 'x', 'start' => 'ZZZZ'])
+            ->assertSessionHas('error', 'Invalid starting airport identifier');
+        $this->assertSame(0, Tour::count());
+
+        $tour = Tour::factory()->create();
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'ZZZZ', 'tour' => $tour->id])
+            ->assertSessionHas('error', 'Invalid checkpoint airport identifier');
+        $this->assertSame(0, TourCheckpoint::count());
+    }
 }
