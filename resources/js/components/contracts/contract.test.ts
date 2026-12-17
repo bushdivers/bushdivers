@@ -11,6 +11,8 @@ import {
   contractTitle,
   defaultFilters,
   destinations,
+  fanOffsets,
+  groupAircraft,
   loadLb,
   loadText,
 } from './contract'
@@ -163,5 +165,34 @@ describe('contract helpers', () => {
       ['AYHG', 2],
       ['AYNC', 1],
     ])
+  })
+
+  it('stacks aircraft parked at the same airport', () => {
+    const ac = (registration: string, x: Partial<MapAircraft>) =>
+      ({ id: 1, registration, fleet: {}, ...x }) as MapAircraft
+    const groups = groupAircraft([
+      ac('P2-A', { location: AYHG, last_lat: '1.001', last_lon: '2' }),
+      ac('P2-B', { location: AYHG }),
+      ac('P2-C', { location: AYNC }),
+      ac('P2-D', { last_lat: '5', last_lon: '6' }),
+      ac('P2-E', {}),
+    ])
+    expect(
+      groups.map((g) => [g.aircraft.map((a) => a.registration), g.position])
+    ).toEqual([
+      [['P2-A', 'P2-B'], AYHG],
+      [['P2-C'], AYNC],
+      [['P2-D'], { lat: '5', lon: '6' }],
+    ])
+  })
+
+  it('fans a stack out in a ring from the top', () => {
+    expect(fanOffsets(1)).toEqual([[0, 0]])
+    const ring = fanOffsets(4)
+    expect(ring[0]).toEqual([0, -34])
+    expect(ring[1]).toEqual([34, 0])
+    // Big stacks get a wider ring so markers don't overlap.
+    const [, y] = fanOffsets(12)[0]
+    expect(-y).toBeGreaterThan(34)
   })
 })

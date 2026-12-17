@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Plane } from '@lucide/vue'
 import type { Feature, FeatureCollection } from 'geojson'
 import type {
   ExpressionSpecification,
@@ -9,7 +8,7 @@ import type {
   PaddingOptions,
 } from 'maplibre-gl'
 import { LngLatBounds, Marker } from 'maplibre-gl'
-import { h, onBeforeUnmount, render, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 
 import type { AirportInfo, FuelAirport } from '@/components/airport/airport'
 import BaseMap from '@/components/map/BaseMap.vue'
@@ -20,11 +19,13 @@ import { MAP_FONT_BOLD, token } from '@/lib/mapStyle'
 import {
   type Contract,
   type MapLayers,
+  type AircraftGroup,
   type MapAircraft,
   aircraftKind,
-  aircraftPosition,
   destinations,
+  groupAircraft,
 } from './contract'
+import MapAircraftStack from './MapAircraftStack.vue'
 
 /**
  * Find contracts on the map: the departure airport, a ring at each
@@ -410,33 +411,36 @@ function updateSources() {
 
 // --- Markers: aircraft and the picked route's label -----------------------
 
-const aircraftMarkers: Marker[] = []
-const kindColour = { fleet: '--info', owned: '--accent', rental: '--warn' }
+// Each aircraft (or stack) is a maplibre marker; Vue renders into it.
+interface AircraftMarker {
+  id: number
+  group: AircraftGroup
+  el: HTMLElement
+  marker: Marker
+}
+const aircraftMarkers = shallowRef<AircraftMarker[]>([])
+const openAircraft = ref<string | null>(null)
+let markerId = 0
 
 function syncAircraft() {
-  for (const marker of aircraftMarkers.splice(0)) marker.remove()
+  for (const { marker } of aircraftMarkers.value) marker.remove()
   const m = map.value
-  if (!m) return
-  for (const ac of props.aircraft) {
-    const kind = aircraftKind(ac, props.userId)
-    if (kind === 'fleet' ? !props.layers.fleet : !props.layers.myAircraft) {
-      continue
-    }
-    const position = aircraftPosition(ac)
-    if (!position) continue
-    const el = document.createElement('div')
-    const name = `${ac.registration}, ${ac.fleet.manufacturer} ${ac.fleet.name}${kind === 'rental' ? ' (rental)' : ''}`
-    el.title = name
-    el.setAttribute('role', 'img')
-    el.setAttribute('aria-label', name)
-    el.className =
-      'grid size-7 place-items-center rounded-full bg-surface shadow-card ring-1 ring-border'
-    el.style.color = `var(${kindColour[kind]})`
-    render(h(Plane, { class: 'size-3.5 fill-current -rotate-45' }), el)
-    aircraftMarkers.push(
-      new Marker({ element: el }).setLngLat(lngLat(position)).addTo(m)
-    )
+  if (!m) {
+    aircraftMarkers.value = []
+    return
   }
+  const shown = props.aircraft.filter((ac) =>
+    aircraftKind(ac, props.userId) === 'fleet'
+      ? props.layers.fleet
+      : props.layers.myAircraft
+  )
+  aircraftMarkers.value = groupAircraft(shown).map((group) => {
+    const el = document.createElement('div')
+    const marker = new Marker({ element: el })
+      .setLngLat(lngLat(group.position))
+      .addTo(m)
+    return { id: ++markerId, group, el, marker }
+  })
 }
 
 let routeLabel: Marker | null = null
@@ -499,6 +503,8 @@ function onReady(m: Map) {
   })
   m.on('mouseenter', 'fc-dests', () => (m.getCanvas().style.cursor = 'pointer'))
   m.on('mouseleave', 'fc-dests', () => (m.getCanvas().style.cursor = ''))
+  // A popover doesn't follow the map, so moving it closes the popover.
+  m.on('movestart', () => (openAircraft.value = null))
   syncAircraft()
 }
 
@@ -535,7 +541,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  for (const marker of aircraftMarkers) marker.remove()
+  for (const { marker } of aircraftMarkers.value) marker.remove()
   routeLabel?.remove()
 })
 </script>
@@ -547,4 +553,12 @@ onBeforeUnmount(() => {
     @ready="onReady"
     @styleload="addLayers"
   />
+  <Teleport v-for="a in aircraftMarkers" :key="a.id" :to="a.el">
+    <MapAircraftStack
+      v-model:open-key="openAircraft"
+      :group="a.group"
+      :user-id="userId"
+      @raise="a.el.style.zIndex = $event ? '1' : ''"
+    />
+  </Teleport>
 </template>

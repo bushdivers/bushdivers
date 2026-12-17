@@ -76,6 +76,7 @@ export const defaultFilters: ContractFilters = {
  * position).
  */
 export interface MapAircraft {
+  id: number
   registration: string
   owner_id?: number
   user_id?: number | null
@@ -83,7 +84,15 @@ export interface MapAircraft {
   last_lat?: number | string | null
   last_lon?: number | string | null
   location?: AirportInfo | null
-  fleet: { type: string; manufacturer: string; name: string }
+  fuel_onboard?: number | string | null
+  /** Airframe time; not sent for rentals. */
+  flight_time_mins?: number
+  fleet: {
+    type: string
+    manufacturer: string
+    name: string
+    image_url?: string | null
+  }
 }
 
 export type AircraftKind = 'fleet' | 'owned' | 'rental'
@@ -99,6 +108,53 @@ export function aircraftPosition(
 ): { lat: number | string; lon: number | string } | null {
   if (ac.last_lat && ac.last_lon) return { lat: ac.last_lat, lon: ac.last_lon }
   return ac.location ?? null
+}
+
+/** Aircraft drawn as one marker: those parked at the same airport. */
+export interface AircraftGroup {
+  key: string
+  position: { lat: number | string; lon: number | string }
+  aircraft: MapAircraft[]
+}
+
+/**
+ * Groups aircraft by the airport they're parked at, else by where they
+ * were last seen. A lone aircraft is drawn at its own position; a group at
+ * its airport.
+ */
+export function groupAircraft(aircraft: MapAircraft[]): AircraftGroup[] {
+  const groups = new Map<string, AircraftGroup>()
+  for (const ac of aircraft) {
+    const position = aircraftPosition(ac)
+    if (!position) continue
+    const key = ac.location
+      ? `apt:${ac.location.id}`
+      : `pos:${Number(position.lat).toFixed(3)},${Number(position.lon).toFixed(3)}`
+    const group = groups.get(key)
+    if (group) {
+      group.aircraft.push(ac)
+      if (ac.location) group.position = ac.location
+    } else {
+      groups.set(key, { key, position, aircraft: [ac] })
+    }
+  }
+  return [...groups.values()]
+}
+
+/**
+ * Pixel offsets fanning `n` markers out in a ring, starting at the top and
+ * going clockwise. The ring grows so `size`-pixel markers don't overlap.
+ */
+export function fanOffsets(n: number, size = 28): [number, number][] {
+  if (n < 2) return [[0, 0]]
+  const radius = Math.max(size + 6, ((size + 6) * n) / (2 * Math.PI))
+  return Array.from({ length: n }, (_, i) => {
+    const angle = (2 * Math.PI * i) / n - Math.PI / 2
+    return [
+      Math.round(radius * Math.cos(angle)),
+      Math.round(radius * Math.sin(angle)),
+    ]
+  })
 }
 
 /** What else the Find contracts map shows. */
