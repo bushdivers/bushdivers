@@ -134,6 +134,18 @@ class PirepsTest extends TestCase
         $this->assertSame(PirepState::ACCEPTED, (int) $pirep->fresh()->state);
     }
 
+    public function test_approving_leaves_a_pirep_that_is_not_in_review(): void
+    {
+        $pirep = $this->pirep();
+        $pirep->forceFill(['state' => PirepState::REJECTED])->save();
+
+        $this->actingAs($this->admin)->post('/pireps/approve', ['pirep_id' => $pirep->id])
+            ->assertSessionHas('error', 'Only a PIREP waiting for review can be approved');
+        $this->actingAs($this->admin)->post('/pireps/approve', ['pirep_id' => 'missing'])->assertNotFound();
+
+        $this->assertSame(PirepState::REJECTED, (int) $pirep->fresh()->state);
+    }
+
     public function test_only_admins_can_see_or_approve(): void
     {
         $pirep = $this->pirep(['submitted_at' => now()->subDays(40)]);

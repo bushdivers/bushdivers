@@ -15,7 +15,11 @@ class ApprovePirepController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $pirep = Pirep::find($request->pirep_id);
+        $pirep = Pirep::findOrFail($request->pirep_id);
+        if ((int) $pirep->state !== PirepState::REVIEW) {
+            return redirect()->back()->with(['error' => 'Only a PIREP waiting for review can be approved']);
+        }
+
         $pirep->state = PirepState::ACCEPTED;
         $pirep->save();
 
