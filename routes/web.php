@@ -46,7 +46,7 @@ Route::get('/error', \App\Http\Controllers\General\ShowWebErrorController::class
     ->name('error');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/logout', \App\Http\Controllers\Auth\LogoutUserController::class)
+    Route::post('/logout', \App\Http\Controllers\Auth\LogoutUserController::class)
         ->name('logout');
     Route::permanentRedirect('/finances', '/bushdivers-hq/finances');
 

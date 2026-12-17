@@ -61,7 +61,9 @@ const initials = computed(() =>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child class="cursor-pointer">
-        <Link :href="logout()"><LogOut aria-hidden="true" /> Sign out</Link>
+        <Link :href="logout()" as="button" class="w-full"
+          ><LogOut aria-hidden="true" /> Sign out</Link
+        >
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
