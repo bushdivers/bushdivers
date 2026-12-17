@@ -80,7 +80,8 @@ class PurchaseAircraft
 
     /**
      * Takes the money, checking the balance while holding a lock on the
-     * buyer so two purchases at once can't both spend it.
+     * buyer (or, for the fleet, on the airline's ledger) so two purchases
+     * at once can't both spend it.
      */
     private function charge(?User $buyer, float $total): void
     {
@@ -94,7 +95,7 @@ class PurchaseAircraft
             return;
         }
 
-        if ($total > AccountLedger::getBalance()) {
+        if ($total > (float) AccountLedger::query()->lockForUpdate()->sum('total')) {
             throw new PurchaseRefused('Insufficient funds');
         }
         $this->addAirlineTransaction->execute(AirlineTransactionTypes::GeneralExpenditure, $total, 'Purchase of aircraft');
