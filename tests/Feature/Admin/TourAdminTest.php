@@ -83,11 +83,11 @@ class TourAdminTest extends TestCase
         $tour = Tour::where('title', 'Highlands')->firstOrFail();
         $this->assertFalse((bool) $tour->is_published);
 
-        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMN', 'tour' => $tour->id]);
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMN']);
         $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/publish")
             ->assertSessionHas('error', 'Tour requires at least 2 checkpoints');
 
-        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMH', 'tour' => $tour->id]);
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'AYMH']);
         $this->assertSame(['AYMN', 'AYMH'], TourCheckpoint::where('tour_id', $tour->id)->orderBy('section')
             ->with('airport')->get()->pluck('airport.identifier')->all());
 
@@ -104,8 +104,16 @@ class TourAdminTest extends TestCase
         $this->assertSame(0, Tour::count());
 
         $tour = Tour::factory()->create();
-        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'ZZZZ', 'tour' => $tour->id])
+        $this->actingAs($this->admin)->post("/admin/tours/{$tour->id}/checkpoint", ['checkpoint' => 'ZZZZ'])
             ->assertSessionHas('error', 'Invalid checkpoint airport identifier');
         $this->assertSame(0, TourCheckpoint::count());
+    }
+
+    public function test_checkpoints_and_publishing_need_a_real_tour(): void
+    {
+        Airport::factory()->create(['identifier' => 'AYMN']);
+
+        $this->actingAs($this->admin)->post('/admin/tours/999/checkpoint', ['checkpoint' => 'AYMN'])->assertNotFound();
+        $this->actingAs($this->admin)->post('/admin/tours/999/publish')->assertNotFound();
     }
 }

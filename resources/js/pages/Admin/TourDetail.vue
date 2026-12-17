@@ -79,7 +79,7 @@ function addStop() {
   if (!code) return
   router.post(
     addCheckpoint.url(t.id),
-    { checkpoint: code, tour: t.id },
+    { checkpoint: code },
     { preserveScroll: true, onSuccess: () => (checkpoint.value = '') }
   )
 }

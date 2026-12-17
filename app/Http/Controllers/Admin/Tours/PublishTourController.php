@@ -13,7 +13,7 @@ class PublishTourController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $tour = Tour::withCount('checkpoints')->find($request->id);
+        $tour = Tour::withCount('checkpoints')->findOrFail($request->id);
 
         if ($tour->checkpoints_count < 2)
             return redirect()->back()->with(['error' => 'Tour requires at least 2 checkpoints']);
