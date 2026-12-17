@@ -39,6 +39,19 @@ export interface TrackerVersions {
   behind: number
 }
 
+/** The periods the dashboard can show, in days (ShowDashboardController). */
+export const periods = [
+  { value: '7', label: '7 days' },
+  { value: '30', label: '30 days' },
+  { value: '90', label: '3 months' },
+] as const
+export type Period = (typeof periods)[number]['value']
+
+/** "7 days", "30 days", "3 months". */
+export function periodLabel(days: number): string {
+  return periods.find((p) => p.value === String(days))?.label ?? `${days} days`
+}
+
 /** "+9%" / "−4%" against the period before; null when there's nothing to compare. */
 export function change(now: number, before: number): string | null {
   if (before <= 0) return null

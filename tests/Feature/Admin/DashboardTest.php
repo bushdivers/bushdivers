@@ -76,6 +76,31 @@ class DashboardTest extends TestCase
                 ));
     }
 
+    public function test_the_period_can_be_7_30_or_90_days(): void
+    {
+        $this->flight($this->admin, '2026-12-14 10:00:00');
+        // The week before the last 7 days.
+        $this->flight($this->admin, '2026-12-05 10:00:00');
+        $this->flight($this->admin, '2026-10-01 10:00:00');
+
+        $this->actingAs($this->admin)->get('/admin/dashboard?days=7')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('days', 7)
+                ->where('summary.flights', 1)
+                ->where('summary.flightsBefore', 1)
+                ->loadDeferredProps(fn (Assert $reload) => $reload->has('perDay', 7)));
+
+        $this->actingAs($this->admin)->get('/admin/dashboard?days=90')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('days', 90)
+                ->where('summary.flights', 3)
+                ->loadDeferredProps(fn (Assert $reload) => $reload->has('perDay', 90)));
+
+        // Anything else is the default month.
+        $this->actingAs($this->admin)->get('/admin/dashboard?days=365')
+            ->assertInertia(fn (Assert $page) => $page->where('days', 30));
+    }
+
     public function test_simulators_and_tracker_versions_use_each_pilots_latest_flight(): void
     {
         $other = User::factory()->create();

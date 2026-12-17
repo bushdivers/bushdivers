@@ -25,7 +25,11 @@ const ticks = computed(() => [top.value, top.value / 2, 0])
     </div>
     <div class="min-w-0 flex-1">
       <div
-        class="relative flex h-36 items-end gap-[3px] border-b border-border-strong"
+        :class="[
+          'relative flex h-36 items-end border-b border-border-strong',
+          // Three months of bars need thinner gaps to stay readable.
+          days.length > 31 ? 'gap-px' : 'gap-[3px]',
+        ]"
         aria-hidden="true"
       >
         <div

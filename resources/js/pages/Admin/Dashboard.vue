@@ -1,28 +1,33 @@
 <script setup lang="ts">
-import { Deferred, Head, Link } from '@inertiajs/vue3'
+import { Deferred, Head, Link, router } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 import AdminHeader from '@/components/admin/AdminHeader.vue'
 import {
   type DashboardSummary,
   type DayFlights,
+  type Period,
   type Share,
   type TopPilot,
   type TrackerVersions,
   change,
+  periodLabel,
+  periods,
 } from '@/components/admin/dashboard'
 import FlightsPerDayChart from '@/components/admin/FlightsPerDayChart.vue'
 import ShareCard from '@/components/admin/ShareCard.vue'
+import SegmentedControl from '@/components/SegmentedControl.vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { count } from '@/lib/format'
-import { pireps } from '@/routes/admin'
+import { dashboard, pireps } from '@/routes/admin'
 import { show as pilot } from '@/routes/pilots'
 
 defineOptions({ layout: [AppLayout, AdminLayout] })
 
 /**
- * How the community is flying over the last `days` days: headline tiles,
+ * How the community is flying over the last `days` days (7, 30 or 90,
+ * picked in the header): headline tiles,
  * then (deferred) flights per day, top pilots, countries, simulators and
  * Bush Tracker versions.
  */
@@ -37,6 +42,15 @@ const props = defineProps<{
 }>()
 
 const s = computed(() => props.summary)
+const period = computed(() => periodLabel(props.days))
+const picked = computed({
+  get: () => String(props.days) as Period,
+  set: (days: Period) =>
+    router.visit(dashboard({ query: { days } }), {
+      preserveScroll: true,
+      preserveState: true,
+    }),
+})
 const flightsChange = computed(() =>
   change(s.value.flights, s.value.flightsBefore)
 )
@@ -62,11 +76,17 @@ const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
     <AdminHeader
       group="Overview"
       title="Dashboard"
-      :description="`How the community is flying. Last ${days} days unless it says otherwise.`"
-    />
+      :description="`How the community is flying. Last ${period} unless it says otherwise.`"
+    >
+      <SegmentedControl
+        v-model="picked"
+        label="Period"
+        :options="[...periods]"
+      />
+    </AdminHeader>
 
     <section
-      aria-label="Last 30 days"
+      :aria-label="`Last ${period}`"
       class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
     >
       <div :class="tile">
@@ -81,7 +101,7 @@ const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
               : 'text-muted-foreground',
           ]"
         >
-          {{ flightsChange }} on previous {{ days }} days
+          {{ flightsChange }} on previous {{ period }}
         </p>
       </div>
       <div :class="tile">
@@ -94,7 +114,7 @@ const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
             hoursChange.startsWith('+') ? 'text-good' : 'text-muted-foreground',
           ]"
         >
-          {{ hoursChange }} on previous {{ days }} days
+          {{ hoursChange }} on previous {{ period }}
         </p>
       </div>
       <div :class="tile">
@@ -140,7 +160,7 @@ const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
         <template #fallback><div :class="[skeleton, 'h-56']" /></template>
         <section :class="card">
           <div class="mb-4 flex items-baseline justify-between gap-2">
-            <h2 :class="eyebrow">Flights per day · last {{ days }} days</h2>
+            <h2 :class="eyebrow">Flights per day · last {{ period }}</h2>
             <p class="font-mono text-xs text-muted-foreground">
               avg {{ average }} / day
             </p>
@@ -152,7 +172,7 @@ const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
       <Deferred data="topPilots">
         <template #fallback><div :class="[skeleton, 'h-56']" /></template>
         <section :class="card">
-          <h2 :class="eyebrow">Top pilots · {{ days }} days</h2>
+          <h2 :class="eyebrow">Top pilots · {{ period }}</h2>
           <p
             v-if="!topPilots?.length"
             class="mt-3 text-sm text-muted-foreground"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { axisMax, change } from './dashboard'
+import { axisMax, change, periodLabel } from './dashboard'
 
 describe('change', () => {
   it('compares with the period before', () => {
@@ -21,5 +21,10 @@ describe('axisMax', () => {
     expect(axisMax([44, 58])).toBe(60)
     expect(axisMax([61])).toBe(65)
     expect(axisMax([140])).toBe(150)
+  })
+
+  it('names the period', () => {
+    expect(periodLabel(7)).toBe('7 days')
+    expect(periodLabel(90)).toBe('3 months')
   })
 })
