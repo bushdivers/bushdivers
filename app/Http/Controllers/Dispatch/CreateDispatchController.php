@@ -62,6 +62,11 @@ class CreateDispatchController extends Controller
             return redirect()->back()->with(['error' => 'Invalid aircraft variant selected']);
         }
 
+        // Fuel is charged (or refunded) on the difference, so it must be a real tank quantity
+        if (!is_numeric($request->fuel) || $request->fuel < 0 || $request->fuel > $variant->fuel_capacity) {
+            return redirect()->back()->with(['error' => 'Fuel must be between 0 and '.$variant->fuel_capacity.' gal']);
+        }
+
         // A tour flight: the pilot is flying that tour, in an eligible type
         // they own or rent. Fleet aircraft can't fly tours.
         if ($request->tour) {

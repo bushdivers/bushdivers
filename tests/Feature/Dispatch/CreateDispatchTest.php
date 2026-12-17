@@ -346,6 +346,34 @@ class CreateDispatchTest extends TestCase
         ]);
     }
 
+    public function test_fuel_outside_the_tanks_is_refused_and_not_paid_for(): void
+    {
+        $this->aircraftOrigin->owner_id = $this->user->id;
+        $this->aircraftOrigin->fuel_onboard = 50;
+        $this->aircraftOrigin->save();
+
+        $this->origin->avgas_qty = 500;
+        $this->origin->avgas_price = 7.00;
+        $this->origin->save();
+
+        $body = [
+            'aircraft' => $this->aircraftOrigin->registration,
+            'fleet_variant_id' => $this->variantOrigin->id,
+            'destination' => $this->destination->identifier,
+            'is_empty' => true,
+            'tour' => null,
+        ];
+
+        foreach ([-100000, $this->variantOrigin->fuel_capacity + 1, 'lots', null] as $fuel) {
+            $response = $this->actingAs($this->user)->post(route('dispatch.create'), [...$body, 'fuel' => $fuel]);
+            $response->assertSessionHas('error');
+        }
+
+        $this->assertDatabaseMissing('user_accounts', ['user_id' => $this->user->id]);
+        $this->assertDatabaseCount('pireps', 0);
+        $this->assertEquals(50, $this->aircraftOrigin->fresh()->fuel_onboard);
+    }
+
     public function test_fuel_for_a_fleet_aircraft_is_a_company_cost(): void
     {
         $this->origin->avgas_qty = 500;
