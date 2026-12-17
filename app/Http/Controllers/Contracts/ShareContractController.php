@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Gives one of the pilot's own contracts to the community: anyone can then
- * fly it.
+ * fly it, so it leaves the pilot's trips.
  */
 class ShareContractController extends Controller
 {
@@ -26,6 +26,7 @@ class ShareContractController extends Controller
         $contract->user_id = null;
         $contract->is_shared = true;
         $contract->save();
+        $contract->trips()->detach();
 
         return redirect()->back()->with(['success' => 'Contract shared with other pilots']);
     }

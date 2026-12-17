@@ -3,6 +3,7 @@
 namespace Tests\Feature\Contracts;
 
 use App\Models\Contract;
+use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Ramsey\Uuid\Uuid;
@@ -38,6 +39,16 @@ class ShareContractTest extends TestCase
             'user_id' => null,
             'is_shared' => true,
         ]);
+    }
+
+    public function test_a_shared_contract_leaves_the_pilots_trip(): void
+    {
+        $trip = Trip::factory()->create(['user_id' => $this->user->id]);
+        $trip->contracts()->attach($this->contract);
+
+        $this->actingAs($this->user)->post(route('contracts.share', $this->contract));
+
+        $this->assertSame(0, $trip->contracts()->count());
     }
 
     public function test_requires_sign_in(): void
