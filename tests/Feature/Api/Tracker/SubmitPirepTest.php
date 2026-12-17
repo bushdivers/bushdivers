@@ -852,6 +852,20 @@ class SubmitPirepTest extends TestCase
         $response->assertStatus(400);
     }
 
+    public function test_pirep_with_bad_data_is_refused_with_the_reason(): void
+    {
+        Sanctum::actingAs($this->user, ['*']);
+
+        $this->postJson('/api/pirep/submit', [
+            'pirep_id' => $this->pirep->id,
+            'fuel_used' => 'lots',
+            'block_off_time' => '05/10/2021 01:00:00',
+            'block_on_time' => '05/10/2021 01:45:00',
+        ])->assertStatus(400)->assertJsonValidationErrors('fuel_used');
+
+        $this->assertDatabaseMissing('user_accounts', ['flight_id' => $this->pirep->id]);
+    }
+
     public function test_pirep_fails_and_rolls_back(): void
     {
         Sanctum::actingAs(
