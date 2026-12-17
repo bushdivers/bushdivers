@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Trips;
 
+use App\Models\Enums\PirepState;
 use App\Models\Enums\TripStatus;
+use App\Models\Pirep;
 use App\Models\Trip;
 use App\Models\User;
 
@@ -187,5 +189,36 @@ class EditTripTest extends TripTestCase
             ->assertRedirect(route('trips.load', $trip));
 
         $this->assertSame($this->aircraft->id, (int) $trip->fresh()->aircraft_id);
+    }
+
+    public function test_the_flown_part_of_the_route_cannot_change(): void
+    {
+        $trip = $this->trip(['A', 'B', 'C']);
+        $trip->update(['status' => TripStatus::ACTIVE]);
+        // The first leg (A to B) has been filed, so the trip has reached B.
+        Pirep::factory()->create(['user_id' => $this->user->id, 'trip_id' => $trip->id, 'state' => PirepState::ACCEPTED]);
+        [, $b] = $trip->stops()->get()->all();
+
+        $this->actingAs($this->user)->post(route('trips.stops.store', $trip), ['icao' => 'TD', 'position' => 1])
+            ->assertSessionHasErrors(['icao' => 'That part of the trip has already been flown']);
+        $this->actingAs($this->user)->delete(route('trips.stops.destroy', [$trip, $b]))
+            ->assertSessionHas('error', 'That stop has already been flown');
+
+        $this->assertSame(['TA', 'TB', 'TC'], $this->route($trip));
+    }
+
+    public function test_cannot_add_an_expired_or_completed_contract(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+        $expired = $this->contract('A', 'B', ['expires_at' => now()->subHour()]);
+        $completed = $this->contract('A', 'B', ['is_completed' => true]);
+
+        $this->actingAs($this->user)->post(route('trips.contracts.store', [$trip, $expired]))
+            ->assertSessionHas('error', 'That contract has expired');
+        $this->actingAs($this->user)->post(route('trips.contracts.store', [$trip, $completed]))
+            ->assertSessionHas('error', 'That contract is no longer available');
+
+        $this->assertSame(0, $trip->contracts()->count());
+        $this->assertTrue($expired->fresh()->is_available);
     }
 }
