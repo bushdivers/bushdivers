@@ -108,7 +108,11 @@ function submit() {
       label="Gallons"
       :error="
         form.errors.qty ??
-        (tooMuch ? `Only ${gal(available)} for sale here` : undefined)
+        (tooMuch
+          ? available
+            ? `Only ${gal(available)} for sale here`
+            : 'No fuel for sale here'
+          : undefined)
       "
     >
       <Input

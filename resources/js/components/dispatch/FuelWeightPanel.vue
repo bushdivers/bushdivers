@@ -104,7 +104,11 @@ const belowMinimum = computed(
             {{ gal(onboard) }} on board · tanks hold {{ gal(capacity) }}
             <template v-if="shortHere">
               <br /><span class="font-sans font-medium text-warn">
-                Only {{ gal(maxFuel - onboard) }} for sale here
+                {{
+                  maxFuel > onboard
+                    ? `Only ${gal(maxFuel - onboard)} for sale here`
+                    : 'No fuel for sale here'
+                }}
               </span>
             </template>
           </p>
