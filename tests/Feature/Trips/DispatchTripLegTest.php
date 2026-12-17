@@ -4,6 +4,7 @@ namespace Tests\Feature\Trips;
 
 use App\Events\PirepFiled;
 use App\Listeners\CompleteTrip;
+use App\Models\Aircraft;
 use App\Models\Enums\PirepState;
 use App\Models\Enums\TripStatus;
 use App\Models\Pirep;
@@ -81,6 +82,44 @@ class DispatchTripLegTest extends TripTestCase
         $this->actingAs($this->user)
             ->post(route('dispatch.create'), $this->dispatchBody($trip, []))
             ->assertSessionHas('error');
+
+        $this->assertSame(0, Pirep::count());
+    }
+
+    public function test_a_leg_must_go_to_the_trips_next_stop(): void
+    {
+        $trip = $this->trip(['A', 'B', 'C']);
+        $trip->update(['status' => TripStatus::PLANNED]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), [...$this->dispatchBody($trip, []), 'destination' => 'TD'])
+            ->assertSessionHas('error', 'The next leg of '.$trip->name.' goes to TB');
+
+        $this->assertSame(0, Pirep::count());
+        $this->assertSame(TripStatus::PLANNED, $trip->fresh()->status);
+    }
+
+    public function test_a_leg_must_be_flown_in_the_trips_aircraft(): void
+    {
+        $trip = $this->trip(['A', 'B']);
+        $trip->update(['status' => TripStatus::PLANNED]);
+        $other = Aircraft::factory()->atAirport($this->ap['A'])->create(['fleet_id' => $this->aircraft->fleet_id]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), [...$this->dispatchBody($trip, []), 'aircraft' => $other->registration])
+            ->assertSessionHas('error', $trip->name.' is planned for a different aircraft');
+
+        $this->assertSame(0, Pirep::count());
+    }
+
+    public function test_a_leg_must_start_where_the_trip_has_reached(): void
+    {
+        $trip = $this->trip(['B', 'A']);
+        $trip->update(['status' => TripStatus::PLANNED]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), [...$this->dispatchBody($trip, []), 'destination' => 'TA'])
+            ->assertSessionHas('error', 'You are not at the start of the next leg of '.$trip->name);
 
         $this->assertSame(0, Pirep::count());
     }

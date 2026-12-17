@@ -23,6 +23,7 @@ use App\Models\Trip;
 use App\Services\Dispatch\CalcFuelCost;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
+use App\Services\Trips\DescribeNextLeg;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,7 +34,7 @@ class CreateDispatchController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request, AddUserTransaction $addUserTransaction, AddAirlineTransaction $addAirlineTransaction, CalcFuelCost $calcFuelCost): RedirectResponse
+    public function __invoke(Request $request, AddUserTransaction $addUserTransaction, AddAirlineTransaction $addAirlineTransaction, CalcFuelCost $calcFuelCost, DescribeNextLeg $describeNextLeg): RedirectResponse
     {
         // check aircraft is available
         $isRental = false;
@@ -95,6 +96,18 @@ class CreateDispatchController extends Controller
             }
             if ($trip->status === TripStatus::DRAFT) {
                 return redirect()->back()->with(['error' => 'Finalise the plan for '.$trip->name.' before flying it']);
+            }
+
+            // Filing a leg moves the trip on a stop, so it must be the trip's next leg as planned
+            $leg = $describeNextLeg->execute($trip, Auth::user());
+            if (!$leg) {
+                return redirect()->back()->with(['error' => 'You are not at the start of the next leg of '.$trip->name]);
+            }
+            if ($leg['aircraft_id'] !== (int) $aircraft->id || $leg['is_rental'] !== $isRental) {
+                return redirect()->back()->with(['error' => $trip->name.' is planned for a different aircraft']);
+            }
+            if (strtoupper((string) $request->destination) !== $leg['destination']) {
+                return redirect()->back()->with(['error' => 'The next leg of '.$trip->name.' goes to '.$leg['destination']]);
             }
         }
 
