@@ -21,7 +21,6 @@
         "@vitejs/plugin-vue": "^6.1.1",
         "@vue/eslint-config-typescript": "^14.9.0",
         "@vue/test-utils": "^2.6.0",
-        "axios": "^1.6.4",
         "eslint": "^9.39.5",
         "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-vue": "^10.13.0",
@@ -44,25 +43,14 @@
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@inertiajs/vue3": "^3.11.0",
         "@lucide/vue": "^1.91.0",
-        "@turf/bearing": "^6.5.0",
-        "@turf/distance": "^6.5.0",
-        "@turf/great-circle": "^6.5.0",
-        "@turf/helpers": "^6.5.0",
         "@vueuse/core": "^15.1.0",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
-        "date-fns": "^3.2.0",
         "dompurify": "^3.1.6",
         "maplibre-gl": "^6.0",
-        "maplibregl-mapbox-request-transformer": "^0.0.2",
-        "posthog-js": "^1.116.3",
         "reka-ui": "^2.12.0",
-        "showdown": "^2.1.0",
         "vue": "^3.5.47",
         "vue-sonner": "^2.1.0"
-    },
-    "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.9.5"
     },
     "lint-staged": {
         "*.{ts,vue}": "eslint --cache --fix",
