@@ -13,8 +13,11 @@ import {
   destinations,
   fanOffsets,
   groupAircraft,
+  groupsInView,
   loadLb,
   loadText,
+  mapKeyFits,
+  panelLayout,
 } from './contract'
 
 const airport = (id: number, identifier: string) =>
@@ -194,5 +197,58 @@ describe('contract helpers', () => {
     // Big stacks get a wider ring so markers don't overlap.
     const [, y] = fanOffsets(12)[0]
     expect(-y).toBeGreaterThan(34)
+  })
+})
+
+describe('groupsInView', () => {
+  const at = (key: string, lat: number, lon: number) => ({
+    key,
+    position: { lat, lon },
+    aircraft: [],
+  })
+  const keys = (groups: { key: string }[]) => groups.map((g) => g.key)
+
+  it('keeps groups in the view and its margin, and drops the rest', () => {
+    const view = { west: 140, south: -10, east: 150, north: 0 }
+    const groups = [
+      at('in', -5, 145),
+      at('margin', -5, 153),
+      at('east', -5, 160),
+      at('north', 8, 145),
+    ]
+    expect(keys(groupsInView(groups, view))).toEqual(['in', 'margin'])
+    expect(keys(groupsInView(groups, view, 0))).toEqual(['in'])
+  })
+
+  it('handles a view across the antimeridian', () => {
+    const view = { west: 170, south: -30, east: 190, north: -10 }
+    const groups = [
+      at('fiji', -18, 178),
+      at('tonga', -21, -175),
+      at('png', -6, 145),
+    ]
+    expect(keys(groupsInView(groups, view, 0))).toEqual(['fiji', 'tonga'])
+  })
+
+  it('keeps every longitude when the view spans the world', () => {
+    const view = { west: -200, south: -80, east: 200, north: 80 }
+    expect(keys(groupsInView([at('a', 0, 0), at('b', 0, 179)], view))).toEqual([
+      'a',
+      'b',
+    ])
+  })
+})
+
+describe('panelLayout', () => {
+  it('uses a sheet on phones, one panel on mid widths, two when they fit', () => {
+    expect(panelLayout(390)).toBe('sheet')
+    expect(panelLayout(792)).toBe('single')
+    expect(panelLayout(939)).toBe('single')
+    expect(panelLayout(940)).toBe('split')
+  })
+
+  it('shows the key only where it clears the panels and credits', () => {
+    expect(mapKeyFits(1000)).toBe(false)
+    expect(mapKeyFits(1208)).toBe(true)
   })
 })

@@ -53,10 +53,8 @@ const initials = (p: TourPilot) =>
     .slice(0, 2)
     .toUpperCase()
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
-const th =
-  'px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
+const th = 'eyebrow px-4 py-2.5 text-left'
 </script>
 
 <template>
@@ -226,7 +224,7 @@ const th =
                           'border-transparent',
                           stateOf(i + 1) === 'flown'
                             ? 'bg-good-soft text-good'
-                            : 'bg-info text-white dark:text-background',
+                            : 'bg-info text-info-foreground',
                         ]"
                         >{{ stateLabel[stateOf(i + 1)] }}</Badge
                       >

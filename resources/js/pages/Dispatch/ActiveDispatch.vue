@@ -145,12 +145,7 @@ const cancelDispatch = () => cancelForm.submit(cancel())
       class="grid gap-x-6 gap-y-4 rounded-2xl border bg-card p-4 shadow-card lg:grid-cols-[auto_auto_1fr_auto] lg:items-center lg:px-5"
     >
       <div class="space-y-2">
-        <h1
-          id="active-title"
-          class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-        >
-          Dispatch · active flight
-        </h1>
+        <h1 id="active-title" class="eyebrow">Dispatch · active flight</h1>
         <div class="flex flex-wrap gap-1.5">
           <Badge
             :class="[
@@ -207,12 +202,7 @@ const cancelDispatch = () => cancelForm.submit(cancel())
     <div class="grid items-start gap-4 lg:grid-cols-[1fr_320px]">
       <!-- On board -->
       <section aria-labelledby="load-title" class="space-y-2">
-        <h2
-          id="load-title"
-          class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-        >
-          On board
-        </h2>
+        <h2 id="load-title" class="eyebrow">On board</h2>
         <div class="overflow-hidden rounded-2xl border bg-card shadow-card">
           <p
             v-if="pirep.is_empty || cargo.length === 0"
@@ -248,12 +238,7 @@ const cancelDispatch = () => cancelForm.submit(cancel())
       <div class="space-y-4">
         <!-- Aircraft, fuel and weight -->
         <section aria-labelledby="aircraft-title" class="space-y-2">
-          <h2
-            id="aircraft-title"
-            class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-          >
-            Aircraft
-          </h2>
+          <h2 id="aircraft-title" class="eyebrow">Aircraft</h2>
           <div class="rounded-2xl border bg-card shadow-card">
             <div class="space-y-1 p-4">
               <p class="flex items-center justify-between gap-2">
@@ -341,7 +326,7 @@ const cancelDispatch = () => cancelForm.submit(cancel())
                 <AlertDialogFooter>
                   <AlertDialogCancel>Keep flight</AlertDialogCancel>
                   <AlertDialogAction
-                    class="bg-danger text-white hover:bg-danger/90"
+                    class="bg-danger text-danger-foreground hover:bg-danger/90"
                     :disabled="cancelForm.processing"
                     @click="cancelDispatch"
                   >

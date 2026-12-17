@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
-import { Search } from '@lucide/vue'
+import { ChevronRight, Search } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
 import { type AirportInfo, runwaySurface } from '@/components/airport/airport'
@@ -28,9 +28,12 @@ const props = defineProps<{
   selectedId: number | null
   generating: boolean
   now: Date
+  /** The airport line opens the airport card (when there's no room for it
+   * beside this panel). */
+  airportDetails?: boolean
 }>()
 const filters = defineModel<ContractFilters>('filters', { required: true })
-defineEmits<{ select: [id: number]; resetFilters: [] }>()
+defineEmits<{ select: [id: number]; resetFilters: []; showAirport: [] }>()
 
 const search = ref('')
 function goTo() {
@@ -50,6 +53,12 @@ const runway = computed(() =>
   props.airport.longest_runway_length
     ? `${ft(props.airport.longest_runway_length)} ${runwaySurface(props.airport.longest_runway_surface).toLowerCase()}`
     : null
+)
+
+const airportLine = computed(() =>
+  [props.airport.identifier, props.airport.name, runway.value]
+    .filter(Boolean)
+    .join(' · ')
 )
 
 const summary = computed(() => {
@@ -76,7 +85,7 @@ const soon = (c: Contract) =>
   <section aria-labelledby="contracts-heading" class="flex min-h-0 flex-col">
     <form
       role="search"
-      class="flex items-center gap-2 border-b px-4 py-2.5"
+      class="flex items-center gap-2 rounded-t-2xl border-b px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset"
       @submit.prevent="goTo"
     >
       <Search
@@ -96,10 +105,21 @@ const soon = (c: Contract) =>
 
     <header class="space-y-2.5 border-b px-4 py-3">
       <div>
-        <p class="truncate font-mono text-xs text-muted-foreground">
-          {{ airport.identifier }} · {{ airport.name }}
-          <template v-if="runway"> · {{ runway }}</template>
-        </p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="truncate font-mono text-xs text-muted-foreground">
+            {{ airportLine }}
+          </p>
+          <button
+            v-if="airportDetails"
+            id="airport-details"
+            type="button"
+            class="-my-1 flex shrink-0 cursor-pointer items-center gap-0.5 rounded py-1 text-xs font-semibold text-primary-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            @click="$emit('showAirport')"
+          >
+            Airport info
+            <ChevronRight class="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
         <h1 id="contracts-heading" class="text-base font-bold">
           {{ summary }}
         </h1>

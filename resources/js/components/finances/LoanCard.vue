@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { cents, dayMonth, money } from '@/lib/format'
+import { cents, dayMonth, money, monthYear, percent } from '@/lib/format'
 import { autoPay } from '@/routes/loans'
 
 import { type Credit, type Loan, type LoanTerms, repaidShare } from './finances'
@@ -36,15 +36,9 @@ const repaid = computed(() => (props.loan ? repaidShare(props.loan) : 0))
 const maxRepay = computed(() =>
   props.loan ? Math.max(0, Math.min(props.loan.owed, props.balance)) : 0
 )
-const apr = computed(() => `${(props.terms.apr * 100).toFixed(1)}% APR`)
+const apr = computed(() => `${percent(props.terms.apr, 1)} APR`)
 const paidOffBy = computed(() =>
-  props.loan?.paidOffBy
-    ? new Date(props.loan.paidOffBy).toLocaleString('en-GB', {
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : null
+  props.loan?.paidOffBy ? monthYear(props.loan.paidOffBy) : null
 )
 
 // Optimistic: auto-pay flips at once and flips back if the server refuses.
@@ -77,12 +71,7 @@ const row = 'flex items-baseline justify-between gap-4 py-2 text-sm'
     aria-labelledby="loan-title"
   >
     <div class="flex items-center justify-between gap-2">
-      <h2
-        id="loan-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Business loan
-      </h2>
+      <h2 id="loan-title" class="eyebrow">Business loan</h2>
       <Badge
         v-if="loan"
         :class="[
@@ -106,7 +95,7 @@ const row = 'flex items-baseline justify-between gap-4 py-2 text-sm'
       <div
         class="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken"
         role="img"
-        :aria-label="`${Math.round(repaid * 100)}% repaid`"
+        :aria-label="`${percent(repaid)} repaid`"
       >
         <div
           class="h-full rounded-full bg-good"
@@ -114,7 +103,7 @@ const row = 'flex items-baseline justify-between gap-4 py-2 text-sm'
         />
       </div>
       <p class="mt-1.5 text-xs text-muted-foreground">
-        {{ Math.round(repaid * 100) }}% repaid<template v-if="paidOffBy">
+        {{ percent(repaid) }} repaid<template v-if="paidOffBy">
           · paid off by {{ paidOffBy }} at this rate</template
         >
       </p>

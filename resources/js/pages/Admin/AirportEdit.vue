@@ -95,8 +95,7 @@ const numbers = [
 ] as const
 
 const card = 'rounded-2xl border bg-card p-5 shadow-card'
-const legend =
-  'mb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const legend = 'eyebrow mb-2'
 const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
 </script>
 

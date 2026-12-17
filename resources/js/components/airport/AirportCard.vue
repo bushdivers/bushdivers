@@ -83,11 +83,7 @@ const runway = computed(() => runwayLine(props.airport))
     </Deferred>
 
     <div>
-      <h3
-        class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
-      >
-        Fuel here
-      </h3>
+      <h3 class="eyebrow">Fuel here</h3>
       <FuelOffers :airport="airport" />
     </div>
 

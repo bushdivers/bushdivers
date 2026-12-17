@@ -1,3 +1,12 @@
+<script lang="ts">
+import { setWorkerUrl } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+
+// Runs once, when the first page with a map loads: maplibre stays out of the
+// main bundle and comes with the pages that show a map.
+setWorkerUrl(maplibreWorkerUrl)
+</script>
+
 <script setup lang="ts">
 import {
   AttributionControl,
@@ -33,8 +42,13 @@ const props = withDefaults(
      * ⌘/Ctrl + scroll zooms the map (two fingers on touch screens).
      */
     inCard?: boolean
+    /**
+     * Where the map credits sit. `top-left` starts them folded to the ⓘ
+     * button, for maps whose bottom is covered by a sheet on phones.
+     */
+    attribution?: 'bottom-right' | 'top-left'
   }>(),
-  { zoom: 5, inCard: false }
+  { zoom: 5, inCard: false, attribution: 'bottom-right' }
 )
 
 const emit = defineEmits<{ ready: [map: Map]; styleload: [map: Map] }>()
@@ -59,7 +73,18 @@ onMounted(() => {
     'top-right'
   )
   instance.addControl(new FullscreenControl(), 'top-right')
-  instance.addControl(new AttributionControl({ compact: true }), 'bottom-right')
+  instance.addControl(
+    new AttributionControl({ compact: true }),
+    props.attribution
+  )
+  if (props.attribution === 'top-left') {
+    // maplibre opens compact credits until the first drag; fold them now.
+    instance.once('idle', () =>
+      container.value
+        ?.querySelector('.maplibregl-ctrl-attrib')
+        ?.classList.remove('maplibregl-compact-show')
+    )
+  }
   instance.on('style.load', () => emit('styleload', instance))
   instance.setStyle(BASE_STYLE_URL, { transformStyle: themedStyle })
   map.value = instance

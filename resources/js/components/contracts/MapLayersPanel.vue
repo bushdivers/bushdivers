@@ -3,14 +3,30 @@ import { Switch } from '@/components/ui/switch'
 
 import type { MapLayers } from './contract'
 
-/** Toggles for what else the map shows, each with its key colour. */
+/**
+ * Toggles for what else the map shows, each with its key swatches: dots
+ * for aircraft (a dashed ring for rentals), lines for contracts.
+ */
 const layers = defineModel<MapLayers>({ required: true })
 
-const options: { key: keyof MapLayers; label: string; swatch: string }[] = [
-  { key: 'fleet', label: 'Fleet aircraft', swatch: 'bg-info' },
-  { key: 'myAircraft', label: 'My aircraft and rentals', swatch: 'bg-primary' },
-  { key: 'myContracts', label: 'My contracts', swatch: 'bg-info' },
-  { key: 'sharedContracts', label: 'Shared contracts', swatch: 'bg-chart-ink' },
+const dot = 'size-2.5 rounded-full'
+const line = 'h-0.5 w-4 rounded'
+const options: { key: keyof MapLayers; label: string; swatches: string[] }[] = [
+  { key: 'fleet', label: 'Fleet aircraft', swatches: [`${dot} bg-info`] },
+  {
+    key: 'myAircraft',
+    label: 'My aircraft and rentals',
+    swatches: [
+      `${dot} bg-primary`,
+      'size-3 rounded-full border-2 border-dashed border-warn',
+    ],
+  },
+  { key: 'myContracts', label: 'My contracts', swatches: [`${line} bg-info`] },
+  {
+    key: 'sharedContracts',
+    label: 'Shared contracts',
+    swatches: [`${line} bg-chart-ink`],
+  },
 ]
 
 function toggle(key: keyof MapLayers, on: boolean) {
@@ -31,10 +47,13 @@ function toggle(key: keyof MapLayers, on: boolean) {
           :for="`layer-${option.key}`"
           class="flex cursor-pointer items-center gap-2 text-sm"
         >
-          <span
-            :class="['size-2.5 rounded-full', option.swatch]"
-            aria-hidden="true"
-          />
+          <span class="flex w-8 items-center gap-1" aria-hidden="true">
+            <span
+              v-for="swatch in option.swatches"
+              :key="swatch"
+              :class="['inline-block shrink-0', swatch]"
+            />
+          </span>
           {{ option.label }}
         </label>
         <Switch

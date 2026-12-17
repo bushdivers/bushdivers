@@ -80,12 +80,7 @@ const fields = [
       aria-labelledby="manual-title"
       class="space-y-3 rounded-2xl border bg-card p-4 shadow-card lg:px-5"
     >
-      <h1
-        id="manual-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Manual pirep
-      </h1>
+      <h1 id="manual-title" class="eyebrow">Manual pirep</h1>
       <p
         class="flex items-center gap-3 font-mono text-2xl leading-none font-semibold"
       >

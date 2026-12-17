@@ -35,7 +35,7 @@ function remove() {
       <AlertDialogFooter>
         <AlertDialogCancel>Keep it</AlertDialogCancel>
         <AlertDialogAction
-          class="bg-destructive text-white hover:bg-destructive/90"
+          class="bg-danger text-danger-foreground hover:bg-danger/90"
           @click="remove"
           >Delete trip</AlertDialogAction
         >

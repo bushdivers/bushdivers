@@ -226,3 +226,55 @@ export function destinations(contracts: Contract[]): Destination[] {
   }
   return [...byId.values()]
 }
+
+/** A map view's edges in degrees, as `map.getBounds()` gives them. */
+export interface ViewBox {
+  west: number
+  south: number
+  east: number
+  north: number
+}
+
+/**
+ * The groups inside the view, or near it: the view grows by `margin` of
+ * its size on each side so markers are there before a short pan reveals
+ * them. Handles views that cross or span the antimeridian.
+ */
+export function groupsInView(
+  groups: AircraftGroup[],
+  view: ViewBox,
+  margin = 0.5
+): AircraftGroup[] {
+  const dLon = (view.east - view.west) * margin
+  const dLat = (view.north - view.south) * margin
+  const west = view.west - dLon
+  const span = view.east + dLon - west
+  const south = view.south - dLat
+  const north = view.north + dLat
+  return groups.filter(({ position }) => {
+    const lat = Number(position.lat)
+    if (lat < south || lat > north) return false
+    if (span >= 360) return true
+    // The longitude's copy that sits east of the view's west edge.
+    const lon = west + ((((Number(position.lon) - west) % 360) + 360) % 360)
+    return lon <= west + span
+  })
+}
+
+/**
+ * How Find contracts lays its panels over the map, from the map's width:
+ * a bottom sheet on phones; the contracts panel alone where the picked
+ * contract and airport card don't fit beside it; both cards on wide maps.
+ */
+export type PanelLayout = 'sheet' | 'single' | 'split'
+
+/** Left panel, toolbar (icons only), right card, zoom, and the gaps. */
+export const SPLIT_MIN_WIDTH = 940
+
+export function panelLayout(mapWidth: number): PanelLayout {
+  if (mapWidth < 768) return 'sheet'
+  return mapWidth < SPLIT_MIN_WIDTH ? 'single' : 'split'
+}
+
+/** The key along the bottom clears the left panel and the map credits. */
+export const mapKeyFits = (mapWidth: number) => mapWidth >= 1180

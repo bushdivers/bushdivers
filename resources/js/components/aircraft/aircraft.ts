@@ -85,8 +85,36 @@ export interface Note {
   text: string
 }
 
-const daysUntil = (date: string, now: Date) =>
+/** Whole days until a date, rounded up; 0 or less once it's passed. */
+export const daysUntil = (date: string, now: Date = new Date()) =>
   Math.ceil((new Date(date).getTime() - now.getTime()) / 86_400_000)
+
+/** How far `now` is through the period from `start` to `end`, 0–100. */
+export function periodProgress(
+  start: string,
+  end: string,
+  now: Date = new Date()
+): number {
+  const from = new Date(start).getTime()
+  const to = new Date(end).getTime()
+  if (to <= from) return 100
+  return Math.min(
+    100,
+    Math.max(0, ((now.getTime() - from) / (to - from)) * 100)
+  )
+}
+
+/** The annual inspection's place in its year: progress 0–100 and days left. */
+export function annualStatus(
+  annual: AircraftHealth['annual'],
+  now: Date = new Date()
+): { progress: number; days: number | null } {
+  const { lastAt, dueAt } = annual
+  return {
+    progress: lastAt && dueAt ? periodProgress(lastAt, dueAt, now) : 0,
+    days: dueAt ? daysUntil(dueAt, now) : null,
+  }
+}
 
 /** The engine closest to its 100-hour check, and the minutes left (≤ 0 when due). */
 export function next100hr(engines: EngineHealth[]): number | null {
@@ -186,13 +214,8 @@ export function rentalPeriod(
   now: Date = new Date()
 ): RentalPeriod | null {
   if (!startedAt || !returnBy) return null
-  const start = new Date(startedAt).getTime()
-  const end = new Date(returnBy).getTime()
-  const left = end - now.getTime()
-  const used = Math.min(
-    100,
-    Math.max(0, ((now.getTime() - start) / (end - start)) * 100)
-  )
+  const left = new Date(returnBy).getTime() - now.getTime()
+  const used = periodProgress(startedAt, returnBy, now)
   const hours = Math.abs(left) / 3_600_000
   const days = Math.ceil(hours / 24)
 

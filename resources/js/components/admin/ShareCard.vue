@@ -27,7 +27,7 @@ const fill: Record<Tone | 'accent', string> = {
 
 <template>
   <section class="rounded-2xl border bg-card p-4 shadow-card">
-    <h2 class="text-[11px] font-semibold tracking-wider uppercase">
+    <h2 class="eyebrow">
       {{ title }}
     </h2>
     <p v-if="rows.length === 0" class="mt-3 text-sm text-muted-foreground">

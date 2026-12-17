@@ -94,12 +94,7 @@ const routeStats = computed(() => {
   >
     <!-- Flight type -->
     <div class="space-y-2">
-      <h1
-        id="dispatch-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Dispatch · next flight
-      </h1>
+      <h1 id="dispatch-title" class="eyebrow">Dispatch · next flight</h1>
       <fieldset class="inline-flex rounded-lg bg-sunken p-0.5">
         <legend class="sr-only">Flight type</legend>
         <label

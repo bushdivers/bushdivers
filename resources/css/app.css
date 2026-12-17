@@ -30,7 +30,9 @@
   --warn-soft: #fef3c7;
   --info: #1e40af;
   --info-soft: #e0eaff;
+  --info-ink: #ffffff;
   --danger: #b91c1c;
+  --danger-ink: #ffffff;
   --danger-soft: #fee2e2;
   --chart-bg: #f8f4e6;
   --chart-line: #dccfae;
@@ -63,7 +65,9 @@
   --warn-soft: color-mix(in oklab, var(--warn) 14%, var(--surface));
   --info: #93c5fd;
   --info-soft: color-mix(in oklab, var(--info) 16%, var(--surface));
+  --info-ink: #0b1019;
   --danger: #f87171;
+  --danger-ink: #1f0606;
   --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--surface));
   --chart-bg: #16202f;
   --chart-line: #26344a;
@@ -145,8 +149,10 @@
   --color-warn-soft: var(--warn-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-ink);
   --color-destructive: var(--danger);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-ink);
   --color-danger-soft: var(--danger-soft);
 
   --color-chart-bg: var(--chart-bg);
@@ -208,6 +214,16 @@
   }
 }
 
+/* Small uppercase label above a section or column (DESIGN.md: eyebrow).
+   A text colour class alongside it overrides the muted colour. */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
 /* Empty space in load bars (DESIGN.md: hatched, not a flat fill). */
 @utility bg-hatch {
   background-color: var(--sunken);
@@ -248,4 +264,65 @@
 }
 .th-dark .maplibregl-ctrl-icon {
   filter: invert(1);
+}
+
+/* Help panel topics: markdown rendered on the server (HelpPanel). */
+.help-prose {
+  @apply space-y-3 text-sm/6 text-foreground-2;
+}
+.help-prose h1,
+.help-prose h2,
+.help-prose h3 {
+  @apply pt-2 font-bold text-foreground;
+}
+.help-prose h1 {
+  @apply text-base;
+}
+.help-prose h2,
+.help-prose h3 {
+  @apply text-sm;
+}
+.help-prose strong {
+  @apply font-semibold text-foreground;
+}
+.help-prose a {
+  @apply font-semibold text-primary-text underline-offset-4 hover:underline;
+}
+.help-prose ul {
+  @apply list-disc space-y-1 pl-5;
+}
+.help-prose ol {
+  @apply list-decimal space-y-1 pl-5;
+}
+.help-prose code {
+  @apply rounded bg-sunken px-1 font-mono text-[13px] text-foreground;
+}
+.help-prose blockquote {
+  @apply border-l-2 border-border-strong pl-3 text-muted-foreground;
+}
+.help-prose table {
+  @apply w-full border-collapse text-[13px];
+}
+.help-prose th {
+  @apply border-b py-1.5 pr-2 text-left eyebrow;
+}
+.help-prose td {
+  @apply border-b py-1.5 pr-2 align-top;
+}
+
+/* Reduced motion: overlays (sheets, popovers, menus, dialogs) fade in and
+   out without sliding or zooming, so the change still shows. tw-animate's
+   enter/exit animations read these variables; unlayered, this beats its
+   utilities. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0;
+  }
 }

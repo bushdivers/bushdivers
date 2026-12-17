@@ -22,7 +22,7 @@ defineProps<{
 }>()
 
 const status: Record<TripStatus, { label: string; class: string }> = {
-  active: { label: 'Flying', class: 'bg-info text-white dark:text-background' },
+  active: { label: 'Flying', class: 'bg-info text-info-foreground' },
   planned: { label: 'Planned', class: 'bg-info-soft text-info' },
   draft: { label: 'Draft', class: 'bg-sunken text-foreground-2' },
   completed: { label: 'Completed', class: 'bg-good-soft text-good' },

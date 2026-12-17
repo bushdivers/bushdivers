@@ -43,9 +43,7 @@ defineProps<{ leg: NextLeg }>()
     />
 
     <div class="relative p-5 md:p-6">
-      <p
-        class="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-primary-text uppercase"
-      >
+      <p class="flex items-center gap-2 eyebrow text-primary-text">
         <span class="size-2 rounded-full bg-primary" aria-hidden="true" />
         {{ leg.atStart ? 'Next leg ready' : 'Next leg' }} ·
         {{ leg.legNumber }} of {{ leg.legCount }}
@@ -71,41 +69,25 @@ defineProps<{ leg: NextLeg }>()
 
       <dl class="mt-3 flex flex-wrap gap-y-3 divide-x divide-border-strong">
         <div class="pr-5">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Cargo
-          </dt>
+          <dt class="eyebrow">Cargo</dt>
           <dd class="font-mono text-base font-semibold">
             {{ lb(leg.cargoLb) }}
           </dd>
         </div>
         <div class="px-5">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Fuel
-          </dt>
+          <dt class="eyebrow">Fuel</dt>
           <dd class="font-mono text-base font-semibold">
             {{ leg.fuelGal }} gal
           </dd>
         </div>
         <div class="px-5">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            ETE
-          </dt>
+          <dt class="eyebrow">ETE</dt>
           <dd class="font-mono text-base font-semibold">
             {{ hhmm(leg.eteMinutes) }}
           </dd>
         </div>
         <div class="pl-5">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Pays
-          </dt>
+          <dt class="eyebrow">Pays</dt>
           <dd class="font-mono text-base font-semibold text-good">
             {{ money(leg.pay) }}
           </dd>

@@ -12,12 +12,7 @@ defineProps<{ items: UpcomingCost[] }>()
     class="rounded-2xl border bg-card p-4 shadow-card"
     aria-labelledby="coming-up-title"
   >
-    <h2
-      id="coming-up-title"
-      class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-    >
-      Coming up
-    </h2>
+    <h2 id="coming-up-title" class="eyebrow">Coming up</h2>
     <ul v-if="items.length" class="mt-2 divide-y">
       <li
         v-for="item in items"

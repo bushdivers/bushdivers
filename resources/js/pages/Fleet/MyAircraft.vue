@@ -43,8 +43,7 @@ const attention = computed(() =>
   props.owned.filter((ac) => ac.health.needsMaintenance)
 )
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

@@ -3,7 +3,7 @@ import { InfiniteScroll, Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 import { Badge } from '@/components/ui/badge'
-import { count, hhmm, money, nm } from '@/lib/format'
+import { count, hhmm, money, monthLabel, nm } from '@/lib/format'
 import { detail } from '@/routes/logbook'
 
 import {
@@ -13,7 +13,6 @@ import {
   type LogbookView,
   bandBadge,
   groupByMonth,
-  monthLabel,
   shortDay,
 } from './logbook'
 import LogbookFilters from './LogbookFilters.vue'
@@ -66,8 +65,7 @@ const statCards = computed(() => [
   },
 ])
 
-const th =
-  'px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-4 py-2.5 text-left'
 </script>
 
 <template>

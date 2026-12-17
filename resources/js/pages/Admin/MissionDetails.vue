@@ -162,8 +162,7 @@ const bulkOpen = ref(false)
 const injectUploaded = ref(true)
 
 const card = 'rounded-2xl border bg-card p-5 shadow-card'
-const th =
-  'px-3 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2.5 text-left'
 const td = 'px-3 py-2.5 align-middle'
 const textarea =
   'w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm dark:bg-input/30'

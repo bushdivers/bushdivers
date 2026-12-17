@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import {
   type AircraftHealth,
   aircraftStatus,
+  annualStatus,
   conditionTone,
   healthNotes,
   next100hr,
   nextOverhaul,
+  periodProgress,
   rentalPeriod,
 } from './aircraft'
 
@@ -119,6 +121,35 @@ describe('aircraft helpers', () => {
     expect(healthNotes(health({ condition: 65 }), now)[0]).toEqual({
       tone: 'warn',
       text: 'Condition 65%: maintenance costs more below 70%',
+    })
+  })
+})
+
+describe('periodProgress and annualStatus', () => {
+  it('measures how far through a period now is, kept within 0–100', () => {
+    const start = '2026-12-10T12:00:00Z'
+    expect(periodProgress(start, '2026-12-20T12:00:00Z', now)).toBe(50)
+    expect(periodProgress(start, '2026-12-12T12:00:00Z', now)).toBe(100)
+    expect(
+      periodProgress('2026-12-16T12:00:00Z', '2026-12-20T12:00:00Z', now)
+    ).toBe(0)
+    expect(periodProgress(start, start, now)).toBe(100)
+  })
+
+  it('places the annual inspection in its year', () => {
+    const annual = {
+      lastAt: '2026-06-15T12:00:00Z',
+      dueAt: '2026-12-25T12:00:00Z',
+      overdue: false,
+    }
+    const status = annualStatus(annual, now)
+    expect(status.days).toBe(10)
+    expect(Math.round(status.progress)).toBe(95)
+    expect(
+      annualStatus({ lastAt: null, dueAt: null, overdue: false }, now)
+    ).toEqual({
+      progress: 0,
+      days: null,
     })
   })
 })

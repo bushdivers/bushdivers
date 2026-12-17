@@ -113,9 +113,7 @@ const runway = computed(() => {
 
     <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
       <div v-for="stat in stats" :key="stat.label">
-        <dt
-          class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
-        >
+        <dt class="eyebrow">
           {{ stat.label }}
         </dt>
         <dd
@@ -133,9 +131,7 @@ const runway = computed(() => {
     <div class="space-y-2 rounded-xl border bg-surface-2 p-3">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h3
-            class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
-          >
+          <h3 class="eyebrow">
             At <span class="font-mono">{{ destination.identifier }}</span>
           </h3>
           <p class="truncate text-sm font-semibold">{{ destination.name }}</p>

@@ -5,7 +5,6 @@ import {
   filterCounts,
   healthSentence,
   matchesFilter,
-  monthName,
   wind,
 } from './hq'
 
@@ -33,14 +32,6 @@ describe('fleet filters', () => {
       inUse: 2,
       maintenance: 1,
     })
-  })
-})
-
-describe('monthName', () => {
-  it('names a month', () => {
-    expect(monthName('2026-12')).toBe('Dec')
-    expect(monthName('2026-01', true)).toBe('January')
-    expect(monthName('nope')).toBe('—')
   })
 })
 

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { cents, money } from '@/lib/format'
+import { cents, money, percent } from '@/lib/format'
 import { apply } from '@/routes/loans'
 
 import type { LoanTerms } from './finances'
@@ -48,7 +48,7 @@ watch(open, (isOpen) => {
 const borrowing = computed(() => props.mode === 'borrow')
 const hint = computed(() =>
   borrowing.value
-    ? `Up to ${cents(props.max)}, at ${(props.terms.apr * 100).toFixed(1)}% APR, repaid over ${props.terms.termMonths} months.`
+    ? `Up to ${cents(props.max)}, at ${percent(props.terms.apr, 1)} APR, repaid over ${props.terms.termMonths} months.`
     : `Up to ${cents(props.max)}, from your balance. No fee for paying early.`
 )
 

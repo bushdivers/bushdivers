@@ -97,8 +97,7 @@ function approveOlderPireps() {
   )
 }
 
-const th =
-  'px-3 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2.5 text-left'
 const td = 'px-3 py-2.5 align-middle'
 </script>
 
@@ -184,7 +183,8 @@ const td = 'px-3 py-2.5 align-middle'
               <th :class="[th, 'hidden md:table-cell']">Aircraft</th>
               <th :class="[th, 'hidden lg:table-cell']">Distance</th>
               <th :class="[th, 'hidden lg:table-cell']">Block</th>
-              <th :class="th">Checks</th>
+              <!-- On phones the checks show in the review sheet. -->
+              <th :class="[th, 'hidden sm:table-cell']">Checks</th>
               <th :class="[th, 'text-right']">Pay</th>
             </tr>
           </thead>
@@ -201,7 +201,7 @@ const td = 'px-3 py-2.5 align-middle'
               <td :class="td">
                 <button
                   type="button"
-                  class="rounded font-mono font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  class="rounded font-mono font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   @click.stop="selectedId = p.id"
                 >
                   {{ pirepNumber(p.id) }}
@@ -231,7 +231,7 @@ const td = 'px-3 py-2.5 align-middle'
               <td :class="[td, 'hidden font-mono lg:table-cell']">
                 {{ p.flightTime === null ? '—' : hhmm(p.flightTime) }}
               </td>
-              <td :class="td">
+              <td :class="[td, 'hidden sm:table-cell']">
                 <div class="flex flex-wrap gap-1">
                   <Badge
                     v-if="p.checks.speed.tooFast"

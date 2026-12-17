@@ -4,7 +4,7 @@ import { onKeyStroke, useMediaQuery } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import { Badge } from '@/components/ui/badge'
-import { count, hhmm, nm } from '@/lib/format'
+import { count, hhmm, monthLabel, nm } from '@/lib/format'
 
 import FlightSummaryCard from './FlightSummaryCard.vue'
 import {
@@ -16,7 +16,6 @@ import {
   type LogbookView,
   bandBadge,
   groupByMonth,
-  monthLabel,
   shortDay,
 } from './logbook'
 import LogbookFilters from './LogbookFilters.vue'

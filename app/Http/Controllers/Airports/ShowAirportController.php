@@ -31,8 +31,13 @@ class ShowAirportController extends Controller
      */
     public function __invoke(Request $request, $icao = null): Response | RedirectResponse
     {
+        // No ICAO: the pilot's own airport (Find contracts, and links from the help).
         if (!$icao) {
-            return redirect()->back()->with(['error' => 'Airport not found']);
+            $here = $request->user()?->location?->identifier;
+
+            return $here
+                ? redirect()->route('airport', $here)
+                : redirect()->back()->with(['error' => 'Airport not found']);
         }
 
         $icao = strtoupper($icao);

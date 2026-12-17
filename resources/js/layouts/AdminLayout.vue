@@ -34,17 +34,16 @@ const item =
         >
         <span class="text-muted-foreground">Staff only</span>
       </p>
+      <!-- relative: keeps sr-only text inside the scroller, so it can't widen the page. -->
       <div
-        class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-4 lg:overflow-visible lg:px-0"
+        class="relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-4 lg:overflow-visible lg:px-0"
       >
         <div
           v-for="g in groups"
           :key="g.label"
           class="flex gap-1 lg:flex-col lg:gap-0.5"
         >
-          <p
-            class="hidden px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase lg:block"
-          >
+          <p class="hidden px-3 pb-1 eyebrow lg:block">
             {{ g.label }}
           </p>
           <Link

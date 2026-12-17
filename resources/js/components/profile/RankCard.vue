@@ -53,12 +53,7 @@ function state(rank: RankStep): 'done' | 'current' | 'next' {
     class="rounded-2xl border bg-card p-4 shadow-card"
     aria-labelledby="rank-title"
   >
-    <h2
-      id="rank-title"
-      class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-    >
-      Rank
-    </h2>
+    <h2 id="rank-title" class="eyebrow">Rank</h2>
 
     <div v-if="current" class="mt-3 flex items-center gap-3">
       <img :src="current.image" alt="" class="h-10 w-auto shrink-0" />

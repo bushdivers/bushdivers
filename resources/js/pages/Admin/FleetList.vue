@@ -103,8 +103,7 @@ const chip =
   'h-8 rounded-full border px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 const chipOn = 'border-primary bg-primary-soft text-primary-text'
 const chipOff = 'bg-card text-foreground-2 hover:bg-sunken'
-const th =
-  'px-3 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2.5 text-left'
 const td = 'px-3 py-2.5 align-middle'
 const tableCard = 'overflow-x-auto rounded-2xl border bg-card shadow-card'
 </script>

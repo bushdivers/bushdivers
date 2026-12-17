@@ -65,8 +65,7 @@ const details = computed(() => {
 })
 
 const card = 'rounded-2xl border bg-card p-4 shadow-card'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

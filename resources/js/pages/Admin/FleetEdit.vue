@@ -116,12 +116,10 @@ const liveryOpen = computed({
 })
 
 const card = 'rounded-2xl border bg-card p-5 shadow-card'
-const legend =
-  'mb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const legend = 'eyebrow mb-2'
 const grid = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
 const switchRow = 'flex items-center gap-3'
-const th =
-  'px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2 text-left'
 const td = 'px-3 py-2 align-middle'
 </script>
 

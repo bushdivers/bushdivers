@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 
 import { chartGeometry } from '@/components/finances/finances'
-import { money } from '@/lib/format'
+import { money, monthName } from '@/lib/format'
 
-import { type MonthTotals, monthName } from './hq'
+import type { MonthTotals } from './hq'
 
 /**
  * The company balance at the end of each month as a line over a soft fill,

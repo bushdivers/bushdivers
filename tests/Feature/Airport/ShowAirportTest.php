@@ -66,11 +66,16 @@ class ShowAirportTest extends TestCase
             ->assertInertia(fn ($page) => $page->where('needsContracts', false));
     }
 
+    public function test_without_an_icao_opens_the_pilots_airport(): void
+    {
+        $here = Airport::factory()->create(['identifier' => 'AYMH']);
+        $this->user->update(['current_airport_id' => $here->id]);
+
+        $this->get(route('airport'))->assertRedirect(route('airport', 'AYMH'));
+    }
+
     public function test_fails_if_not_found(): void
     {
-        $response = $this->get(route('airport'));
-        $response->assertSessionHas('error');
-
         $response = $this->get(route('airport', ['icao' => 'NOTEXIST']));
         $response->assertSessionHas('error');
     }

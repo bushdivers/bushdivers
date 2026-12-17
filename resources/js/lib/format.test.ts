@@ -16,9 +16,13 @@ import {
   kt,
   lb,
   money,
+  monthKey,
+  monthLabel,
+  monthName,
   monthYear,
   nm,
   perGallon,
+  percent,
   shortDate,
   timeLeft,
   zulu,
@@ -47,6 +51,24 @@ describe('format', () => {
   it('formats a month and year in UTC', () => {
     expect(monthYear('2021-03-31T23:30:00+00:00')).toBe('Mar 2021')
     expect(monthYear(null)).toBe('—')
+  })
+
+  it('keys and names months in UTC', () => {
+    expect(monthKey('2025-06-30T23:59:00Z')).toBe('2025-06')
+    expect(monthKey(new Date('2026-12-01T00:30:00Z'))).toBe('2026-12')
+    expect(monthKey(null)).toBe('')
+    expect(monthName('2026-12')).toBe('Dec')
+    expect(monthName('2026-01', true)).toBe('January')
+    expect(monthName('nope')).toBe('—')
+    expect(monthLabel('2025-07')).toBe('July 2025')
+    expect(monthLabel('nope')).toBe('—')
+  })
+
+  it('formats a fraction as a percentage', () => {
+    expect(percent(0.42)).toBe('42%')
+    expect(percent(0.065, 1)).toBe('6.5%')
+    expect(percent('0.1')).toBe('10%')
+    expect(percent(null)).toBe('—')
   })
 
   it('formats ledger money to the cent, signed when asked', () => {

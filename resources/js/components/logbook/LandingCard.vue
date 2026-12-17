@@ -42,12 +42,7 @@ const marker = computed(() =>
     class="space-y-4 rounded-2xl border bg-card p-4 shadow-card lg:p-5"
   >
     <div class="flex items-center justify-between gap-2">
-      <h2
-        id="landing-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Landing
-      </h2>
+      <h2 id="landing-title" class="eyebrow">Landing</h2>
       <Badge
         v-if="landing"
         :class="['border-transparent', bandBadge(landing.band)]"

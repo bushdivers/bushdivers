@@ -69,11 +69,7 @@ const steps = [
         aria-hidden="true"
       />
       <div class="relative mx-auto max-w-[1140px] px-5 py-16 lg:px-8 lg:py-24">
-        <p
-          class="text-[11px] font-semibold tracking-wider text-primary-text uppercase"
-        >
-          Flight-sim virtual airline
-        </p>
+        <p class="eyebrow text-primary-text">Flight-sim virtual airline</p>
         <h1
           class="mt-3 max-w-xl text-[32px] leading-tight font-bold lg:text-[40px]"
         >
@@ -105,9 +101,7 @@ const steps = [
 
         <dl class="mt-12 flex flex-wrap gap-x-10 gap-y-4">
           <div v-for="stat in statList" :key="stat.label">
-            <dt
-              class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-            >
+            <dt class="eyebrow">
               {{ stat.label }}
             </dt>
             <dd class="mt-1 font-mono text-2xl font-semibold">

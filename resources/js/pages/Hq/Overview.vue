@@ -8,11 +8,10 @@ import {
   type CompanyAircraft,
   type HqCounts,
   type MonthTotals,
-  monthName,
   statuses,
 } from '@/components/hq/hq'
 import MonthlyBalanceChart from '@/components/hq/MonthlyBalanceChart.vue'
-import { count, money } from '@/lib/format'
+import { count, money, monthName } from '@/lib/format'
 import { map as liveMap } from '@/routes/flights'
 import { finances, fleet as fleetPage, hubs as hubsPage } from '@/routes/hq'
 
@@ -77,8 +76,7 @@ const shown = computed(() => inUse.value.slice(0, 5))
 
 const card = 'rounded-2xl border bg-card shadow-card'
 const stat = 'rounded-2xl border bg-card px-4 py-3 shadow-card'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 const more =
   'text-sm font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
 </script>

@@ -218,11 +218,7 @@ const carrying = computed(() => {
       <!-- Aircraft, times, cargo -->
       <dl class="grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 text-sm">
         <div>
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Aircraft
-          </dt>
+          <dt class="eyebrow">Aircraft</dt>
           <dd class="mt-0.5 font-semibold">
             {{ flight.aircraft?.type ?? '—' }}
           </dd>
@@ -231,11 +227,7 @@ const carrying = computed(() => {
           </dd>
         </div>
         <div>
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Departed
-          </dt>
+          <dt class="eyebrow">Departed</dt>
           <template v-if="flight.departedAt">
             <dd class="mt-0.5 font-mono font-semibold">
               {{ zulu(flight.departedAt) }}
@@ -247,11 +239,7 @@ const carrying = computed(() => {
           <dd v-else class="mt-0.5 text-muted-foreground">Not yet</dd>
         </div>
         <div v-if="flight.cargo.items.length" class="col-span-2">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Carrying
-          </dt>
+          <dt class="eyebrow">Carrying</dt>
           <dd class="mt-0.5 font-semibold">
             {{ carrying.total }}
             <span class="font-normal text-foreground-2">
@@ -267,11 +255,7 @@ const carrying = computed(() => {
           </dd>
         </div>
         <div v-else class="col-span-2">
-          <dt
-            class="text-[11px] tracking-wider text-muted-foreground uppercase"
-          >
-            Carrying
-          </dt>
+          <dt class="eyebrow">Carrying</dt>
           <dd class="mt-0.5 text-muted-foreground">Nothing (empty leg)</dd>
         </div>
       </dl>

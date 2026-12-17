@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 
 import { niceScale } from '@/components/finances/finances'
-import { money } from '@/lib/format'
+import { money, monthName } from '@/lib/format'
 
-import { type MonthTotals, monthName } from './hq'
+import type { MonthTotals } from './hq'
 
 /**
  * Income (good) beside costs (muted) for each month, on round gridlines

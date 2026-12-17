@@ -102,8 +102,7 @@ const chip = (on: boolean) => [
     ? 'border-primary bg-primary-soft text-primary-text'
     : 'bg-card text-foreground-2 hover:bg-sunken',
 ]
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

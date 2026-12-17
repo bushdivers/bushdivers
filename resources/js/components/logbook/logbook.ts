@@ -1,5 +1,6 @@
 /** Types and helpers for a logbook flight (`ShowPirepController`). */
 import type { AirportInfo } from '@/components/airport/airport'
+import { monthKey } from '@/lib/format'
 
 export interface LogbookAirport {
   icao: string
@@ -135,20 +136,6 @@ export interface LogbookMonth {
   minutes: number
   pay: number
 }
-
-/** The `YYYY-MM` (UTC) a flight belongs to, as the server groups them. */
-export const monthKey = (date: string | null): string =>
-  date ? new Date(date).toISOString().slice(0, 7) : ''
-
-const monthFormat = new Intl.DateTimeFormat('en-GB', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-/** `2025-07` → `July 2025`. */
-export const monthLabel = (key: string): string =>
-  monthFormat.format(new Date(`${key}-01T00:00:00Z`))
 
 /** Day of the month for a list row: `Jul 02`. */
 export function shortDay(date: string | null): string {

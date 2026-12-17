@@ -24,6 +24,7 @@ import {
   aircraftKind,
   destinations,
   groupAircraft,
+  groupsInView,
 } from './contract'
 import MapAircraftStack from './MapAircraftStack.vue'
 
@@ -46,6 +47,8 @@ const props = defineProps<{
   fuel: FuelAirport[] | null
   /** Space the panels cover, so fitted views land in what's left. */
   padding: Required<PaddingOptions>
+  /** Where the map credits sit (see `BaseMap`). */
+  attribution?: 'bottom-right' | 'top-left'
 }>()
 
 const emit = defineEmits<{
@@ -411,36 +414,58 @@ function updateSources() {
 
 // --- Markers: aircraft and the picked route's label -----------------------
 
-// Each aircraft (or stack) is a maplibre marker; Vue renders into it.
+// Each aircraft (or stack) near the view is a maplibre marker; Vue renders
+// into it. Markers are kept by group, so panning only adds and removes the
+// ones that come into or leave the view.
 interface AircraftMarker {
-  id: number
   group: AircraftGroup
   el: HTMLElement
   marker: Marker
 }
 const aircraftMarkers = shallowRef<AircraftMarker[]>([])
 const openAircraft = ref<string | null>(null)
-let markerId = 0
+let aircraftGroups: AircraftGroup[] = []
 
-function syncAircraft() {
-  for (const { marker } of aircraftMarkers.value) marker.remove()
-  const m = map.value
-  if (!m) {
-    aircraftMarkers.value = []
-    return
-  }
+/** Groups the aircraft the layers show; on aircraft or layer changes. */
+function regroupAircraft() {
   const shown = props.aircraft.filter((ac) =>
     aircraftKind(ac, props.userId) === 'fleet'
       ? props.layers.fleet
       : props.layers.myAircraft
   )
-  aircraftMarkers.value = groupAircraft(shown).map((group) => {
+  aircraftGroups = groupAircraft(shown)
+  placeAircraft()
+}
+
+/** Markers for the groups in or near the view; after each move. */
+function placeAircraft() {
+  const m = map.value
+  if (!m) return
+  const b = m.getBounds()
+  const view = {
+    west: b.getWest(),
+    south: b.getSouth(),
+    east: b.getEast(),
+    north: b.getNorth(),
+  }
+  const current = new globalThis.Map(
+    aircraftMarkers.value.map((a) => [a.group.key, a])
+  )
+  const next = groupsInView(aircraftGroups, view).map((group) => {
+    const kept = current.get(group.key)
+    if (kept) {
+      current.delete(group.key)
+      kept.marker.setLngLat(lngLat(group.position))
+      return { ...kept, group }
+    }
     const el = document.createElement('div')
     const marker = new Marker({ element: el })
       .setLngLat(lngLat(group.position))
       .addTo(m)
-    return { id: ++markerId, group, el, marker }
+    return { group, el, marker }
   })
+  for (const { marker } of current.values()) marker.remove()
+  aircraftMarkers.value = next
 }
 
 let routeLabel: Marker | null = null
@@ -505,7 +530,8 @@ function onReady(m: Map) {
   m.on('mouseleave', 'fc-dests', () => (m.getCanvas().style.cursor = ''))
   // A popover doesn't follow the map, so moving it closes the popover.
   m.on('movestart', () => (openAircraft.value = null))
-  syncAircraft()
+  m.on('moveend', placeAircraft)
+  regroupAircraft()
 }
 
 watch(
@@ -519,7 +545,15 @@ watch(
   ],
   updateSources
 )
-watch(() => [props.aircraft, props.layers], syncAircraft)
+// Only the aircraft layers regroup; the contract layers don't move them.
+watch(
+  [
+    () => props.aircraft,
+    () => props.layers.fleet,
+    () => props.layers.myAircraft,
+  ],
+  regroupAircraft
+)
 watch(
   () => props.selected,
   (c) => {
@@ -550,10 +584,11 @@ onBeforeUnmount(() => {
   <BaseMap
     :center="lngLat(airport)"
     :zoom="7"
+    :attribution="attribution"
     @ready="onReady"
     @styleload="addLayers"
   />
-  <Teleport v-for="a in aircraftMarkers" :key="a.id" :to="a.el">
+  <Teleport v-for="a in aircraftMarkers" :key="a.group.key" :to="a.el">
     <MapAircraftStack
       v-model:open-key="openAircraft"
       :group="a.group"

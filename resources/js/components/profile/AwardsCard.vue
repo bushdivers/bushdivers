@@ -36,12 +36,7 @@ const shown = computed(() => filterAwards(props.awards, filter.value))
     aria-labelledby="awards-title"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2
-        id="awards-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
-        Awards and badges
-      </h2>
+      <h2 id="awards-title" class="eyebrow">Awards and badges</h2>
       <SegmentedControl
         v-model="filter"
         label="Show awards"

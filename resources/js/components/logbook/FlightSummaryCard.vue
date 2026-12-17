@@ -118,10 +118,7 @@ defineEmits<{ close: [] }>()
     </dl>
 
     <p class="flex items-center justify-between gap-2 text-sm">
-      <span
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-        >Landing</span
-      >
+      <span class="eyebrow">Landing</span>
       <Badge
         v-if="flight.landingBand && flight.landingRate !== null"
         :class="['border-transparent', bandBadge(flight.landingBand)]"

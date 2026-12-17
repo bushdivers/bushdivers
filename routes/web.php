@@ -81,11 +81,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/loans/auto-pay', \App\Http\Controllers\Loans\UpdateLoanAutoPayController::class)
         ->name('loans.auto-pay');
 
-    Route::get('/resources', \App\Http\Controllers\Resources\ShowResourcesController::class)
-        ->name('resources');
-    Route::post('/resources', \App\Http\Controllers\Resources\AddResourceController::class)
-        ->name('resources.add');
-
     // Airports
     Route::get('/airports/{icao?}', \App\Http\Controllers\Airports\ShowAirportController::class)
         ->name('airport');

@@ -33,6 +33,13 @@ const kindColour: Record<AircraftKind, string> = {
   rental: 'var(--warn)',
 }
 
+// A rental's disc has a dashed rim too, so it doesn't rest on colour alone
+// (the rental and mine colours are close).
+const rim = (kind: AircraftKind) =>
+  kind === 'rental'
+    ? 'border-[1.5px] border-dashed border-current'
+    : 'ring-1 ring-border'
+
 const planes = computed(() =>
   props.group.aircraft.map((ac) => {
     const kind = aircraftKind(ac, props.userId)
@@ -142,7 +149,7 @@ function setOpen(key: string, open: boolean) {
         'absolute inset-0 grid size-7 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         expanded
           ? 'bg-foreground font-mono text-xs font-semibold text-background'
-          : 'bg-surface shadow-card ring-1 ring-border',
+          : ['bg-surface shadow-card', rim(planes[0].kind)],
       ]"
       :style="expanded ? undefined : { color: kindColour[planes[0].kind] }"
       @click="toggle"
@@ -167,7 +174,8 @@ function setOpen(key: string, open: boolean) {
       <PopoverTrigger
         :aria-label="p.label"
         :class="[
-          'group absolute inset-0 grid size-7 cursor-pointer place-items-center rounded-full bg-surface shadow-card ring-1 ring-border transition-[translate,visibility] duration-150 outline-none hover:z-10 hover:ring-2 hover:ring-border-strong focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50',
+          'group absolute inset-0 grid size-7 cursor-pointer place-items-center rounded-full bg-surface shadow-card transition-[translate,visibility] duration-150 outline-none hover:z-10 hover:ring-2 hover:ring-border-strong focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50',
+          rim(p.kind),
           stacked && !expanded && 'invisible',
         ]"
         :style="{

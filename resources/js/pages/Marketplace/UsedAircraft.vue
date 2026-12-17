@@ -93,8 +93,7 @@ const sortedUsed = computed(() =>
 
 const overhaulIn = (ac: UsedAircraft) => nextOverhaul(ac.health.engines)
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

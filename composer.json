@@ -21,7 +21,8 @@
         "mjaschen/phpgeo": "^6.0",
         "predis/predis": "^3.2",
         "symfony/http-client": "^8.0",
-        "symfony/mailjet-mailer": "^8.0"
+        "symfony/mailjet-mailer": "^8.0",
+        "symfony/yaml": "^8.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",

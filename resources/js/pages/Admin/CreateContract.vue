@@ -129,8 +129,7 @@ function submit() {
 }
 
 const card = 'rounded-2xl border bg-card shadow-card'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 const row = 'flex items-baseline justify-between gap-3 py-2 text-sm'
 </script>
 

@@ -28,12 +28,7 @@ const circumference = 2 * Math.PI * 26
     aria-labelledby="mission-progress"
     class="rounded-2xl border bg-card p-4 shadow-card"
   >
-    <h2
-      id="mission-progress"
-      class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-    >
-      Mission progress
-    </h2>
+    <h2 id="mission-progress" class="eyebrow">Mission progress</h2>
 
     <div class="mt-3 flex items-center gap-4">
       <svg viewBox="0 0 64 64" class="size-16 shrink-0" aria-hidden="true">
@@ -97,11 +92,7 @@ const circumference = 2 * Math.PI * 26
     </dl>
 
     <div v-if="hub" class="mt-3 rounded-xl border bg-surface-2 p-3">
-      <p
-        class="text-[11px] font-semibold tracking-wider text-primary-text uppercase"
-      >
-        New hub
-      </p>
+      <p class="eyebrow text-primary-text">New hub</p>
       <p class="mt-1 flex items-center gap-2">
         <span class="font-mono text-2xl font-bold">{{ hub.icao }}</span>
         <img

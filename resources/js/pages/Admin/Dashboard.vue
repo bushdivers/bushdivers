@@ -66,7 +66,7 @@ const topCountry = computed(() => props.countries?.[0]?.flights ?? 1)
 
 const card = 'rounded-2xl border bg-card p-4 shadow-card'
 const tile = 'rounded-2xl border bg-card px-4 py-3 shadow-card'
-const eyebrow = 'text-[11px] font-semibold tracking-wider uppercase'
+const eyebrow = 'eyebrow'
 const skeleton = 'animate-pulse rounded-2xl border bg-card shadow-card'
 </script>
 

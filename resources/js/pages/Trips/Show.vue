@@ -18,7 +18,7 @@ import {
   tripTotals,
 } from '@/components/trips/trip'
 import { Button } from '@/components/ui/button'
-import { gal, hhmm, lb, money, nm, timeLeft } from '@/lib/format'
+import { gal, hhmm, lb, money, nm, percent, timeLeft } from '@/lib/format'
 import { dispatch } from '@/routes'
 import {
   aircraft as aircraftStep,
@@ -81,10 +81,8 @@ const loadParts = (p: LegPlan) => [
   { label: 'On board', value: p.load.weight, class: 'bg-primary' },
 ]
 
-const th =
-  'px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2 text-left'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>
@@ -242,8 +240,7 @@ const eyebrow =
                 </td>
                 <td class="px-3 py-3 font-mono text-xs">
                   <template v-if="variant"
-                    >Avg load
-                    {{ Math.round(totals.averageLoad * 100) }}%</template
+                    >Avg load {{ percent(totals.averageLoad) }}</template
                   >
                 </td>
                 <td class="px-3 py-3 font-mono">{{ gal(totals.fuel) }}</td>
@@ -350,10 +347,7 @@ const eyebrow =
           aria-labelledby="next-title"
           class="space-y-3 rounded-2xl bg-sidebar p-5 text-white shadow-card"
         >
-          <h2
-            id="next-title"
-            class="text-[11px] font-semibold tracking-wider text-sidebar-primary uppercase"
-          >
+          <h2 id="next-title" class="eyebrow text-sidebar-primary">
             Next up · Leg {{ next.leg.index + 1 }}
           </h2>
           <p class="font-mono text-[28px] leading-none font-semibold">

@@ -33,7 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { lb, money } from '@/lib/format'
+import { lb, money, percent } from '@/lib/format'
 import { aircraft as aircraftStep, load, show, topUp } from '@/routes/trips'
 import {
   destroy as removeContract,
@@ -252,8 +252,7 @@ const offRoute = computed(() =>
     .filter((c): c is TripContract => !!c)
 )
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>
@@ -616,7 +615,7 @@ const eyebrow =
         {{ trip.contracts.length === 1 ? 'contract' : 'contracts' }}</span
       >
       <span v-if="variant" class="font-mono text-sm font-semibold"
-        >Avg load {{ Math.round(totals.averageLoad * 100) }}%</span
+        >Avg load {{ percent(totals.averageLoad) }}</span
       >
       <span class="font-mono text-sm font-semibold text-good">{{
         money(totals.pay)

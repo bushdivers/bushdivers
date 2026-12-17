@@ -98,10 +98,7 @@ function pickVariant(id: unknown) {
     aria-labelledby="aircraft-title"
     class="flex flex-col gap-2 columns:min-h-0"
   >
-    <h2
-      id="aircraft-title"
-      class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-    >
+    <h2 id="aircraft-title" class="eyebrow">
       1 · Aircraft at <span class="font-mono">{{ departure }}</span>
     </h2>
 

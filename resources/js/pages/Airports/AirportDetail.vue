@@ -1,14 +1,27 @@
 <script setup lang="ts">
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/vue3'
-import { CloudSun, Fuel, Layers, SlidersHorizontal } from '@lucide/vue'
+import {
+  ArrowLeft,
+  CloudSun,
+  Fuel,
+  Layers,
+  SlidersHorizontal,
+} from '@lucide/vue'
 import {
   onKeyStroke,
+  useElementSize,
   useIntervalFn,
   useLocalStorage,
-  useMediaQuery,
   useNow,
 } from '@vueuse/core'
-import { type Component, computed, ref, watch } from 'vue'
+import {
+  type Component,
+  computed,
+  nextTick,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 
 import type {
   AirportInfo,
@@ -28,10 +41,13 @@ import {
   type ContractFilters,
   type MapAircraft,
   type MapLayers,
+  type PanelLayout,
   activeFilterCount,
   applyFilters,
   defaultFilters,
   defaultLayers,
+  mapKeyFits,
+  panelLayout,
 } from '@/components/contracts/contract'
 import {
   Popover,
@@ -98,16 +114,34 @@ const canRetry = computed(
 
 function select(id: number | null) {
   outcome.value = null
+  showAirport.value = false
   selectedId.value = id === selectedId.value ? null : id
 }
 function selectDestination(airportId: number) {
   outcome.value = null
+  showAirport.value = false
   selectedId.value =
     shown.value.find((c) => c.arr_airport_id === airportId)?.id ?? null
 }
 function closeCard() {
   outcome.value = null
   selectedId.value = null
+  showAirport.value = false
+}
+
+// Without room for the airport card on the right, the airport line in the
+// contracts panel swaps the list for it, with a way back.
+const showAirport = ref(false)
+const backButton = useTemplateRef<HTMLButtonElement>('back')
+async function openAirport() {
+  showAirport.value = true
+  await nextTick()
+  backButton.value?.focus()
+}
+async function closeAirport() {
+  showAirport.value = false
+  await nextTick()
+  document.getElementById('airport-details')?.focus()
 }
 // Escape in a toolbar popover only closes the popover.
 onKeyStroke('Escape', (event) => {
@@ -190,13 +224,40 @@ const filterCount = computed(() => activeFilterCount(filters.value))
 
 // --- Layout -----------------------------------------------------------------
 
+// The panels follow the map's width, not the window's: the sidebar takes
+// 232px from 1024px wide.
+const frame = useTemplateRef<HTMLElement>('frame')
+const { width: mapWidth, height: mapHeight } = useElementSize(frame)
+const layout = computed(() => panelLayout(mapWidth.value))
+const split = computed(() => layout.value === 'split')
+
+// Phones put the map credits top left, folded, clear of the bottom sheet.
+// Read once: the map places its controls when it's made.
+const phone = !window.matchMedia('(min-width: 48rem)').matches
+
 // Fit views into the part of the map the panels don't cover.
-const wide = useMediaQuery('(min-width: 768px)')
-const padding = computed(() =>
-  wide.value
-    ? { top: 0, right: 352, bottom: 44, left: 376 }
-    : { top: 0, right: 0, bottom: window.innerHeight * 0.45, left: 0 }
-)
+const padding = computed(() => {
+  switch (layout.value) {
+    case 'split':
+      return { top: 0, right: 352, bottom: 44, left: 376 }
+    case 'single':
+      return { top: 0, right: 0, bottom: 0, left: 376 }
+    default:
+      return { top: 0, right: 0, bottom: mapHeight.value * 0.45, left: 0 }
+  }
+})
+
+// Where the toolbar centres, and where the contracts panel sits.
+const toolbarInset: Record<PanelLayout, string> = {
+  sheet: 'inset-x-3',
+  single: 'right-14 left-[376px]',
+  split: 'right-[352px] left-[376px]',
+}
+const panelPlace: Record<PanelLayout, string> = {
+  sheet: 'inset-x-3 bottom-3 max-h-[45%]',
+  single: 'top-4 left-4 max-h-[calc(100%-2rem)] w-[360px]',
+  split: 'top-4 left-4 max-h-[calc(100%-2rem)] w-[360px]',
+}
 
 // Swatches: a short line, or a dot for points and aircraft.
 const lineSwatch = 'h-0.5 w-4 rounded'
@@ -212,7 +273,11 @@ const key = computed(() => {
     { label: 'Picked', swatch: `${lineSwatch} bg-primary`, on: true },
     { label: 'Fleet', swatch: `${dotSwatch} bg-info`, on: l.fleet },
     { label: 'Mine', swatch: `${dotSwatch} bg-primary`, on: l.myAircraft },
-    { label: 'Rental', swatch: `${dotSwatch} bg-warn`, on: l.myAircraft },
+    {
+      label: 'Rental',
+      swatch: 'size-3 rounded-full border-2 border-dashed border-warn',
+      on: l.myAircraft,
+    },
     {
       label: 'My contracts',
       swatch: `${lineSwatch} bg-info`,
@@ -235,7 +300,7 @@ const key = computed(() => {
 <template>
   <Head :title="`Find contracts · ${airport.identifier}`" />
 
-  <div class="absolute inset-0 bg-chart-bg">
+  <div ref="frame" class="absolute inset-0 bg-chart-bg">
     <ContractsMap
       :airport="airport"
       :contracts="shown"
@@ -247,6 +312,7 @@ const key = computed(() => {
       :user-id="userId"
       :fuel="openTool === 'fuel' ? fuel : null"
       :padding="padding"
+      :attribution="phone ? 'top-left' : 'bottom-right'"
       @select="select"
       @select-destination="selectDestination"
     />
@@ -254,7 +320,10 @@ const key = computed(() => {
 
   <!-- Map tools: top centre, between the panels. -->
   <div
-    class="pointer-events-none absolute inset-x-3 top-4 flex justify-center md:right-[352px] md:left-[376px]"
+    :class="[
+      'pointer-events-none absolute top-4 flex justify-center',
+      toolbarInset[layout],
+    ]"
   >
     <div
       class="pointer-events-auto flex gap-0.5 rounded-xl border bg-card p-1 shadow-card"
@@ -316,11 +385,16 @@ const key = computed(() => {
     </div>
   </div>
 
-  <!-- Contracts: top left on wider screens, a bottom sheet on phones. -->
+  <!-- Contracts: top left on wider screens, a bottom sheet on phones.
+       Without the right card, the picked contract or the airport shows
+       here instead of the list. -->
   <div
-    class="absolute inset-x-3 bottom-3 flex max-h-[45%] flex-col overflow-hidden rounded-2xl border bg-card shadow-card md:inset-x-auto md:top-4 md:bottom-auto md:left-4 md:max-h-[calc(100%-2rem)] md:w-[360px]"
+    :class="[
+      'absolute flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card',
+      panelPlace[layout],
+    ]"
   >
-    <div v-if="cardContract && !wide" class="overflow-y-auto">
+    <div v-if="cardContract && !split" class="overflow-y-auto">
       <ContractCard
         :contract="cardContract"
         :now="now"
@@ -331,6 +405,18 @@ const key = computed(() => {
         @take="takeContract"
       />
     </div>
+    <div v-else-if="showAirport && !split" class="overflow-y-auto">
+      <button
+        ref="back"
+        type="button"
+        class="mx-4 mt-3 -mb-1 flex cursor-pointer items-center gap-1.5 rounded py-1 text-sm font-semibold text-primary-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        @click="closeAirport"
+      >
+        <ArrowLeft class="size-4" aria-hidden="true" />
+        Contracts
+      </button>
+      <AirportCard :airport="airport" :metar="metar" />
+    </div>
     <ContractList
       v-else
       v-model:filters="filters"
@@ -340,14 +426,16 @@ const key = computed(() => {
       :selected-id="selectedId"
       :generating="generating && contracts.length === 0"
       :now="now"
+      :airport-details="!split"
       @select="select"
+      @show-airport="openAirport"
       @reset-filters="filters = { ...defaultFilters }"
     />
   </div>
 
   <!-- The airport, or the picked contract: top right, left of the zoom. -->
   <div
-    v-if="wide"
+    v-if="split"
     class="absolute top-4 right-14 max-h-[calc(100%-5rem)] w-[300px] overflow-y-auto rounded-2xl border bg-card shadow-card"
   >
     <ContractCard
@@ -366,7 +454,8 @@ const key = computed(() => {
 
   <!-- Key -->
   <ul
-    class="absolute bottom-4 left-1/2 hidden -translate-x-1/2 items-center gap-4 rounded-full border bg-card px-4 py-1.5 text-xs text-foreground-2 shadow-card lg:flex"
+    v-if="mapKeyFits(mapWidth)"
+    class="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-full border bg-card px-4 py-1.5 text-xs text-foreground-2 shadow-card"
     aria-label="Map key"
   >
     <li v-for="item in key" :key="item.label" class="flex items-center gap-1.5">

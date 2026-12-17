@@ -14,10 +14,9 @@ import {
   costCategories,
   healthLabels,
   healthSentence,
-  monthName,
 } from '@/components/hq/hq'
 import IncomeCostsChart from '@/components/hq/IncomeCostsChart.vue'
-import { money } from '@/lib/format'
+import { money, monthKey, monthName } from '@/lib/format'
 
 /**
  * The company's money: a health read, balance, this month, fixed costs and
@@ -49,7 +48,7 @@ const props = defineProps<{
 }>()
 
 const thisMonth = computed(() => props.months?.at(-1))
-const currentMonth = monthName(new Date().toISOString().slice(0, 7))
+const currentMonth = monthName(monthKey(new Date()))
 const largest = computed(() =>
   Math.max(1, ...(props.costs ?? []).map((c) => c.total))
 )
@@ -77,8 +76,7 @@ const banner = {
 
 const card = 'rounded-2xl border bg-card shadow-card'
 const stat = 'rounded-2xl border bg-card px-4 py-3 shadow-card'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

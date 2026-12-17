@@ -76,8 +76,7 @@ function toggleActive() {
 }
 
 const row = 'flex items-baseline justify-between gap-3 py-2 text-sm'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

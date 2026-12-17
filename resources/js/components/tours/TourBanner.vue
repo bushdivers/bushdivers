@@ -33,9 +33,8 @@ const rings = [40, 70, 100, 130, 160, 190, 220]
         stroke-width="1"
       />
     </svg>
-    <p
-      class="relative min-h-4 text-[11px] font-semibold tracking-wider uppercase"
-    >
+    <!-- White, not the eyebrow's muted grey, which fails on the tour colours. -->
+    <p class="relative min-h-4 eyebrow text-white">
       {{ region }}
     </p>
     <p class="relative truncate text-lg leading-snug font-bold">{{ title }}</p>

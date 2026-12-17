@@ -103,8 +103,7 @@ function remove() {
   })
 }
 
-const th =
-  'px-3 py-2.5 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const th = 'eyebrow px-3 py-2.5 text-left'
 const td = 'px-3 py-2.5 align-middle'
 </script>
 

@@ -172,6 +172,16 @@ export function gal(value: Numeric): string {
   return n === null ? '—' : `${whole.format(n)} gal`
 }
 
+/**
+ * A fraction as a percentage: `percent(0.42)` → `42%`, `percent(0.065, 1)`
+ * → `6.5%` (APR).
+ */
+export function percent(fraction: Numeric, places = 0): string {
+  const n = toNumber(fraction)
+  if (n === null) return '—'
+  return `${(n * 100).toFixed(places)}%`
+}
+
 const dayDateFormat = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short',
   day: 'numeric',
@@ -222,6 +232,48 @@ const monthYearFormat = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+
+/**
+ * The `YYYY-MM` month (UTC) a date falls in, as the server groups by month:
+ * the key `monthName` and `monthLabel` take.
+ */
+export function monthKey(date: string | Date | null | undefined): string {
+  if (!date) return ''
+  const d = new Date(date)
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 7)
+}
+
+const monthNameFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  timeZone: 'UTC',
+})
+const longMonthNameFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  timeZone: 'UTC',
+})
+const monthLabelFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+const fromMonthKey = (key: string): Date | null => {
+  const d = new Date(`${key}-01T00:00:00Z`)
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+/** `2026-12` → `Dec` (or `December` with `long`). */
+export function monthName(key: string, long = false): string {
+  const d = fromMonthKey(key)
+  if (!d) return '—'
+  return (long ? longMonthNameFormat : monthNameFormat).format(d)
+}
+
+/** `2025-07` → `July 2025`, for month group headings. */
+export function monthLabel(key: string): string {
+  const d = fromMonthKey(key)
+  return d ? monthLabelFormat.format(d) : '—'
+}
 
 /** Month and year: `Mar 2021`. */
 export function monthYear(date: string | Date | null | undefined): string {

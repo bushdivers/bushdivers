@@ -181,7 +181,7 @@ const icaoInput =
       <AlertDialogFooter>
         <AlertDialogCancel>Keep it</AlertDialogCancel>
         <Button
-          class="bg-danger text-white hover:bg-danger/90"
+          class="bg-danger text-danger-foreground hover:bg-danger/90"
           :disabled="sellForm.processing"
           @click="confirmSell"
         >

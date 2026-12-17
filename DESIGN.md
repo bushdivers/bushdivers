@@ -17,7 +17,7 @@ The design system: principles, layout, components, patterns and tokens that ever
 **App shell** (`AppLayout`):
 
 - **Sidebar**: always dark navy, whatever the theme. A flat list (order in `navigation.ts`) with thin dividers between groups and no group headings; Admin last, under its own divider, for staff only. The bottom holds the pilot location card and the balance, nothing else. Active item: slightly lighter navy, white text, a 3px accent bar on the left edge, the icon in the light accent. Counts are small mono badges in the sidebar accent.
-- **Top bar**: on the page background, no fill or border at rest; it sticks to the top and gets a hairline and `shadow-bar` once content scrolls under it. Search on the left (⌘K / Ctrl K: airports, aircraft and pilots, grouped, a few of each; below `md` an icon button opens it in a sheet from the top); on the right, the flight status chip while a flight is filed (info tint) or in the air (accent tint, a pulsing dot that stays still with reduced motion), linking to Dispatch, then theme toggle, Help and the avatar menu. No sim connection status in the web app.
+- **Top bar**: on the page background, no fill or border at rest; it sticks to the top and gets a hairline and `shadow-bar` once content scrolls under it. Search on the left (⌘K / Ctrl K: airports, aircraft and pilots, grouped, a few of each; below `md` an icon button opens it in a sheet from the top); on the right, the flight status chip while a flight is filed (info tint) or in the air (accent tint, a pulsing dot that stays still with reduced motion), linking to Dispatch, then theme toggle, Help (opens the help panel) and the avatar menu. No sim connection status in the web app.
 - **Small screens** (below `lg`, 1024px): the sidebar becomes a sheet from the left, opened from a menu button in the top bar; it closes on navigation, Esc or a click outside.
 
 **Public pages** (`PublicLayout`, signed out): a 56px header (logo, theme toggle, **Log in** / **Join**), the page at most 1140px wide, and a footer. Long text is a single column at most 68 characters wide.
@@ -71,6 +71,7 @@ The design system: principles, layout, components, patterns and tokens that ever
 
 - `FormField` for every field: label, control, hint and the server error linked to it; an error clears when the field is edited. Numeric fields are mono, with the unit inside on the right.
 - Editing a row opens a `Sheet` on the right; larger editors are their own pages.
+- **Help panel**: the top bar's Help button (accent-tinted while open) toggles a `Sheet` on the right, non-modal so there's no dark overlay and the page stays in view, with the help topic for the current page (markdown in `resources/help`, one topic per page, Getting started otherwise), a Related list and All topics (with a search over titles and text). A new topic starts scrolled to the top. Pages named in a topic are links to them. It closes on Esc, a click outside or navigation. Topic text is 14px in `--text-2`, headings bold in `--text`, links in accent text. No screenshots: they go out of date.
 - `AlertDialog` for confirmations and small forms (rename, an amount). A destructive action is a danger ghost or outline button, confirmed in a dialog that says what's kept, with a danger confirm button.
 - Flows: a `Stepper` of numbered steps joined by lines. The current step is accent, done steps get an info check, and a step that links gets a sunken tint and underline on hover.
 
@@ -87,10 +88,10 @@ The design system: principles, layout, components, patterns and tokens that ever
 
 Every map uses `BaseMap` (`components/map`): maplibre on OpenFreeMap's positron tiles (OpenStreetMap data, no key), recoloured from the chart tokens so maps read as a sectional chart in light and dark: land `--chart-bg`, water `--chart-water`, roads and land cover `--chart-line`, boundaries `--chart-grid`, labels `--chart-ink`. Roads, buildings and province names are hidden. Controls (zoom, fullscreen) sit top right in surface cards; no map-type switch.
 
-- **Map pages** are full bleed (`setLayoutProps({ fullBleed: true })`) with panels floating over the map: a 360px card top left from `md` (a bottom sheet, max 45% height, on phones) and, for the picked item, a 300px card top right, left of the zoom buttons. Page tools (weather, filters, layers) sit in a toolbar card at the top centre: 32px buttons with icon and label (icons only, with tooltips, below 1440px), each opening a popover below it, one at a time; an open tool is tinted accent. A key along the bottom explains colours and lines.
+- **Map pages** are full bleed (`setLayoutProps({ fullBleed: true })`) with panels floating over the map, laid out from the map's width (not the window's, since the sidebar takes 232px from `lg`): a bottom sheet (max 45% height) under 768px; a 360px card top left from 768px; and, once the map is 940px wide, a 300px card top right, left of the zoom buttons, for the picked item. Without the right card, the picked item replaces the list in the left card, with a way back. Page tools (weather, filters, layers) sit in a toolbar card at the top centre of the map left uncovered: 32px buttons with icon and label (icons only, with tooltips, below 1440px), each opening a popover below it, one at a time; an open tool is tinted accent. A key along the bottom explains colours and lines, shown only where it clears the panels and credits. On phones the map credits sit top left, folded to the ⓘ button, clear of the sheet.
 - **Maps in a card** (`BaseMap` with `in-card`) leave a plain scroll to the page: pinch or ⌘/Ctrl + scroll zooms, and on touch one finger scrolls the page and two move the map. A plain scroll shows a short hint saying so. The key goes in the card header. They fit what they show.
 - **Airports**: a ring in `--chart-ink` with the ICAO in bold; the departure or home airport is an accent disc with a surface ring.
-- **Aircraft**: a surface disc with the plane icon rotated to the heading, coloured by phase (on ground `--text-3`, climb `--info`, cruise `--accent`, descent `--warn`) or, on layers, by source (fleet `--info`, mine `--accent`, rental `--warn`). Aircraft are buttons: a click opens a popover with the details and a link to the aircraft. Aircraft parked at the same airport stack into one marker with a `+n` badge; hovering, focusing or tapping it fans them out in a ring so each can be picked, and Esc or leaving folds it again. Moving the map closes the popover.
+- **Aircraft**: a surface disc with the plane icon rotated to the heading, coloured by phase (on ground `--text-3`, climb `--info`, cruise `--accent`, descent `--warn`) or, on layers, by source (fleet `--info`, mine `--accent`, rental `--warn` with a dashed rim, since the rental and mine colours are close). Only aircraft in or near the view are drawn. Aircraft are buttons: a click opens a popover with the details and a link to the aircraft. Aircraft parked at the same airport stack into one marker with a `+n` badge; hovering, focusing or tapping it fans them out in a ring so each can be picked, and Esc or leaving folds it again. Moving the map closes the popover.
 - **Routes**: flown solid 3px, still to fly dashed 1.75px. A planned route: flown legs solid ink, the selected or next leg solid accent (or info), the rest dashed `--chart-ink`. A route with a direction has a filled dot where the cargo is, a ring at the destination and arrowheads along the line. A picked route is solid 3px accent with a `29 NM · 051°` label at its midpoint; everything else fades (35%, or 15% behind a flown track).
 - **Previews**: a change not yet made (a contract before it's added) is a ghost: a dotted accent line at about 55% opacity with faint rings for new airports; the map refits to include it.
 - **Flown tracks**: solid 3px accent, the direct line dashed `--chart-ink`, the touchdown a `--danger` dot.
@@ -120,12 +121,14 @@ Themes: `light` (default) and `dark`, set by a class on the root (`th-light` / `
 | `--good` / `--good-soft`        | `#15803D` / `#DCFCE7` | `#4ADE80` / 14% tint |
 | `--warn` / `--warn-soft`        | `#975A06` / `#FEF3C7` | `#FBBF24` / 14% tint |
 | `--info` / `--info-soft`        | `#1E40AF` / `#E0EAFF` | `#93C5FD` / 16% tint |
+| `--info-ink` (text on info)     | `#FFFFFF`             | `#0B1019`            |
 | `--chart-bg`                    | `#F8F4E6`             | `#16202F`            |
 | `--chart-line` (contours)       | `#DCCFAE`             | `#26344A`            |
 | `--chart-grid`                  | `#C9BC98`             | `#2F3F58`            |
 | `--chart-ink` (labels)          | `#6B5F45`             | `#8FA0B6`            |
 | `--chart-water`                 | `#D7E5E4`             | `#132B3C`            |
 | `--danger` / `--danger-soft`    | `#B91C1C` / `#FEE2E2` | `#F87171` / 14% tint |
+| `--danger-ink` (text on danger) | `#FFFFFF`             | `#1F0606`            |
 
 Derived tokens (computed with `color-mix`):
 
@@ -166,7 +169,7 @@ The tokens above are defined as CSS variables in `resources/css/app.css` and exp
 | `primary-soft` / `primary-text`                                                                                                            | `--accent-soft` / `--accent-text`                  |                                                               |
 | `border` / `border-strong` / `input`                                                                                                       | `--border` / `--border-strong` / `--border-strong` |                                                               |
 | `ring`                                                                                                                                     | `--accent`                                         |                                                               |
-| `good`, `warn`, `info`, `danger` (+ `-soft`)                                                                                               | status tokens                                      | `destructive` = `danger`                                      |
+| `good`, `warn`, `info`, `danger` (+ `-soft`)                                                                                               | status tokens                                      | `destructive` = `danger`; `info-foreground` = `--info-ink`    |
 | `chart-bg`, `chart-line`, `chart-grid`, `chart-ink`, `chart-water`                                                                         | chart tokens                                       |                                                               |
 | `sidebar`, `sidebar-foreground`, `sidebar-muted`, `sidebar-accent` (hover), `sidebar-active`, `sidebar-primary` (accent), `sidebar-border` | `--side-*`                                         |                                                               |
 
@@ -179,6 +182,7 @@ The `dark:` variant follows the `th-dark` class.
 - Text contrast is at least 4.5:1 in both themes. Check any new token pair, and the accent-as-text on tinted backgrounds.
 - Use real `<button>`, `<a>` and `<label>`. Icon-only buttons (theme toggle, help, avatar) get an `aria-label`. The avatar menu uses `aria-haspopup` and `aria-expanded`, closes on Esc and on a click outside, and returns focus to its button.
 - Everything must be reachable by keyboard with a visible focus ring.
+- Reduced motion: overlays fade without sliding or zooming (a global rule in `app.css`), hover lifts stay still (`motion-reduce:hover:translate-y-0`), and pulsing dots stop. Spinners and loading skeletons keep going.
 - Decorative SVG (the chart texture) is `aria-hidden`. The trip it shows is also given in text.
 - Don't rely on colour alone. Pair status colours with text ("Over by 300 lb").
 - Don't use CSS variables inside SVG presentation attributes. Set `style="color: var(--x)"` and use `currentColor`.

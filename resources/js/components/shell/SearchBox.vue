@@ -81,8 +81,7 @@ function go(href: unknown) {
 const input = ref<InstanceType<typeof ComboboxInput> | null>(null)
 defineExpose({ focus: () => input.value?.$el?.focus() })
 
-const label =
-  'px-2 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase'
+const label = 'eyebrow px-2 pt-2 pb-1'
 const code = 'w-16 shrink-0 font-mono font-semibold'
 </script>
 

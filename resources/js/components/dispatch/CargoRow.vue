@@ -137,7 +137,10 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
       disabled && !checked ? 'opacity-60' : '',
     ]"
   >
-    <div class="flex items-start gap-3">
+    <!-- Phones: fit and pay go under the details, the menu stays top right. -->
+    <div
+      class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 sm:flex"
+    >
       <Checkbox
         :id="id"
         v-model="checked"
@@ -145,7 +148,7 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
         class="mt-0.5 size-5"
         :aria-describedby="`${id}-detail`"
       />
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 sm:flex-1">
         <label :for="id" class="block cursor-pointer text-sm font-semibold">
           {{ contractTitle(c) }}
         </label>
@@ -153,9 +156,17 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
           :id="`${id}-detail`"
           class="mt-0.5 font-mono text-xs text-muted-foreground"
         >
-          → <AirportLink :airport="c.arr_airport" /> · {{ nm(c.distance) }} ·
-          {{ loadText(c) }} ·
-          <span :class="hoursLeft < 24 ? 'font-semibold text-warn' : ''">
+          <span class="whitespace-nowrap"
+            >→ <AirportLink :airport="c.arr_airport"
+          /></span>
+          · <span class="whitespace-nowrap">{{ nm(c.distance) }}</span> ·
+          <span class="whitespace-nowrap">{{ loadText(c) }}</span> ·
+          <span
+            :class="[
+              'whitespace-nowrap',
+              hoursLeft < 24 ? 'font-semibold text-warn' : '',
+            ]"
+          >
             {{ timeLeft(c.expires_at, now) }}
           </span>
           <template v-if="unloadsEarly">
@@ -176,7 +187,9 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
         </p>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
+      <div
+        class="col-start-2 row-start-2 mt-2 flex shrink-0 items-center gap-2 sm:mt-0 sm:h-8"
+      >
         <Badge
           v-if="fit === 'fits'"
           class="border-transparent bg-good-soft text-good"
@@ -205,11 +218,13 @@ const unit = computed(() => (isPassenger(c.value) ? 'pax' : 'lb'))
         </Badge>
 
         <span
-          class="w-20 text-right font-mono text-base font-semibold text-good"
+          class="font-mono text-base font-semibold text-good sm:w-20 sm:text-right"
         >
           {{ money(c.contract_value) }}
         </span>
+      </div>
 
+      <div class="col-start-3 row-start-1 -mt-1.5 sm:mt-0 sm:-ml-1">
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
             <Button

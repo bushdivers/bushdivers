@@ -40,6 +40,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/search', \App\Http\Controllers\General\SearchController::class)
         ->name('search');
+    Route::get('/help', \App\Http\Controllers\General\ShowHelpController::class)
+        ->name('help');
+    Route::get('/help/search', \App\Http\Controllers\General\SearchHelpController::class)
+        ->name('help.search');
     Route::get('/jumpseat/search', \App\Http\Controllers\Crew\SearchJumpseatController::class)
         ->name('jumpseat.search');
     Route::get('/airport/search/{search}', \App\Http\Controllers\Airports\GetAirportFromSearchController::class)

@@ -24,7 +24,7 @@ import LoanCard from '@/components/finances/LoanCard.vue'
 import MonthBreakdown from '@/components/finances/MonthBreakdown.vue'
 import TransactionsTable from '@/components/finances/TransactionsTable.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
-import { money } from '@/lib/format'
+import { money, monthKey, monthName, percent } from '@/lib/format'
 import { finances } from '@/routes/crew'
 
 /**
@@ -50,7 +50,7 @@ const range = ref<Range>('30d')
 const picked = computed(() => ranges.find((r) => r.value === range.value)!)
 const series = computed(() => lastDays(props.history ?? [], picked.value.days))
 
-const monthName = new Date().toLocaleString('en-GB', { month: 'long' })
+const currentMonth = monthName(monthKey(new Date()), true)
 
 const filter = ref<TransactionFilter>(props.filter)
 watch(filter, (value) =>
@@ -65,8 +65,7 @@ watch(filter, (value) =>
 
 const owed = computed(() => props.loan?.owed ?? 0)
 const card = 'rounded-2xl border bg-card px-4 py-3 shadow-card'
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>
@@ -111,8 +110,8 @@ const eyebrow =
         </dd>
         <dd class="text-xs text-muted-foreground">
           <template v-if="loan"
-            >of {{ money(loan.borrowed) }} · {{ (terms.apr * 100).toFixed(1) }}%
-            APR</template
+            >of {{ money(loan.borrowed) }} ·
+            {{ percent(terms.apr, 1) }} APR</template
           >
           <template v-else>no loan</template>
         </dd>
@@ -174,7 +173,7 @@ const eyebrow =
               <MonthBreakdown
                 v-if="month"
                 :month="month"
-                :month-name="monthName"
+                :month-name="currentMonth"
               />
             </Deferred>
           </div>

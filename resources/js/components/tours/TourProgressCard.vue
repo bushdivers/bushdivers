@@ -61,12 +61,7 @@ const joinTour = () =>
     aria-labelledby="your-progress"
     class="rounded-2xl border border-primary bg-card p-4 shadow-card"
   >
-    <h2
-      id="your-progress"
-      class="text-[11px] font-semibold tracking-wider text-primary-text uppercase"
-    >
-      Your progress
-    </h2>
+    <h2 id="your-progress" class="eyebrow text-primary-text">Your progress</h2>
 
     <template v-if="mine">
       <div class="mt-3 flex items-center gap-4">
@@ -120,9 +115,7 @@ const joinTour = () =>
       </div>
 
       <div v-if="next" class="mt-4 rounded-xl border bg-surface-2 p-3">
-        <p class="text-[11px] font-semibold tracking-wider text-info uppercase">
-          Next · Leg {{ next.n }}
-        </p>
+        <p class="eyebrow text-info">Next · Leg {{ next.n }}</p>
         <p class="mt-1 font-mono text-2xl font-bold">
           {{ next.from.icao }}
           <span class="text-primary-text" aria-label="to">→</span>

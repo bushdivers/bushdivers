@@ -40,9 +40,7 @@ const line = computed(() =>
   <div v-else class="space-y-3">
     <dl class="grid grid-cols-3 gap-3">
       <div v-for="stat in stats" :key="stat.label">
-        <dt
-          class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
-        >
+        <dt class="eyebrow">
           {{ stat.label }}
         </dt>
         <dd class="mt-0.5 font-mono text-sm font-semibold">{{ stat.value }}</dd>

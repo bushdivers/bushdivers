@@ -10,6 +10,7 @@ import {
   HUNDRED_HOUR_MINS,
   MAINTENANCE_CONDITION,
   aircraftStatus,
+  annualStatus,
   conditionTone,
   toneText,
 } from '@/components/aircraft/aircraft'
@@ -156,23 +157,7 @@ const fuelTile = computed(() =>
     : fuelName(ac.value.fuelType)
 )
 
-/** How far through its year the annual inspection is (0–100). */
-const annualProgress = computed(() => {
-  const { lastAt, dueAt } = health.value.annual
-  if (!lastAt || !dueAt) return 0
-  const start = new Date(lastAt).getTime()
-  const end = new Date(dueAt).getTime()
-  return Math.min(
-    100,
-    Math.max(0, ((Date.now() - start) / (end - start)) * 100)
-  )
-})
-const annualDays = computed(() => {
-  const due = health.value.annual.dueAt
-  return due
-    ? Math.ceil((new Date(due).getTime() - Date.now()) / 86_400_000)
-    : null
-})
+const annual = computed(() => annualStatus(health.value.annual))
 
 const pct = (part: number, whole: number) =>
   `${Math.min(100, Math.max(0, (part / whole) * 100))}%`
@@ -217,8 +202,7 @@ const specRows = computed(() =>
   ].filter((s) => s.value !== null)
 )
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
 </script>
 
@@ -421,8 +405,8 @@ const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
                     <strong :class="health.annual.overdue && 'text-danger'">{{
                       shortDate(health.annual.dueAt)
                     }}</strong>
-                    <template v-if="annualDays !== null && annualDays > 0">
-                      ({{ annualDays }} days)</template
+                    <template v-if="annual.days !== null && annual.days > 0">
+                      ({{ annual.days }} days)</template
                     >
                     <template v-else> (overdue)</template>
                   </template>
@@ -449,7 +433,7 @@ const card = 'rounded-2xl border bg-card p-4 shadow-card lg:p-5'
                   'h-full rounded-full',
                   health.annual.overdue ? 'bg-danger' : 'bg-good',
                 ]"
-                :style="{ width: `${annualProgress}%` }"
+                :style="{ width: `${annual.progress}%` }"
               />
             </div>
           </div>

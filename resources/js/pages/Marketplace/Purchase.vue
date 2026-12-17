@@ -121,8 +121,7 @@ const title = computed(() =>
     ? `New ${props.fleet.name}`
     : `${props.aircraft?.registration} · ${props.fleet.name}`
 )
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

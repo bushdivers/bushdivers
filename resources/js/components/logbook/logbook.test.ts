@@ -6,8 +6,6 @@ import {
   bandBadge,
   bankText,
   groupByMonth,
-  monthKey,
-  monthLabel,
   pitchText,
   routeWidth,
   scalePosition,
@@ -63,10 +61,8 @@ describe('logbook list helpers', () => {
     pay: 0,
   })
 
-  it('labels months and days in UTC', () => {
-    expect(monthLabel('2025-07')).toBe('July 2025')
+  it('labels days in UTC', () => {
     expect(shortDay('2025-07-02T23:30:00Z')).toBe('Jul 02')
-    expect(monthKey('2025-06-30T23:59:00Z')).toBe('2025-06')
   })
 
   it('groups loaded rows under their months, leaving out months not loaded yet', () => {

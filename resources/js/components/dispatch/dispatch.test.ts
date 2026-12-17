@@ -13,6 +13,7 @@ import {
   estimatedPay,
   fitOf,
   fuelCost,
+  fuelForSale,
   fuelPlan,
   loadOf,
   matchSuggestions,
@@ -212,6 +213,20 @@ describe('fuel', () => {
     expect(maxFuelLoad(airport, AVGAS, 20, 330)).toBe(70)
     expect(maxFuelLoad(airport, JET, 20, 330)).toBe(330)
     expect(maxFuelLoad({ ...airport, is_hub: true }, AVGAS, 20, 330)).toBe(330)
+  })
+
+  it('reports the fuel for sale: null (no limit) at hubs or when unknown, never below zero', () => {
+    const airport = {
+      is_hub: false,
+      avgas_qty: 50,
+      jetfuel_qty: -10,
+      avgas_price: '6.50',
+      jetfuel_price: '4.00',
+    }
+    expect(fuelForSale(airport, AVGAS)).toBe(50)
+    expect(fuelForSale(airport, JET)).toBe(0)
+    expect(fuelForSale({ ...airport, avgas_qty: null }, AVGAS)).toBeNull()
+    expect(fuelForSale({ ...airport, is_hub: true }, AVGAS)).toBeNull()
   })
 
   it('costs the fuel added at the local price', () => {

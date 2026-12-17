@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { CircleHelp, Menu } from '@lucide/vue'
+import { ref } from 'vue'
 
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import type { AuthUser } from '@/types/inertia'
 
 import AvatarMenu from './AvatarMenu.vue'
 import FlightStatusChip from './FlightStatusChip.vue'
+import HelpPanel from './HelpPanel.vue'
 import TopBarSearch from './TopBarSearch.vue'
 
 defineProps<{ user: AuthUser }>()
 defineEmits<{ openNavigation: [] }>()
+
+const helpOpen = ref(false)
 
 const iconButton =
   'bg-surface shadow-card hover:bg-sunken focus-visible:ring-ring/50 grid size-8 place-items-center rounded-lg border text-foreground-2 outline-none focus-visible:ring-3'
@@ -31,15 +35,15 @@ const iconButton =
     <div class="ml-auto flex items-center gap-2">
       <FlightStatusChip />
       <ThemeToggle />
-      <a
-        href="https://bush-divers-1.gitbook.io/bush-divers/"
-        target="_blank"
-        rel="noopener"
-        :class="iconButton"
-        aria-label="Help (opens the docs in a new tab)"
-      >
-        <CircleHelp class="size-4" aria-hidden="true" />
-      </a>
+      <HelpPanel v-model:open="helpOpen">
+        <button
+          type="button"
+          :class="[iconButton, helpOpen && 'bg-primary-soft text-primary-text']"
+          aria-label="Help"
+        >
+          <CircleHelp class="size-4" aria-hidden="true" />
+        </button>
+      </HelpPanel>
       <AvatarMenu :user="user" />
     </div>
   </header>

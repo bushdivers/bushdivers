@@ -85,9 +85,7 @@ const groups = computed(() =>
         :href="airport(user.location.identifier)"
         class="block rounded-xl border border-sidebar-border p-3 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
       >
-        <span
-          class="flex justify-between text-[11px] tracking-wider text-sidebar-muted uppercase"
-        >
+        <span class="flex justify-between eyebrow text-sidebar-muted">
           <span>Pilot location</span>
           <span class="font-mono">{{ user.pilot_id }}</span>
         </span>

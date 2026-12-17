@@ -98,8 +98,7 @@ function resetCareer() {
 }
 
 const card = 'rounded-2xl border bg-card p-6 shadow-card'
-const sectionTitle =
-  'border-b pb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const sectionTitle = 'eyebrow border-b pb-2'
 const toggleRow = 'flex items-start justify-between gap-6 py-3'
 </script>
 

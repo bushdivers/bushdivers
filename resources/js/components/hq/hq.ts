@@ -156,22 +156,6 @@ export function filterCounts(
   }
 }
 
-const monthFormat = new Intl.DateTimeFormat('en-GB', {
-  month: 'short',
-  timeZone: 'UTC',
-})
-const longMonthFormat = new Intl.DateTimeFormat('en-GB', {
-  month: 'long',
-  timeZone: 'UTC',
-})
-
-/** `2026-12` → `Dec` (or `December` with `long`). */
-export function monthName(month: string, long = false): string {
-  const d = new Date(`${month}-01T00:00:00Z`)
-  if (Number.isNaN(d.getTime())) return '—'
-  return (long ? longMonthFormat : monthFormat).format(d)
-}
-
 /** One sentence for the health banner. */
 export function healthSentence(health: Health): string {
   const covered =

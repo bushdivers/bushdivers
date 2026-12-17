@@ -75,8 +75,7 @@ const usedCount = computed(
   () => shown.value.filter((t) => t.usedFrom !== null).length
 )
 
-const eyebrow =
-  'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase'
+const eyebrow = 'eyebrow'
 </script>
 
 <template>

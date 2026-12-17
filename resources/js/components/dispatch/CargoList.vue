@@ -100,10 +100,7 @@ const emptyLegTime = (distance: number) =>
     class="flex flex-col gap-2 columns:min-h-0"
   >
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2
-        id="cargo-title"
-        class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-      >
+      <h2 id="cargo-title" class="eyebrow">
         2 · Cargo from <span class="font-mono">{{ airport.identifier }}</span>
       </h2>
       <div class="flex items-center gap-3">
@@ -213,7 +210,7 @@ const emptyLegTime = (distance: number) =>
 
         <button
           type="button"
-          class="flex w-full items-center gap-3 rounded-xl border bg-surface-2 p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover"
+          class="flex w-full items-center gap-3 rounded-xl border bg-surface-2 p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover motion-reduce:hover:translate-y-0"
           @click="flyEmpty = true"
         >
           <span
@@ -240,7 +237,7 @@ const emptyLegTime = (distance: number) =>
           <button
             v-if="nearestWork"
             type="button"
-            class="flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-primary-soft p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover"
+            class="flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-primary-soft p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover motion-reduce:hover:translate-y-0"
             @click="emit('reposition', nearestWork.airport.identifier)"
           >
             <span
@@ -278,7 +275,7 @@ const emptyLegTime = (distance: number) =>
 
         <button
           type="button"
-          class="flex w-full items-center gap-3 rounded-xl border bg-surface-2 p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover"
+          class="flex w-full items-center gap-3 rounded-xl border bg-surface-2 p-3 text-left transition hover:-translate-y-px hover:shadow-card-hover motion-reduce:hover:translate-y-0"
           @click="panel = 'custom'"
         >
           <span

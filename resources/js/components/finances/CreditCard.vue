@@ -23,12 +23,7 @@ const used = computed(() =>
     class="rounded-2xl border bg-card p-4 shadow-card"
     aria-labelledby="credit-title"
   >
-    <h2
-      id="credit-title"
-      class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-    >
-      Credit
-    </h2>
+    <h2 id="credit-title" class="eyebrow">Credit</h2>
     <p class="mt-2 flex items-baseline justify-between gap-2">
       <span class="font-mono text-2xl font-semibold text-good">{{
         money(credit.available)

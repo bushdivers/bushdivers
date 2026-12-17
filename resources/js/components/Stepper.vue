@@ -50,7 +50,7 @@ const linked = (step: Step, i: number) =>
             :class="[
               'flex size-6 items-center justify-center rounded-full font-mono text-xs font-semibold',
               i < current
-                ? 'bg-info text-white dark:text-background'
+                ? 'bg-info text-info-foreground'
                 : i === current
                   ? 'bg-primary text-primary-foreground'
                   : 'border border-border-strong text-muted-foreground',
