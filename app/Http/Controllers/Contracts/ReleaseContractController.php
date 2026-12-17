@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Gives one of the pilot's own contracts back, so another pilot can take
  * it. A fuel contract is cancelled instead, and its fuel goes back on sale
- * where it was loaded.
+ * where it was loaded. A custom route is the pilot's own, so it is deleted.
  */
 class ReleaseContractController extends Controller
 {
@@ -30,6 +30,12 @@ class ReleaseContractController extends Controller
             $contract->delete();
 
             return redirect()->back()->with(['success' => 'Fuel contract cancelled']);
+        }
+
+        if ($contract->is_custom) {
+            $contract->delete();
+
+            return redirect()->back()->with(['success' => 'Custom route deleted']);
         }
 
         $contract->is_available = true;

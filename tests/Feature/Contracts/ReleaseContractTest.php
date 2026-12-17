@@ -87,6 +87,17 @@ class ReleaseContractTest extends TestCase
         $this->assertEquals(110, $airport->refresh()->avgas_qty);
     }
 
+    public function test_deletes_a_custom_route_instead_of_giving_it_to_others(): void
+    {
+        $this->contract->forceFill(['is_custom' => true])->save();
+
+        $this->actingAs($this->user)
+            ->post(route('contracts.release', $this->contract))
+            ->assertSessionHas('success');
+
+        $this->assertModelMissing($this->contract);
+    }
+
     public function test_old_api_routes_are_gone(): void
     {
         $body = ['id' => $this->contract->id, 'userId' => $this->user->id, 'action' => 'remove'];
