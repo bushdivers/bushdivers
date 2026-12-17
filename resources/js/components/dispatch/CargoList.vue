@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Deferred } from '@inertiajs/vue3'
-import { ArrowRight, Ellipsis, MapPin, Plus, Send, X } from '@lucide/vue'
+import {
+  ArrowRight,
+  ChevronDown,
+  FilePlus,
+  Fuel,
+  MapPin,
+  Plus,
+  Send,
+  X,
+} from '@lucide/vue'
 import { computed, ref } from 'vue'
 
 import type { AirportInfo } from '@/components/airport/airport'
@@ -102,28 +111,40 @@ const emptyLegTime = (distance: number) =>
           <Checkbox v-model="flyEmpty" :disabled="forceEmpty" />
           Fly empty
         </label>
-        <button
-          type="button"
-          class="flex items-center gap-1 text-sm font-semibold text-primary-text hover:underline"
-          :aria-expanded="panel === 'custom'"
-          @click="panel = panel === 'custom' ? null : 'custom'"
-        >
-          <Plus class="size-3.5" aria-hidden="true" /> Custom contract
-        </button>
-        <DropdownMenu v-if="hasFuelForSale">
-          <DropdownMenuTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="More cargo options"
-            >
-              <Ellipsis />
-            </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            class="flex items-center gap-1 text-sm font-semibold text-primary-text hover:underline"
+          >
+            <Plus class="size-3.5" aria-hidden="true" /> New cargo
+            <ChevronDown class="size-3.5" aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="panel = 'fuel'"
-              >Create fuel cargo…</DropdownMenuItem
+          <DropdownMenuContent align="end" class="w-64">
+            <DropdownMenuItem class="items-start" @select="panel = 'custom'">
+              <FilePlus class="mt-0.5" aria-hidden="true" />
+              <span>
+                <span class="block font-medium">Custom contract</span>
+                <span class="block text-xs text-muted-foreground">
+                  Your own job from {{ airport.identifier }} to anywhere
+                </span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              class="items-start"
+              :disabled="!hasFuelForSale"
+              @select="panel = 'fuel'"
             >
+              <Fuel class="mt-0.5" aria-hidden="true" />
+              <span>
+                <span class="block font-medium">Fuel cargo</span>
+                <span class="block text-xs text-muted-foreground">
+                  {{
+                    hasFuelForSale
+                      ? 'Deliver fuel from here to restock another airport'
+                      : 'No fuel for sale here'
+                  }}
+                </span>
+              </span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
