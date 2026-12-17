@@ -71,4 +71,18 @@ class EndRentalTest extends TestCase
 
         $this->assertDatabaseMissing('user_accounts', ['user_id' => $this->user->id]);
     }
+
+    public function test_returning_twice_charges_once(): void
+    {
+        $rental = $this->rental([
+            'started_at' => Carbon::parse('2026-12-10'),
+            'return_by' => Carbon::parse('2026-12-13'),
+        ]);
+        $stale = Rental::find($rental->id);
+
+        $this->assertSame(700.0, $this->endRental->execute($rental, Carbon::parse('2026-12-14 12:00')));
+        $this->assertSame(0.0, $this->endRental->execute($stale, Carbon::parse('2026-12-14 12:00')));
+
+        $this->assertDatabaseCount('user_accounts', 1);
+    }
 }

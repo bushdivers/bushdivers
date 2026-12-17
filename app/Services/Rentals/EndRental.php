@@ -6,6 +6,7 @@ use App\Models\Enums\TransactionTypes;
 use App\Models\Rental;
 use App\Services\Finance\AddUserTransaction;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 class EndRental
 {
@@ -23,15 +24,25 @@ class EndRental
      */
     public function execute(Rental $rental, ?CarbonInterface $now = null): float
     {
-        $charges = $this->calcRentalReturn->execute($rental, $now);
+        // Locked, and nothing happens if it's already back, so a double click
+        // or the late-return job running at the same time can't charge twice.
+        return DB::transaction(function () use ($rental, $now) {
+            $locked = Rental::lockForUpdate()->find($rental->id);
+            if (!$locked?->is_active) {
+                return 0.0;
+            }
 
-        if ($charges['total'] > 0) {
-            $this->addUserTransaction->execute($rental->user_id, TransactionTypes::Rental, -$charges['total']);
-        }
+            $charges = $this->calcRentalReturn->execute($locked, $now);
 
-        $rental->is_active = false;
-        $rental->save();
+            if ($charges['total'] > 0) {
+                $this->addUserTransaction->execute($locked->user_id, TransactionTypes::Rental, -$charges['total']);
+            }
 
-        return $charges['total'];
+            $locked->is_active = false;
+            $locked->save();
+            $rental->is_active = false;
+
+            return $charges['total'];
+        });
     }
 }
