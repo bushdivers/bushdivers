@@ -5,7 +5,6 @@ namespace Tests\Feature\Auth;
 use App\Models\Airport;
 use App\Models\User;
 use App\Notifications\WelcomeEmail;
-
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;

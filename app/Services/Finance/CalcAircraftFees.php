@@ -6,7 +6,6 @@ use App\Models\Aircraft;
 use App\Models\AirlineFees;
 use App\Models\Enums\AircraftStatus;
 use App\Models\Enums\AirlineTransactionTypes;
-use App\Models\Enums\TransactionTypes;
 use App\Models\Fleet;
 
 class CalcAircraftFees
@@ -17,8 +16,7 @@ class CalcAircraftFees
     public function __construct(
         AddAirlineTransaction $addAirlineTransaction,
         AddUserTransaction $addUserTransaction
-    )
-    {
+    ) {
         $this->addAirlineTransaction = $addAirlineTransaction;
         $this->addUserTransaction = $addUserTransaction;
     }

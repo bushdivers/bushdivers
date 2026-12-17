@@ -10,7 +10,8 @@ use Location\Coordinate;
 class CheckDistanceController extends Controller
 {
     public function __construct()
-    { }
+    {
+    }
 
     /**
      * Handle the incoming request.

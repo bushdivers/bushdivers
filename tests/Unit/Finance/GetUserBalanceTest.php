@@ -39,6 +39,6 @@ class GetUserBalanceTest extends TestCase
         ]);
 
         $total = $this->user->balance;
-        $this->assertEquals(800-250, $total);
+        $this->assertEquals(800 - 250, $total);
     }
 }

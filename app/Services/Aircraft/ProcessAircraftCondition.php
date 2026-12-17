@@ -3,8 +3,6 @@
 namespace App\Services\Aircraft;
 
 use App\Models\Aircraft;
-use App\Models\AircraftEngine;
-use App\Models\Enums\MaintenanceTypes;
 
 class ProcessAircraftCondition
 {

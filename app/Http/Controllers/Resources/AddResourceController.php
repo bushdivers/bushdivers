@@ -74,12 +74,16 @@ class AddResourceController extends Controller
     {
         $resource->category_id = $request->categoryId;
         $resource->title = $request->title;
-        if ($path != null) $resource->url = $path;
+        if ($path != null) {
+            $resource->url = $path;
+        }
         $resource->description = $request->desc;
         $resource->version = $request->version;
         $resource->filename = $request->package;
         $resource->author = $request->author;
-        if ($size != null) $resource->file_size = $size;
+        if ($size != null) {
+            $resource->file_size = $size;
+        }
         $resource->user_id = Auth::user()->id;
 
         if ($request->dependencies) {

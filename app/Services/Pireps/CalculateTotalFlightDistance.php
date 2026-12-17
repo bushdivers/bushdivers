@@ -4,12 +4,12 @@ namespace App\Services\Pireps;
 
 use App\Models\FlightLog;
 use App\Models\Pirep;
-use Location\Coordinate;
 
 class CalculateTotalFlightDistance
 {
     public function __construct()
-    { }
+    {
+    }
 
     public function execute(Pirep $pirep): float
     {

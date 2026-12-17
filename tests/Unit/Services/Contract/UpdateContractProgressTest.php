@@ -7,7 +7,6 @@ use App\Models\Contract;
 use App\Models\Pirep;
 use App\Models\User;
 use App\Services\Contracts\UpdateContractCargoProgress;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

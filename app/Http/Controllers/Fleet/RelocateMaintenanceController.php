@@ -9,12 +9,10 @@ use App\Models\Enums\AircraftState;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-
 class RelocateMaintenanceController extends Controller
 {
     public function __construct(
-    )
-    {
+    ) {
     }
 
     /**
@@ -24,20 +22,23 @@ class RelocateMaintenanceController extends Controller
     {
         $aircraft = Aircraft::find($request->aircraft);
 
-        if (!$aircraft || $aircraft->state != AircraftState::AVAILABLE)
+        if (!$aircraft || $aircraft->state != AircraftState::AVAILABLE) {
             return redirect()->back()->with(['error' => 'Unable to move - aircraft in use']);
+        }
 
         $destination = Airport::where('identifier', strtoupper($request->dest))->first();
-        if (!$destination)
+        if (!$destination) {
             return redirect()->back()->with(['error' => 'Unable to move - destination not found']);
+        }
 
         $aircraft->current_airport_id = $destination->id;
         $aircraft->last_lat = $destination->lat;
         $aircraft->last_lon = $destination->lon;
 
-        if ($aircraft->save())
+        if ($aircraft->save()) {
             return redirect()->back()->with(['success' => 'Aircraft relocated successfully']);
-        else
+        } else {
             return redirect()->back()->with(['error' => 'Error moving aircraft']);
+        }
     }
 }

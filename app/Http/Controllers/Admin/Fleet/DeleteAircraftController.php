@@ -24,8 +24,9 @@ class DeleteAircraftController extends Controller
     public function __invoke(Request $request, $id): RedirectResponse
     {
         $aircraft = Aircraft::find($id);
-        if ($aircraft->state != AircraftState::AVAILABLE)
+        if ($aircraft->state != AircraftState::AVAILABLE) {
             return redirect()->back()->with(['error' => 'Aircraft is not available']);
+        }
 
         $aircraft->owner_id = null;
         $aircraft->save();

@@ -34,8 +34,7 @@ class EditBaseAirportController extends Controller
         if ($airport->closed) {
             if (Str::startsWith($airport->identifier, '[X]-')) {
                 $airport->identifier = substr($airport->identifier, 4);
-            }
-            else if (Str::startsWith($airport->identifier, '[X]')) {
+            } elseif (Str::startsWith($airport->identifier, '[X]')) {
                 $airport->identifier = substr($airport->identifier, 3);
             }
             $airport->forceFill(['closed' => false])->save();

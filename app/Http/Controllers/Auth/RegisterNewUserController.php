@@ -7,18 +7,13 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\FinancialConsts;
 use App\Models\Enums\TransactionTypes;
-use App\Models\User;
 use App\Notifications\WelcomeEmail;
 use App\Services\Finance\AddAirlineTransaction;
 use App\Services\Finance\AddUserTransaction;
 use App\Services\User\CreateApiToken;
 use App\Services\User\CreateUser;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-
-use Ramsey\Uuid\Uuid;
 
 class RegisterNewUserController extends Controller
 {

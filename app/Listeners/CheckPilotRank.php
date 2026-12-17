@@ -4,8 +4,6 @@ namespace App\Listeners;
 
 use App\Events\PirepFiled;
 use App\Services\User\CheckUserRank;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 
 class CheckPilotRank
 {

@@ -15,8 +15,9 @@ class PublishTourController extends Controller
     {
         $tour = Tour::withCount('checkpoints')->findOrFail($request->id);
 
-        if ($tour->checkpoints_count < 2)
+        if ($tour->checkpoints_count < 2) {
             return redirect()->back()->with(['error' => 'Tour requires at least 2 checkpoints']);
+        }
 
         $tour->is_published = true;
         $tour->save();

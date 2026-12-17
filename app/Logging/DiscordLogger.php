@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Log;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\LogRecord;
 
-class DiscordLogger extends AbstractProcessingHandler {
-
+class DiscordLogger extends AbstractProcessingHandler
+{
     protected string $webhookUrl;
 
     public function __construct(string $webhook, \Monolog\Level $level = \Monolog\Level::Error, bool $bubble = true)
@@ -20,8 +20,9 @@ class DiscordLogger extends AbstractProcessingHandler {
 
     protected function write(LogRecord $record): void
     {
-        if (empty($this->webhookUrl))
+        if (empty($this->webhookUrl)) {
             return;
+        }
 
         // Trim result
         $message = implode("\n", array_slice(explode("\n", $record->formatted, 8), 0, 7));
@@ -34,7 +35,8 @@ class DiscordLogger extends AbstractProcessingHandler {
             'content' => $message,
         ]);
 
-        if ($response->status() >= 300)
+        if ($response->status() >= 300) {
             Log::channel('single')->error('DiscordLogger: Failed to send message to Discord', ['response' => $response->body(), 'status' => $response->status()]);
+        }
     }
 }

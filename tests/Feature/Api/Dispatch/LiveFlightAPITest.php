@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api\Dispatch;
 
-use App\Models\Aircraft;
 use App\Models\Enums\PirepState;
 use App\Models\FlightLog;
 use App\Models\Pirep;

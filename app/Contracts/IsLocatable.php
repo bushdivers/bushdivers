@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Contracts;
 
 use Location\Coordinate;

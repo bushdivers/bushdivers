@@ -26,8 +26,9 @@ class RemoveSinglePirep
         $pirepCargo = PirepCargo::where('pirep_id', $pirep->id)->get();
         foreach ($pirepCargo as $cargo) {
             $cc = Contract::find($cargo->contract_cargo_id);
-            if (!$cc)
-                continue; // In case contract already cleaned
+            if (!$cc) {
+                continue;
+            } // In case contract already cleaned
             $cc->active_pirep = null;
             if ($cc->is_shared) {
                 $cc->user_id = null;

@@ -19,7 +19,7 @@ class GenerateAircraftDetails
     public function execute($fleet, Airport $airport, $locale = null, $ferry = null, $hub = null): void
     {
         $reg = $this->findAvailableReg->execute($locale);
-        $randInspection = rand(20,350);
+        $randInspection = rand(20, 350);
         $airframeTime = rand(2000, 120000);
         $tboTime = $airframeTime > $fleet->tbo_mins ? rand(1200, $fleet->tbo_mins) : $airframeTime;
         $checkTime = $airframeTime < 6000 ? $airframeTime : rand(100, 4000);

@@ -7,7 +7,6 @@ use App\Models\AirlineFees;
 use App\Models\Contract;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\CargoType;
-use App\Models\Enums\ContractType;
 use App\Models\Enums\TransactionTypes;
 use App\Models\Enums\WeightConsts;
 use App\Models\Pirep;

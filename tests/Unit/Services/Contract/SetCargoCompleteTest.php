@@ -4,10 +4,8 @@ namespace Tests\Unit\Services\Contract;
 
 use App\Models\Airport;
 use App\Models\Contract;
-use App\Models\ContractCargo;
 use App\Models\Pirep;
 use App\Services\Contracts\UpdateContractCargoProgress;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;

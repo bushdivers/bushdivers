@@ -27,8 +27,9 @@ class CancelDispatchController extends Controller
             return redirect()->back()->with(['error' => 'Flight already completed']);
         }
 
-        if ($removeSinglePirep->execute($pirep))
+        if ($removeSinglePirep->execute($pirep)) {
             return redirect()->back()->with(['success' => 'Dispatch cancelled successfully']);
+        }
 
         return redirect()->back()->with(['error' => 'Error cancelling dispatch']);
     }
