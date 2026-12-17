@@ -38,7 +38,7 @@ class CalculatePirepPoints
         // hub
         if (!$pirep->is_rental) {
             $aircraft = Aircraft::find($pirep->aircraft_id);
-            if ($pirep->arrAirport->id == $aircraft->hub_id && $aircraft->owner_id == 0) {
+            if ($pirep->arrAirport->id == $aircraft->hub_id && $aircraft->ownedByFleet()) {
                 $this->storePirepPointsEntry->execute($pirep->id, PointsType::HOME_HUB_LABEL, PointsType::HOME_HUB);
                 $this->addUserTransaction->execute(
                     $pirep->user_id,

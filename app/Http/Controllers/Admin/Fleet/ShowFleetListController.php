@@ -42,7 +42,7 @@ class ShowFleetListController extends Controller
             ])->values(),
             'types' => Fleet::query()
                 ->with('defaultVariant')
-                ->withCount(['aircraft as company_aircraft_count' => fn ($q) => $q->where('owner_id', 0)])
+                ->withCount(['aircraft as company_aircraft_count' => fn ($q) => $q->isFleet()])
                 ->withCount('variants')
                 ->orderBy('manufacturer')
                 ->orderBy('name')

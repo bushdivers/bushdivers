@@ -42,7 +42,7 @@ class SellAircraftController extends Controller
             $ac = Aircraft::with('fleet')->lockForUpdate()->findOrFail($id);
 
             $canSell = $seller === 'admin'
-                ? $ac->owner_id === 0 && $user->hasRole('fleet_admin')
+                ? $ac->ownedByFleet() && $user->hasRole('fleet_admin')
                 : $ac->owner_id === $user->id;
 
             if (!$canSell) {

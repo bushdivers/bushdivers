@@ -51,7 +51,7 @@ class ShowUsedAircraftController extends Controller
                 'health' => $this->describeAircraftHealth->execute($ac),
                 'variant' => $ac->lastVariant && !$ac->lastVariant->is_default ? $ac->lastVariant->name : null,
                 'previousOwner' => match (true) {
-                    $ac->previous_owner_id !== null && (int) $ac->previous_owner_id === 0 => 'Bush Divers fleet',
+                    $ac->previous_owner_id !== null && (int) $ac->previous_owner_id === Aircraft::FLEET_OWNER => 'Bush Divers fleet',
                     $ac->previousOwner !== null => $ac->previousOwner->private_name,
                     default => null,
                 },

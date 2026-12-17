@@ -21,7 +21,7 @@ class SetDestinationController extends Controller
 
         try {
             $pirep = Pirep::with('aircraft')->where('user_id', Auth::id())->findOrFail($request->pirep_id);
-            $baseOnly = !$pirep->is_rental && $pirep->aircraft->owner_id == 0; // is BD fleet
+            $baseOnly = !$pirep->is_rental && $pirep->aircraft->ownedByFleet();
 
             $coord = new Coordinate($request->lat, $request->lon);
             $airport = Airport::when($baseOnly, function (Builder $query) {

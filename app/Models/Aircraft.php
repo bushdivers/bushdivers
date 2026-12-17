@@ -23,6 +23,12 @@ class Aircraft extends Model implements IsLocatable
     use HasFactory;
     use HasLocation;
 
+    /**
+     * owner_id of a Bush Divers fleet aircraft. A null owner_id means it is
+     * listed for sale; any other value is the pilot who owns it.
+     */
+    public const FLEET_OWNER = 0;
+
     protected $appends = [
         'maintenance_status',
         'total_condition'
@@ -122,7 +128,7 @@ class Aircraft extends Model implements IsLocatable
     #[Scope]
     protected function isFleet(Builder $query): void
     {
-        $query->where('owner_id', 0);
+        $query->where($query->qualifyColumn('owner_id'), self::FLEET_OWNER);
     }
 
     /**
@@ -131,7 +137,13 @@ class Aircraft extends Model implements IsLocatable
     #[Scope]
     protected function isPrivate(Builder $query): void
     {
-        $query->where('owner_id', '!=', 0);
+        $query->where($query->qualifyColumn('owner_id'), '!=', self::FLEET_OWNER);
+    }
+
+    /** A Bush Divers fleet aircraft (not a pilot's, and not one for sale). */
+    public function ownedByFleet(): bool
+    {
+        return $this->owner_id !== null && (int) $this->owner_id === self::FLEET_OWNER;
     }
 
     /**

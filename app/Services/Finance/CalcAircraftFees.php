@@ -35,7 +35,7 @@ class CalcAircraftFees
             $aircraft = Aircraft::with('fleet')
                 ->where('status', AircraftStatus::ACTIVE)
                 ->where('fleet_id', $f->id)
-                ->where('owner_id', 0)
+                ->isFleet()
                 ->get();
             foreach ($aircraft as $a) {
                 $this->addAirlineTransaction->execute(AirlineTransactionTypes::AircraftRentalFee, $smallRental->fee_amount, 'Rental: '.$a->registration);
@@ -54,7 +54,7 @@ class CalcAircraftFees
             $aircraft = Aircraft::with('fleet')
                 ->where('fleet_id', $f->id)
                 ->where('status', AircraftStatus::ACTIVE)
-                ->where('owner_id', 0)
+                ->isFleet()
                 ->get();
             foreach ($aircraft as $a) {
                 $this->addAirlineTransaction->execute(AirlineTransactionTypes::AircraftRentalFee, $mediumRental->fee_amount, 'Rental: '.$a->registration);
@@ -73,7 +73,7 @@ class CalcAircraftFees
             $aircraft = Aircraft::with('fleet')
                 ->where('fleet_id', $f->id)
                 ->where('status', AircraftStatus::ACTIVE)
-                ->where('owner_id', 0)
+                ->isFleet()
                 ->get();
             foreach ($aircraft as $a) {
                 $this->addAirlineTransaction->execute(AirlineTransactionTypes::AircraftRentalFee, $largeRental->fee_amount, 'Rental: '.$a->registration);

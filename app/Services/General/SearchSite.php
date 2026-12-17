@@ -67,7 +67,7 @@ class SearchSite
     protected function aircraft(string $term, User $user): array
     {
         return Aircraft::with('fleet', 'location')
-            ->whereIn('owner_id', [0, $user->id])
+            ->whereIn('owner_id', [Aircraft::FLEET_OWNER, $user->id])
             ->where('registration', 'like', $this->escape($term).'%')
             ->orderBy('registration')
             ->limit(self::LIMIT)

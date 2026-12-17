@@ -14,9 +14,9 @@ class ShowHubsController extends Controller
     /** Company hubs, open and being built, with what's based at each. */
     public function __invoke(): Response
     {
-        $based = Aircraft::query()->where('owner_id', 0)->whereNotNull('hub_id')
+        $based = Aircraft::query()->isFleet()->whereNotNull('hub_id')
             ->selectRaw('hub_id, count(*) as n')->groupBy('hub_id')->pluck('n', 'hub_id');
-        $here = Aircraft::query()->where('owner_id', 0)
+        $here = Aircraft::query()->isFleet()
             ->selectRaw('current_airport_id, count(*) as n')->groupBy('current_airport_id')->pluck('n', 'current_airport_id');
         $pilots = User::query()->where('is_active', true)
             ->selectRaw('current_airport_id, count(*) as n')->groupBy('current_airport_id')->pluck('n', 'current_airport_id');

@@ -18,8 +18,8 @@ class UpdateAircraftHubController extends Controller
         $user = $request->user();
 
         if (!$user
-            || ($aircraft->owner_id === 0 && !$user->hasRole('fleet_manager'))
-            || ($aircraft->owner_id !== 0 && $aircraft->owner_id !== $user->id)) {
+            || ($aircraft->ownedByFleet() && !$user->hasRole('fleet_manager'))
+            || (!$aircraft->ownedByFleet() && $aircraft->owner_id !== $user->id)) {
             return redirect()->back()->with(['error' => 'You do not own this aircraft']);
         }
 

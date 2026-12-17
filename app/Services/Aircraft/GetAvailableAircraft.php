@@ -25,8 +25,8 @@ class GetAvailableAircraft
             ->where('status', AircraftStatus::ACTIVE)
             ->where('current_airport_id', $location->id)
             ->where(function ($baseQ) use ($userId) {
-                $baseQ->where(fn ($q) => $q->where('owner_id', 0)->where('is_ferry', false)) // fleet
-                    ->orWhere(fn ($q) => $q->where('owner_id', 0)->where('is_ferry', true)->where('ferry_user_id', $userId)) // ferry
+                $baseQ->where(fn ($q) => $q->isFleet()->where('is_ferry', false)) // fleet
+                    ->orWhere(fn ($q) => $q->isFleet()->where('is_ferry', true)->where('ferry_user_id', $userId)) // ferry
                     ->orWhere(fn ($q) => $q->where('owner_id', $userId)); // private
             })->get();
 

@@ -44,7 +44,7 @@ class ShowAirportController extends Controller
 
         $nearestFuel = Airport::inRangeOf($airport, 2, 500)->fuel()->orderBy('distance')->limit(5)->get();
         $aircraft = Aircraft::with(['fleet', 'location'])
-            ->whereIn('owner_id', [0, Auth::id()])
+            ->whereIn('owner_id', [Aircraft::FLEET_OWNER, Auth::id()])
             ->where('status', AircraftStatus::ACTIVE)
             ->get()
             ->makeHidden(['maintenance_status', 'total_condition']);

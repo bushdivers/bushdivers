@@ -21,7 +21,7 @@ class CalcCompanyFixedCosts
     {
         $bySize = Aircraft::query()
             ->join('fleets', 'fleets.id', '=', 'aircraft.fleet_id')
-            ->where('aircraft.owner_id', 0)
+            ->isFleet()
             ->where('aircraft.status', AircraftStatus::ACTIVE)
             ->selectRaw('fleets.size, COUNT(*) as aircraft')
             ->groupBy('fleets.size')

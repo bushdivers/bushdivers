@@ -43,7 +43,7 @@ class ShowAircraftController extends Controller
         $user = Auth::user();
 
         $isMine = $aircraft->owner_id !== null && $aircraft->owner_id === $user->id;
-        $isFleet = $aircraft->owner_id === 0;
+        $isFleet = $aircraft->ownedByFleet();
         $isFleetManager = $user->hasRole('fleet_manager');
         $canManage = $isMine || ($isFleet && $isFleetManager);
 

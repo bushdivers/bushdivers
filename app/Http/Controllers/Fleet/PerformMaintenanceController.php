@@ -47,7 +47,7 @@ class PerformMaintenanceController extends Controller
         $aircraft = Aircraft::with('location', 'fleet')->findOrFail($request->aircraft);
         $user = Auth::user();
 
-        $canMaintain = $aircraft->owner_id === 0
+        $canMaintain = $aircraft->ownedByFleet()
             ? $user->hasRole('fleet_manager')
             : $aircraft->owner_id === $user->id;
         if (!$canMaintain) {

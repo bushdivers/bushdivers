@@ -73,7 +73,7 @@ class CreateDispatchController extends Controller
             if (!$onTour) {
                 return redirect()->back()->with(['error' => 'You are not flying this tour']);
             }
-            if (!$isRental && $aircraft->owner_id == 0) {
+            if (!$isRental && $aircraft->ownedByFleet()) {
                 return redirect()->back()->with(['error' => 'Fleet aircraft cannot fly tours']);
             }
             if (!$tour->aircraft->contains('fleet_id', $aircraft->fleet_id)) {
@@ -96,7 +96,7 @@ class CreateDispatchController extends Controller
         $destAirport = Airport::forUser(Auth::user())->whereClosed(false)->where('identifier', $request->destination)->first();
         if (!$destAirport) {
             return redirect()->back()->with(['error' => 'Destination airport not found']);
-        } elseif (!$isRental && $aircraft->owner_id == 0) {
+        } elseif (!$isRental && $aircraft->ownedByFleet()) {
             // if not rental and not owner (ie, it's fleet), can't send to non-hub custom airports
             if (($destAirport->user_id > 0 || $destAirport->is_thirdparty) && !$destAirport->is_hub) {
                 return redirect()->back()->with(['error' => 'Can only dispatch fleet aircraft to base airports']);
@@ -115,7 +115,7 @@ class CreateDispatchController extends Controller
             $isCommunity = $contract->communityJobContract != null;
             $isPrivateAllowed = $contract->communityJobContract->communityJob->allow_private ?? false;
             if ($isCommunity && !$isPrivateAllowed) {
-                if ($aircraft->owner_id !== 0) {
+                if ($isRental || !$aircraft->ownedByFleet()) {
                     return redirect()->back()->with(['error' => 'This community contract can only be used with fleet aircraft.']);
                 }
             }
@@ -179,7 +179,7 @@ class CreateDispatchController extends Controller
             $fuelCost = $calcFuelCost->execute($currentLocation, $aircraft->fleet->fuel_type, $actualFuelAdded);
             if ($isRental) {
                 $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$fuelCost);
-            } elseif ($aircraft->owner_id != 0) {
+            } elseif (!$aircraft->ownedByFleet()) {
                 $addUserTransaction->execute(Auth::user()->id, TransactionTypes::FlightFeesFuel, -$fuelCost);
             } else {
                 $addAirlineTransaction->execute(AirlineTransactionTypes::FuelFees, $fuelCost, 'Fuel '.$actualFuelAdded.' at '.Auth::user()->location->identifier, null, 'debit');
