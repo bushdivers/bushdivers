@@ -146,8 +146,9 @@ export function legPlans(trip: Trip): LegPlan[] {
   const pick = (ids: number[]) =>
     ids.map((id) => byId.get(id)).filter((c): c is TripContract => !!c)
 
-  let leftOver = Number(ac?.fuel_onboard ?? 0)
+  let leftOver = 0
   return trip.legs.map((leg) => {
+    if (leg.index === trip.reached) leftOver = Number(ac?.fuel_onboard ?? 0)
     const from = stopById.get(leg.from)!
     const to = stopById.get(leg.to)!
     const load = loadOf(pick(leg.on_board))

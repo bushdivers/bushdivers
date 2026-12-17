@@ -152,6 +152,12 @@ describe('legPlans', () => {
     expect(plans[0].fuelCost).toBe(92)
   })
 
+  it('starts the first leg still to fly from what is in the tanks', () => {
+    const plans = legPlans(trip({ reached: 1 }))
+    expect(plans[1].fuelToBuy).toBe(46)
+    expect(plans[2].fuelToBuy).toBe(60)
+  })
+
   it('works out the weight still free on each leg', () => {
     const [first] = legPlans(trip())
     expect(first.takeoff?.total).toBe(4620 + 170 + 800 + first.takeoff!.fuel)
