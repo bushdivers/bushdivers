@@ -4,6 +4,7 @@ namespace App\Services\Finance\Loans;
 
 use App\Models\Enums\TransactionTypes;
 use App\Models\Loan;
+use App\Models\User;
 use App\Services\Finance\AddUserTransaction;
 use Illuminate\Support\Facades\DB;
 
@@ -14,14 +15,26 @@ class RepayLoan
     }
 
     /**
-     * Pays the amount off the loan from the pilot's balance. It makes up
+     * Pays the amount off the pilot's loan from their balance. It makes up
      * missed payments first, then counts towards this month's payment.
-     * Checking the amount against what is owed and the balance is the caller's job.
+     * The pilot is locked while the amount is checked against what is owed
+     * and the balance, so a double submit can't pay twice. Throws LoanRefused.
      */
-    public function execute(Loan $loan, float $amount): void
+    public function execute(User $user, float $amount): Loan
     {
-        DB::transaction(function () use ($loan, $amount) {
-            $loan->refresh();
+        return DB::transaction(function () use ($user, $amount) {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $loan = $user->activeLoan()->first();
+
+            if (! $loan) {
+                throw new LoanRefused('You have no loan to repay.');
+            }
+            if ($amount > $loan->total_remaining) {
+                throw new LoanRefused('You owe $'.number_format($loan->total_remaining, 2).'.');
+            }
+            if ($amount > $user->balance) {
+                throw new LoanRefused('Your balance is $'.number_format($user->balance, 2).'.');
+            }
 
             $towardsArrears = min($amount, $loan->arrears);
             $loan->arrears = round($loan->arrears - $towardsArrears, 2);
@@ -37,7 +50,9 @@ class RepayLoan
 
             $loan->save();
 
-            $this->addUserTransaction->execute($loan->user_id, TransactionTypes::Loan, -$amount);
+            $this->addUserTransaction->execute($user->id, TransactionTypes::Loan, -$amount);
+
+            return $loan;
         });
     }
 }

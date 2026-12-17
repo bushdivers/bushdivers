@@ -35,8 +35,11 @@ class ProcessLoanPaymentDate
 
             $due = $loan->dueAtNextPayment();
             if ($due > 0) {
-                if ($loan->auto_pay && User::findOrFail($loan->user_id)->balance >= $due) {
-                    $this->repayLoan->execute($loan, $due);
+                $user = User::findOrFail($loan->user_id);
+                if ($loan->auto_pay && $user->balance >= $due) {
+                    $this->repayLoan->execute($user, $due);
+                    // RepayLoan updated its own copy of the loan
+                    $loan->refresh();
                 } else {
                     $loan->arrears = $due;
                     $loan->missed_payments++;

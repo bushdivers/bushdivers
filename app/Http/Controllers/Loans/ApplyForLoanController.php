@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Loans;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoanRequest;
 use App\Services\Finance\Loans\BorrowMoney;
+use App\Services\Finance\Loans\LoanRefused;
 use App\Services\Finance\Loans\RepayLoan;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,13 +18,17 @@ class ApplyForLoanController extends Controller
     {
         $amount = round((float) $request->validated('loanAmount'), 2);
 
-        if ($request->validated('transaction') === 'borrow') {
-            $borrowMoney->execute($request->user(), $amount);
+        try {
+            if ($request->validated('transaction') === 'borrow') {
+                $borrowMoney->execute($request->user(), $amount);
 
-            return redirect()->back()->with(['success' => 'Loan amount added to balance']);
+                return redirect()->back()->with(['success' => 'Loan amount added to balance']);
+            }
+
+            $repayLoan->execute($request->user(), $amount);
+        } catch (LoanRefused $e) {
+            return redirect()->back()->withErrors(['loanAmount' => $e->getMessage()]);
         }
-
-        $repayLoan->execute($request->user()->activeLoan, $amount);
 
         return redirect()->back()->with(['success' => 'Loan amount repaid']);
     }
