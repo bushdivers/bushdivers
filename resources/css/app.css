@@ -239,6 +239,13 @@
 .maplibregl-ctrl-attrib a {
   color: var(--text-2);
 }
+/* The "⌘ + scroll to zoom" hint on maps in a card. */
+.maplibregl-cooperative-gesture-screen {
+  background: color-mix(in oklab, var(--surface) 75%, transparent);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 .th-dark .maplibregl-ctrl-icon {
   filter: invert(1);
 }

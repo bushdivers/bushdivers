@@ -226,8 +226,6 @@ function fit(m: Map, animate = false) {
 }
 
 function onReady(m: Map) {
-  // The map sits in a scrolling page: the wheel scrolls the page.
-  m.scrollZoom.disable()
   map.value = m
   fit(m)
 }
@@ -261,6 +259,7 @@ watch(
 
 <template>
   <BaseMap
+    in-card
     :center="
       stops[0]
         ? [Number(stops[0].airport.lon), Number(stops[0].airport.lat)]

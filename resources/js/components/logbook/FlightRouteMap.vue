@@ -136,9 +136,6 @@ function addLayers(m: Map) {
 }
 
 function onReady(m: Map) {
-  // The map sits in a scrolling page: let the wheel scroll the page and
-  // keep zooming to the buttons.
-  m.scrollZoom.disable()
   fit(m)
 }
 
@@ -154,6 +151,7 @@ function fit(m: Map) {
 
 <template>
   <BaseMap
+    in-card
     :center="at(departure)"
     :zoom="7"
     @ready="onReady"

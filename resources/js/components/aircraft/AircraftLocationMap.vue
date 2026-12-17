@@ -50,16 +50,8 @@ function addLayers(m: Map) {
     },
   })
 }
-
-// The map sits in a scrolling page: the wheel scrolls the page.
-const onReady = (m: Map) => m.scrollZoom.disable()
 </script>
 
 <template>
-  <BaseMap
-    :center="[lon, lat]"
-    :zoom="8"
-    @ready="onReady"
-    @styleload="addLayers"
-  />
+  <BaseMap in-card :center="[lon, lat]" :zoom="8" @styleload="addLayers" />
 </template>

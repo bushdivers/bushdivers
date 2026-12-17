@@ -146,8 +146,6 @@ function addLayers(m: Map) {
 }
 
 function onReady(m: Map) {
-  // The map sits in a scrolling page: the wheel scrolls the page.
-  m.scrollZoom.disable()
   const at = positions()
   if (!at.length) return
   const bounds = at.reduce(
@@ -160,6 +158,7 @@ function onReady(m: Map) {
 
 <template>
   <BaseMap
+    in-card
     :center="stops[0] ? [stops[0].lon, stops[0].lat] : [0, 0]"
     :zoom="5"
     @ready="onReady"

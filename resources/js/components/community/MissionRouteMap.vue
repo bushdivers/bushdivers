@@ -118,8 +118,6 @@ function addLayers(m: Map) {
 }
 
 function onReady(m: Map) {
-  // The map sits in a scrolling page: the wheel scrolls the page.
-  m.scrollZoom.disable()
   const all = airports().map(at)
   if (!all.length) return
   const bounds = all.reduce(
@@ -132,6 +130,7 @@ function onReady(m: Map) {
 
 <template>
   <BaseMap
+    in-card
     :center="ref0 ? [ref0.lon, ref0.lat] : [0, 0]"
     :zoom="5"
     @ready="onReady"

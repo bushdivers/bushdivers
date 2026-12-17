@@ -28,8 +28,13 @@ const props = withDefaults(
   defineProps<{
     center: [number, number]
     zoom?: number
+    /**
+     * A map in a card: a plain scroll scrolls the page, and pinch or
+     * ⌘/Ctrl + scroll zooms the map (two fingers on touch screens).
+     */
+    inCard?: boolean
   }>(),
-  { zoom: 5 }
+  { zoom: 5, inCard: false }
 )
 
 const emit = defineEmits<{ ready: [map: Map]; styleload: [map: Map] }>()
@@ -46,6 +51,7 @@ onMounted(() => {
     attributionControl: false,
     dragRotate: false,
     pitchWithRotate: false,
+    cooperativeGestures: props.inCard,
   })
   instance.touchZoomRotate.disableRotation()
   instance.addControl(
