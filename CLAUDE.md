@@ -19,7 +19,7 @@ Bush Divers is the web app for a flight-sim community that role-plays bush flyin
 - Dev: the site is served by Laravel Herd at `http://bushdivers.test` (or Sail via `docker-compose.yml`); run `npm run dev` for Vite.
 - Tests: `php artisan test` (backend), `npm test` (frontend, Vitest)
 - Type check: `npm run typecheck` (vue-tsc)
-- Lint/format: `./vendor/bin/pint`, `npm run lint`, `npm run format`
+- Lint/format: `./vendor/bin/pint`, `./vendor/bin/phpstan analyse --memory-limit=1G` (new errors only; existing ones are in `phpstan-baseline.neon`), `npm run lint`, `npm run format`
 - Production assets: `npm run build`
 - Fresh DB with seed data: `php artisan migrate:fresh --seed`
 

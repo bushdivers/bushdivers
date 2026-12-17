@@ -64,6 +64,11 @@ jobs:
           php artisan key:generate --force
           php artisan about --only=environment
 
+      - name: Backend checks
+        run: |
+          ./vendor/bin/pint --test
+          ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
       - name: Frontend checks
         run: |
           php artisan wayfinder:generate --skip-database
