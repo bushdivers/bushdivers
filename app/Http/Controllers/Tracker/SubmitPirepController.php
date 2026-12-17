@@ -57,7 +57,12 @@ class SubmitPirepController extends Controller
                 $agent = null;
             }
 
-            DB::transaction(function () use ($request, $pirep, $agent) {
+            // Lock the pirep so a retried or doubled submit can't pay the flight twice.
+            $filed = DB::transaction(function () use ($request, $pirep, $agent) {
+                $pirep = Pirep::with(['arrAirport'])->lockForUpdate()->findOrFail($pirep->id);
+                if (!in_array($pirep->state, [PirepState::DISPATCH, PirepState::IN_PROGRESS])) {
+                    return false;
+                }
 
                 $startTime = Carbon::parse($request->block_off_time);
                 $endTime = Carbon::parse($request->block_on_time);
@@ -101,7 +106,14 @@ class SubmitPirepController extends Controller
                 $this->calculatePirepPoints->execute($pirep);
                 // add total to pirep
                 $this->setPirepTotalScore->execute($pirep);
+
+                return $pirep;
             }, 3);
+
+            if (!$filed) {
+                return response()->json(['message' => 'Pirep already submitted']);
+            }
+            $pirep = $filed;
 
             // dispatch completed event (updates cargo/contract, resets aircraft, checks rank and awards)
             PirepFiled::dispatch($pirep);
