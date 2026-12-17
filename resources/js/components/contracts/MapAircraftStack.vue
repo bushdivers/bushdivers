@@ -60,7 +60,8 @@ const expanded = computed(
   () => stacked.value && (hovered.value || pinned.value || hasOpen.value)
 )
 watch(
-  () => expanded.value || hasOpen.value,
+  // Hovered too, so a lone aircraft's label sits above its neighbours.
+  () => expanded.value || hasOpen.value || hovered.value,
   (on) => emit('raise', on)
 )
 
@@ -165,9 +166,8 @@ function setOpen(key: string, open: boolean) {
     >
       <PopoverTrigger
         :aria-label="p.label"
-        :title="p.label"
         :class="[
-          'absolute inset-0 grid size-7 cursor-pointer place-items-center rounded-full bg-surface shadow-card ring-1 ring-border transition-[translate,visibility] duration-150 outline-none hover:ring-2 hover:ring-border-strong focus-visible:ring-3 focus-visible:ring-ring/50',
+          'group absolute inset-0 grid size-7 cursor-pointer place-items-center rounded-full bg-surface shadow-card ring-1 ring-border transition-[translate,visibility] duration-150 outline-none hover:z-10 hover:ring-2 hover:ring-border-strong focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50',
           stacked && !expanded && 'invisible',
         ]"
         :style="{
@@ -176,6 +176,15 @@ function setOpen(key: string, open: boolean) {
         }"
       >
         <Plane class="size-3.5 -rotate-45 fill-current" aria-hidden="true" />
+        <!-- Registration and type on hover, before clicking for more. -->
+        <span
+          v-if="openKey !== p.key"
+          class="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background opacity-0 shadow-card transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        >
+          <span class="font-mono font-semibold">{{ p.ac.registration }}</span>
+          · {{ p.ac.fleet.manufacturer }} {{ p.ac.fleet.name }}
+        </span>
       </PopoverTrigger>
       <PopoverContent :side-offset="8" class="w-64 p-3">
         <MapAircraftDetails :aircraft="p.ac" :kind="p.kind" :user-id="userId" />
