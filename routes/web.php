@@ -40,7 +40,9 @@ Route::get('/password/reset', \App\Http\Controllers\Auth\ShowPasswordResetContro
     ->name('password.reset.index');
 Route::post('/password/reset', \App\Http\Controllers\Auth\ResetPasswordController::class)
     ->name('password.reset');
+// Throttled: these go to the Discord log channel.
 Route::post('/error', \App\Http\Controllers\General\ReportWebErrorController::class)
+    ->middleware('throttle:10,1')
     ->name('error.report');
 Route::get('/error', \App\Http\Controllers\General\ShowWebErrorController::class)
     ->name('error');

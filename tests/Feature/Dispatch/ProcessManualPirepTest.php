@@ -6,6 +6,7 @@ use App\Models\Pirep;
 use App\Models\User;
 use Database\Seeders\AirlineFeeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ProcessManualPirepTest extends TestCase
@@ -45,6 +46,31 @@ class ProcessManualPirepTest extends TestCase
             'last_lon' => $pirep->arrAirport->lon,
         ]);
 
+    }
+
+    public function test_submitting_twice_pays_only_once(): void
+    {
+        $pirep = Pirep::factory()->inProgress()->create([
+            'user_id' => $this->user->id,
+        ]);
+        $data = [
+            'pirep_id' => $pirep->id,
+            'fuel_used' => 30,
+            'flight_time_mins' => 120,
+            'distance' => 500,
+        ];
+
+        $this->actingAs($this->user)->post(route('pireps.process'), $data)->assertSessionHas('success');
+        $pilotLines = DB::table('user_accounts')->where('flight_id', $pirep->id)->count();
+        $companyLines = DB::table('account_ledgers')->where('pirep_id', $pirep->id)->count();
+        $this->assertGreaterThan(0, $pilotLines + $companyLines);
+        $points = $this->user->fresh()->points;
+
+        $this->actingAs($this->user)->post(route('pireps.process'), $data)->assertSessionHas('error');
+
+        $this->assertSame($pilotLines, DB::table('user_accounts')->where('flight_id', $pirep->id)->count());
+        $this->assertSame($companyLines, DB::table('account_ledgers')->where('pirep_id', $pirep->id)->count());
+        $this->assertEquals($points, $this->user->fresh()->points);
     }
 
     public function test_fails_if_no_pirep(): void

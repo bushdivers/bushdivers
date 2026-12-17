@@ -24,7 +24,8 @@ import type { AdminUser, RoleOption } from './users'
 
 /**
  * A member's details, their roles and admin switch, and marking them
- * inactive (off the roster and member counts; they can still sign in).
+ * inactive (signed out, can't sign in or use the tracker, and off the roster
+ * and member counts).
  * Admins can't take away their own admin access or deactivate themselves.
  */
 const props = defineProps<{ user: AdminUser; roles: RoleOption[] }>()
@@ -62,7 +63,7 @@ const switching = ref(false)
 function toggleActive() {
   router.post(
     active.url(props.user.id),
-    {},
+    { active: !props.user.isActive },
     {
       preserveScroll: true,
       reset: ['users'],
@@ -148,7 +149,8 @@ const eyebrow = 'eyebrow'
       v-if="!user.isActive"
       class="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-[13px] text-danger"
     >
-      Inactive: left off the pilot roster and member counts.
+      Inactive: can't sign in or use the tracker, and left off the pilot roster
+      and member counts.
     </p>
 
     <template #footer>
@@ -169,8 +171,8 @@ const eyebrow = 'eyebrow'
             <AlertDialogDescription>
               {{
                 user.isActive
-                  ? "They'll be left off the pilot roster and member counts. They can still sign in."
-                  : "They'll be back on the pilot roster and in member counts."
+                  ? "They'll be signed out and won't be able to sign in or use the tracker. They'll be left off the pilot roster and member counts."
+                  : "They'll be able to sign in again, and be back on the pilot roster and in member counts."
               }}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -76,17 +76,34 @@ class UsersControllerTest extends TestCase
 
     public function test_admin_can_mark_a_member_inactive_and_active_again(): void
     {
-        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active")->assertRedirect();
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => false])->assertRedirect();
         $this->assertFalse((bool) $this->regularUser->fresh()->is_active);
 
-        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active")->assertRedirect();
+        // Saying which, rather than toggling, so a repeat changes nothing.
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => false])->assertRedirect();
+        $this->assertFalse((bool) $this->regularUser->fresh()->is_active);
+
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => true])->assertRedirect();
         $this->assertTrue((bool) $this->regularUser->fresh()->is_active);
+    }
+
+    public function test_admin_cannot_change_their_own_status(): void
+    {
+        $this->actingAs($this->admin)
+            ->post("/admin/users/{$this->admin->id}/active", ['active' => false])
+            ->assertSessionHas('error', 'You cannot change your own status');
+        $this->assertTrue((bool) $this->admin->fresh()->is_active);
+    }
+
+    public function test_status_of_an_unknown_member_is_not_found(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/users/999999/active', ['active' => false])->assertNotFound();
     }
 
     public function test_status_cannot_be_changed_by_a_get_or_a_non_admin(): void
     {
         $this->actingAs($this->admin)->get("/admin/users/{$this->regularUser->id}/active")->assertStatus(405);
-        $this->actingAs($this->regularUser)->post("/admin/users/{$this->admin->id}/active")->assertRedirect();
+        $this->actingAs($this->regularUser)->post("/admin/users/{$this->admin->id}/active", ['active' => false])->assertRedirect();
 
         $this->assertTrue((bool) $this->admin->fresh()->is_active);
     }

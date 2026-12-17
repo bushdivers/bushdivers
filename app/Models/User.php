@@ -23,6 +23,11 @@ class User extends Authenticatable
     use HasApiTokens;
     use Notifiable;
 
+    /** Matches the column default, so a user made in memory has it too. */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $fillable = [
         'name',
         'email',

@@ -495,4 +495,130 @@ class CreateDispatchTest extends TestCase
         }
         $this->assertDatabaseCount('pireps', 0);
     }
+
+    protected function emptyBody(string $registration, int $variantId): array
+    {
+        return [
+            'aircraft' => $registration,
+            'fleet_variant_id' => $variantId,
+            'fuel' => 0,
+            'destination' => $this->destination->identifier,
+            'is_empty' => true,
+            'tour' => null,
+        ];
+    }
+
+    protected function rental(array $attributes): Rental
+    {
+        $fleet = Fleet::factory()->create(['fuel_type' => FuelType::AVGAS, 'type' => 'RN02']);
+
+        return Rental::factory()->create([
+            'fleet_id' => $fleet->id,
+            'registration' => 'VH-RNX',
+            'current_airport_id' => $this->origin->id,
+            'rental_airport_id' => $this->origin->id,
+            'fuel_onboard' => 0,
+            ...$attributes,
+        ]);
+    }
+
+    public function test_someone_elses_rental_cannot_be_flown(): void
+    {
+        $rental = $this->rental(['user_id' => User::factory()->create()->id]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->emptyBody($rental->registration, $rental->fleet->variants()->first()->id))
+            ->assertSessionHas('error', 'Aircraft not found');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_a_returned_rental_cannot_be_flown(): void
+    {
+        $rental = $this->rental(['user_id' => $this->user->id, 'is_active' => false]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->emptyBody($rental->registration, $rental->fleet->variants()->first()->id))
+            ->assertSessionHas('error', 'Aircraft not found');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_an_unknown_registration_is_refused(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $this->emptyBody('VH-NOPE', $this->variantOrigin->id))
+            ->assertSessionHas('error', 'Aircraft not found');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_missing_fields_are_refused_with_a_message(): void
+    {
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), ['fuel' => 0])
+            ->assertSessionHas('error');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_a_second_flight_cannot_be_dispatched_while_one_is_open(): void
+    {
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+        $body = $this->emptyBody('VH-XYZ', $this->variantOrigin->id);
+
+        $this->actingAs($this->user)->post(route('dispatch.create'), $body)->assertSessionHas('success');
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), $body)
+            ->assertSessionHas('error', 'You already have a flight dispatched');
+        $this->assertDatabaseCount('pireps', 1);
+    }
+
+    public function test_a_contract_at_another_airport_cannot_be_carried(): void
+    {
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+        $contract = Contract::factory()->create([
+            'current_airport_id' => $this->destination->id,
+            'dep_airport_id' => $this->destination->id,
+            'arr_airport_id' => $this->origin->id,
+            'user_id' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), [...$this->emptyBody('VH-XYZ', $this->variantOrigin->id), 'is_empty' => false, 'cargo' => [$contract->id]])
+            ->assertSessionHas('error', 'One or more selected contracts are not at YSSY');
+        $this->assertDatabaseCount('pireps', 0);
+    }
+
+    public function test_a_completed_or_flying_contract_cannot_be_carried(): void
+    {
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+        $attributes = [
+            'current_airport_id' => $this->origin->id,
+            'dep_airport_id' => $this->origin->id,
+            'arr_airport_id' => $this->destination->id,
+            'user_id' => $this->user->id,
+        ];
+        $completed = Contract::factory()->create([...$attributes, 'is_completed' => true]);
+        $flying = Contract::factory()->create([...$attributes, 'active_pirep' => Pirep::factory()->create()->id]);
+
+        foreach ([$completed, $flying] as $contract) {
+            $this->actingAs($this->user)
+                ->post(route('dispatch.create'), [...$this->emptyBody('VH-XYZ', $this->variantOrigin->id), 'is_empty' => false, 'cargo' => [$contract->id]])
+                ->assertSessionHas('error', 'One or more selected contracts are no longer available.');
+        }
+        $this->assertDatabaseCount('pireps', 1); // the flying contract's own flight
+    }
+
+    public function test_an_empty_flight_ignores_cargo_left_in_the_request(): void
+    {
+        $this->aircraftOrigin->update(['owner_id' => $this->user->id]);
+        $elsewhere = Contract::factory()->create([
+            'current_airport_id' => $this->destination->id,
+            'dep_airport_id' => $this->destination->id,
+            'arr_airport_id' => $this->origin->id,
+        ]);
+
+        $this->actingAs($this->user)
+            ->post(route('dispatch.create'), [...$this->emptyBody('VH-XYZ', $this->variantOrigin->id), 'cargo' => [$elsewhere->id]])
+            ->assertSessionHas('success');
+        $this->assertDatabaseCount('pirep_cargos', 0);
+        $this->assertNull($elsewhere->fresh()->active_pirep);
+    }
 }
