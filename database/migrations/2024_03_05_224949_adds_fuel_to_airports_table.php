@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -21,7 +20,7 @@ return new class extends Migration
 
         // ensure hubs have avgas and jetful unlimited
         DB::update(
-    'UPDATE airports SET has_avgas = true, has_jetfuel = true, avgas_qty = null, jetfuel_qty = null WHERE is_hub = true'
+            'UPDATE airports SET has_avgas = true, has_jetfuel = true, avgas_qty = null, jetfuel_qty = null WHERE is_hub = true'
         );
 
         // randomise fuel prices

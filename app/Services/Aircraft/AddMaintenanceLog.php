@@ -2,9 +2,6 @@
 
 namespace App\Services\Aircraft;
 
-use App\Models\Aircraft;
-use App\Models\Enums\MaintenanceCosts;
-use App\Models\Enums\MaintenanceTypes;
 use App\Models\MaintenanceLog;
 
 class AddMaintenanceLog

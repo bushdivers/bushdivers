@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Enums\SimType;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,11 @@ class User extends Authenticatable
     use HasFactory;
     use HasApiTokens;
     use Notifiable;
+
+    /** Matches the column default, so a user made in memory has it too. */
+    protected $attributes = [
+        'is_active' => true,
+    ];
 
     protected $fillable = [
         'name',
@@ -52,6 +58,8 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'simulator' => SimType::class,
+        'profile_public' => 'boolean',
     ];
 
     protected $appends = [
@@ -120,6 +128,15 @@ class User extends Authenticatable
         return $this->is_admin || in_array($role, $this->user_roles);
     }
 
+    /** Roles that open a section of Admin (see the routes for which). */
+    public const STAFF_ROLES = ['dispatcher', 'tour_admin', 'fleet_admin', 'airport_manager'];
+
+    /** Admins, and anyone with a role that has an Admin page. */
+    public function isStaff(): bool
+    {
+        return $this->is_admin || array_intersect(self::STAFF_ROLES, $this->user_roles) !== [];
+    }
+
     /**
      * @return Attribute<float, never>
      */
@@ -178,5 +195,15 @@ class User extends Authenticatable
     public function pireps(): HasMany
     {
         return $this->hasMany(Pirep::class)->orderBy('submitted_at', 'desc');
+    }
+
+    /**
+     * The pilot's loan that isn't paid off yet, if any.
+     *
+     * @return HasOne<Loan, $this>
+     */
+    public function activeLoan(): HasOne
+    {
+        return $this->hasOne(Loan::class)->where('is_paid', false);
     }
 }

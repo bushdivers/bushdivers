@@ -157,4 +157,27 @@ class AirportTest extends TestCase
     }
 
 
+
+    public function test_info_has_what_an_airport_hover_card_shows(): void
+    {
+        $info = Airport::factory()->create([
+            'identifier' => 'AYPY',
+            'lat' => -9.44338,
+            'lon' => 147.22005,
+            'longest_runway_length' => 9022,
+            'longest_runway_surface' => 'A',
+            'sim_type' => ['fs24'],
+        ])->info();
+
+        $this->assertSame('AYPY', $info['identifier']);
+        $this->assertSame(-9.44338, $info['lat']);
+        $this->assertSame(9022, $info['longest_runway_length']);
+        $this->assertSame(['fs24'], $info['sim_type']);
+        $this->assertEqualsCanonicalizing([
+            'id', 'identifier', 'name', 'country', 'flag', 'lat', 'lon', 'altitude', 'size',
+            'is_hub', 'is_thirdparty', 'sim_type',
+            'longest_runway_length', 'longest_runway_width', 'longest_runway_surface',
+            'avgas_price', 'avgas_qty', 'jetfuel_price', 'jetfuel_qty',
+        ], array_keys($info));
+    }
 }

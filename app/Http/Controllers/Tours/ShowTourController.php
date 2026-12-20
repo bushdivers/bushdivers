@@ -4,28 +4,26 @@ namespace App\Http\Controllers\Tours;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tour;
-use App\Models\TourCheckpoint;
-use App\Models\TourCheckpointUser;
+use App\Services\Tours\DescribeTour;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ShowTourController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request)
+    public function __construct(protected DescribeTour $describeTour)
     {
-        // get list of tours
-        $tour = Tour::with(['startingAirport', 'checkpoints.airport', 'participants.nextAirport', 'participants.user', 'aircraft.fleet'])
-            ->where('id', $request->id)
-            ->first();
-        $checkpoints = $tour->checkpoints->sortBy('section')->values()->all();
-        $userCheckpoints = null;
-        if ($tour->participants->contains('user_id', Auth::user()->id)) {
-            $userCheckpoints = TourCheckpointUser::with('airport')->where('tour_id', $tour->id)->where('user_id', Auth::user()->id)->orderBy('section')->get();
-        }
-        return Inertia::render('Tours/TourDetails', ['tour' => $tour, 'checkpoints' => $checkpoints, 'userCheckpoints' => $userCheckpoints]);
+    }
+
+    /**
+     * One published tour: its route, figures, eligible aircraft, the ranked
+     * pilots and the pilot's own progress. Read-only, so safe to prefetch.
+     */
+    public function __invoke(Request $request): Response
+    {
+        $tour = Tour::where('is_published', true)->withTourData()
+            ->findOrFail($request->id);
+
+        return Inertia::render('Tours/TourDetails', $this->describeTour->details($tour, $request->user()->id));
     }
 }

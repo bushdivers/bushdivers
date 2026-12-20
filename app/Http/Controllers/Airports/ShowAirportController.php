@@ -8,11 +8,9 @@ use App\Models\Airport;
 use App\Models\Contract;
 use App\Models\Enums\AircraftStatus;
 use App\Models\Rental;
-use App\Services\Contracts\GenerateContracts;
-use App\Services\Contracts\GetNumberToGenerate;
-use App\Services\Contracts\StoreContracts;
+use App\Services\Contracts\GetAvailableContracts;
+use App\Services\Contracts\TopUpContracts;
 use App\Services\Weather\GetMetarForAirport;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,17 +19,11 @@ use Inertia\Response;
 
 class ShowAirportController extends Controller
 {
-    protected GetMetarForAirport $getMetarForAirport;
-    protected GenerateContracts $generateContracts;
-    protected StoreContracts $storeContracts;
-    protected GetNumberToGenerate $getNumberToGenerate;
-
-    public function __construct(GetMetarForAirport $getMetarForAirport, GenerateContracts $generateContracts, StoreContracts $storeContracts, GetNumberToGenerate $getNumberToGenerate)
-    {
-        $this->getMetarForAirport = $getMetarForAirport;
-        $this->generateContracts = $generateContracts;
-        $this->storeContracts = $storeContracts;
-        $this->getNumberToGenerate = $getNumberToGenerate;
+    public function __construct(
+        protected GetMetarForAirport $getMetarForAirport,
+        protected GetAvailableContracts $getAvailableContracts,
+        protected TopUpContracts $topUpContracts,
+    ) {
     }
 
     /**
@@ -39,8 +31,13 @@ class ShowAirportController extends Controller
      */
     public function __invoke(Request $request, $icao = null): Response | RedirectResponse
     {
+        // No ICAO: the pilot's own airport (Find contracts, and links from the help).
         if (!$icao) {
-            return redirect()->back()->with(['error' => 'Airport not found']);
+            $here = $request->user()?->location?->identifier;
+
+            return $here
+                ? redirect()->route('airport', $here)
+                : redirect()->back()->with(['error' => 'Airport not found']);
         }
 
         $icao = strtoupper($icao);
@@ -52,7 +49,7 @@ class ShowAirportController extends Controller
 
         $nearestFuel = Airport::inRangeOf($airport, 2, 500)->fuel()->orderBy('distance')->limit(5)->get();
         $aircraft = Aircraft::with(['fleet', 'location'])
-            ->whereIn('owner_id', [0, Auth::id()])
+            ->whereIn('owner_id', [Aircraft::FLEET_OWNER, Auth::id()])
             ->where('status', AircraftStatus::ACTIVE)
             ->get()
             ->makeHidden(['maintenance_status', 'total_condition']);
@@ -64,19 +61,9 @@ class ShowAirportController extends Controller
 
         $aircraft = $aircraft->toBase()->merge($rental);
 
-        // get contracts
-        $contracts = $this->getContracts($airport);
-
-        if ($contracts->count() <= 20) {
-            $numToGenerate = $this->getNumberToGenerate->execute($airport, $contracts->count());
-            if ($numToGenerate > 0) {
-                $newContracts = $this->generateContracts->execute($airport, $numToGenerate);
-                if ($newContracts !== null) {
-                    $this->storeContracts->execute($newContracts);
-                }
-            }
-            $contracts = $this->getContracts($airport);
-        }
+        // Opening the page never writes (it can be prefetched): when the
+        // airport is low, the page asks for more with contracts.generate.
+        $contracts = $this->getAvailableContracts->execute($airport, Auth::user());
 
         $userContracts = Contract::with(['depAirport', 'currentAirport', 'arrAirport'])
             ->where(fn ($q) => $q->where('user_id', Auth::id())->orWhere(fn ($q) => $q->whereNull('user_id')->where('is_shared', true)))
@@ -88,25 +75,10 @@ class ShowAirportController extends Controller
             'airport' => $airport,
             'aircraft' => $aircraft,
             'contracts' => $contracts,
+            'needsContracts' => $this->topUpContracts->isNeeded($airport, $contracts->count()),
             'metar' => Inertia::defer(fn () => $this->getMetarForAirport->getPrimaryMetar($airport) ?? null),
             'fuel' => $nearestFuel,
             'userContracts' => $userContracts,
         ]);
-    }
-
-    protected function getContracts(Airport $airport)
-    {
-        $user = Auth::user();
-        // Filter dest to user preferences. Current/dep doesn't matter since either the user is already there (regardless of choice), or they haven't found the airport to fly to
-        return Contract::with(['depAirport', 'currentAirport', 'arrAirport'])
-            ->whereHas('arrAirport', function (Builder $q) use ($user) {
-                /** @var Builder<Airport> $q */
-                return $q->forUser($user);
-            })
-            ->where('dep_airport_id', $airport->id)
-            ->where('is_available', true)
-            ->whereRaw('expires_at >= Now()')
-            ->orderBy('distance')
-            ->get();
     }
 }

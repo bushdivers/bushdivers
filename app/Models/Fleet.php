@@ -69,4 +69,18 @@ class Fleet extends Model
     {
         return $this->hasOne(FleetVariant::class)->where('is_default', true);
     }
+
+    /**
+     * Manufacturer and name ("Cessna Grand Caravan"), without repeating a
+     * manufacturer the name already starts with ("ATR 42-600").
+     */
+    public function displayName(): string
+    {
+        $maker = trim((string) $this->manufacturer);
+        $name = trim((string) $this->name);
+
+        return $maker === '' || str_starts_with(strtolower($name), strtolower($maker))
+            ? $name
+            : $maker.' '.$name;
+    }
 }

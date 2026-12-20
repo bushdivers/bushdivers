@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models\Concerns;
 
 use App\Contracts\IsLocatable;
@@ -43,7 +44,7 @@ trait HasLocation
         return (int) round($bearing) % 360;
     }
 
-    static public function distanceBetween(IsLocatable|Coordinate $origin, IsLocatable|Coordinate $destination): float
+    public static function distanceBetween(IsLocatable|Coordinate $origin, IsLocatable|Coordinate $destination): float
     {
         $from = $origin instanceof Coordinate ? $origin : $origin->getCoordinate();
         $to = $destination instanceof Coordinate ? $destination : $destination->getCoordinate();

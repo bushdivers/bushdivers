@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\CargoType;
+use App\Models\Contract;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,10 +39,23 @@ class CargoTypeTest extends TestCase
             fn (AssertableInertia $page) => $page
                 ->component('Admin/CargoTypes')
                 ->has('cargoTypes', 1)
-                ->where('cargoTypes.0.text', 'General Cargo')
-                ->where('cargoTypes.0.type', 1)
-                ->where('cargoTypes.0.min_cargo_split', 1)
+                ->where('cargoTypes.0.name', 'General Cargo')
+                ->where('cargoTypes.0.kind', 'cargo')
+                ->where('cargoTypes.0.minSplit', 1)
+                ->where('cargoTypes.0.openContracts', 0)
         );
+    }
+
+    public function test_cargo_types_page_counts_open_contracts_carrying_each_type(): void
+    {
+        CargoType::create(['text' => 'Mail', 'type' => 1]);
+        Contract::factory()->create(['cargo' => 'Mail', 'cargo_type' => 1, 'is_available' => true, 'expires_at' => now()->addDay()]);
+        Contract::factory()->create(['cargo' => 'Mail', 'cargo_type' => 1, 'is_available' => true, 'expires_at' => now()->subDay()]);
+        Contract::factory()->create(['cargo' => 'Mail', 'cargo_type' => 1, 'is_available' => false, 'expires_at' => now()->addDay()]);
+        Contract::factory()->create(['cargo' => 'Mail', 'cargo_type' => 2, 'is_available' => true, 'expires_at' => now()->addDay()]);
+
+        $this->actingAs($this->dispatcher)->get(route('admin.cargo-types'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('cargoTypes.0.openContracts', 1));
     }
 
     public function test_non_dispatcher_cannot_view_cargo_types_page(): void

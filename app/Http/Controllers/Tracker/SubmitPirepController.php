@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tracker;
 
 use App\Events\PirepFiled;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TrackerSubmitPirepRequest;
 use App\Models\Contract;
 use App\Models\Enums\PirepState;
 use App\Models\Enums\PirepStatus;
@@ -17,7 +18,6 @@ use App\Services\Tours\CheckTourProgress;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -47,7 +47,7 @@ class SubmitPirepController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(TrackerSubmitPirepRequest $request): JsonResponse
     {
         try {
             $pirep = Pirep::with(['arrAirport'])->where('user_id', Auth::id())->findOrFail($request->pirep_id);
@@ -57,7 +57,12 @@ class SubmitPirepController extends Controller
                 $agent = null;
             }
 
-            DB::transaction(function () use ($request, $pirep, $agent) {
+            // Lock the pirep so a retried or doubled submit can't pay the flight twice.
+            $filed = DB::transaction(function () use ($request, $pirep, $agent) {
+                $pirep = Pirep::with(['arrAirport'])->lockForUpdate()->findOrFail($pirep->id);
+                if (!in_array($pirep->state, [PirepState::DISPATCH, PirepState::IN_PROGRESS])) {
+                    return false;
+                }
 
                 $startTime = Carbon::parse($request->block_off_time);
                 $endTime = Carbon::parse($request->block_on_time);
@@ -101,7 +106,14 @@ class SubmitPirepController extends Controller
                 $this->calculatePirepPoints->execute($pirep);
                 // add total to pirep
                 $this->setPirepTotalScore->execute($pirep);
+
+                return $pirep;
             }, 3);
+
+            if (!$filed) {
+                return response()->json(['message' => 'Pirep already submitted']);
+            }
+            $pirep = $filed;
 
             // dispatch completed event (updates cargo/contract, resets aircraft, checks rank and awards)
             PirepFiled::dispatch($pirep);
@@ -111,7 +123,7 @@ class SubmitPirepController extends Controller
             return response()->json(['message' => 'Pirep not found'], 404);
         } catch (\Exception $e) {
             Log::error($e->getMessage(), $e->getTrace());
-            return response()->json(['message' => 'An error occurred: ' . $e->getMessage()], 400);
+            return response()->json(['message' => 'The flight could not be submitted. Please try again.'], 400);
         }
     }
 }

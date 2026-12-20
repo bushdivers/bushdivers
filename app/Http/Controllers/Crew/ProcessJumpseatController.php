@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Crew;
 
 use App\Http\Controllers\Controller;
-use App\Models\Airport;
 use App\Models\Enums\TransactionTypes;
 use App\Services\Airports\CalcCostOfJumpseat;
 use App\Services\Finance\AddUserTransaction;
@@ -11,6 +10,7 @@ use App\Services\User\UpdateUserLocation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class ProcessJumpseatController extends Controller
 {
@@ -18,7 +18,8 @@ class ProcessJumpseatController extends Controller
         protected UpdateUserLocation $updateUserLocation,
         protected AddUserTransaction $addUserTransaction,
         protected CalcCostOfJumpseat $calcCostOfJumpseat
-    ) {}
+    ) {
+    }
 
 
     /**
@@ -30,26 +31,29 @@ class ProcessJumpseatController extends Controller
             'icao' => 'required|exists:airports,identifier',
         ]);
 
-        if ($validated['icao'] === Auth::user()->location->identifier) {
+        $user = Auth::user();
+        if ($validated['icao'] === $user->location->identifier) {
             return redirect()->back()->with(['error' => 'You are already at this airport']);
         }
 
-        $hubs = Airport::hub()->get();
-        $hubs = $hubs->pluck('icao');
-        if ($hubs->contains(Auth::user()->location->identifier) && $hubs->contains($request->icao)) {
-            $cost = 0.0;
-        }
-        else
-        {
-            $jump = $this->calcCostOfJumpseat->execute(Auth::user()->location->identifier, $request->icao);
-            $cost = $jump['cost'];
+        $jump = $this->calcCostOfJumpseat->execute($user->location->identifier, $validated['icao']);
+        $cost = $jump['cost'];
+
+        if ($cost > 0 && $cost > $user->balance) {
+            throw ValidationException::withMessages([
+                'icao' => 'You don’t have enough in your balance for this ticket.',
+            ]);
         }
 
-        $this->updateUserLocation->execute($request->icao, Auth::user()->id);
+        $this->updateUserLocation->execute($validated['icao'], $user->id);
         if ($cost > 0) {
-            $this->addUserTransaction->execute(Auth::user()->id, TransactionTypes::Jumpseat, -$cost);
+            $this->addUserTransaction->execute($user->id, TransactionTypes::Jumpseat, -$cost);
         }
 
-        return redirect()->back()->with(['success' => 'Relocated successfully to '.$request->icao.' at a cost of $'.$cost]);
+        $message = $cost > 0
+            ? 'You’re now at '.$validated['icao'].'. $'.number_format($cost, 2).' has been taken from your balance.'
+            : 'You’re now at '.$validated['icao'].'. Hub to hub seats are free.';
+
+        return redirect()->back()->with(['success' => $message]);
     }
 }

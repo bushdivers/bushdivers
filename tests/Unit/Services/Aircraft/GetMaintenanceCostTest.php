@@ -5,7 +5,6 @@ namespace Tests\Unit\Services\Aircraft;
 use App\Models\Enums\MaintenanceCosts;
 use App\Models\Enums\MaintenanceTypes;
 use App\Services\Aircraft\GetMaintenanceCost;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class GetMaintenanceCostTest extends TestCase

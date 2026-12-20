@@ -11,16 +11,18 @@
         "php": "^8.4",
         "ext-json": "^8.0",
         "guzzlehttp/guzzle": "^7.2",
-        "inertiajs/inertia-laravel": "^2.0.2",
+        "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.8",
+        "laravel/wayfinder": "^0.1.23",
         "league/csv": "^9.25",
         "league/flysystem-aws-s3-v3": "^3.0",
         "mjaschen/phpgeo": "^6.0",
         "predis/predis": "^3.2",
         "symfony/http-client": "^8.0",
-        "symfony/mailjet-mailer": "^8.0"
+        "symfony/mailjet-mailer": "^8.0",
+        "symfony/yaml": "^8.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.9.1",

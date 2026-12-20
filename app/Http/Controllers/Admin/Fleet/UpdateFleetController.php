@@ -45,6 +45,6 @@ class UpdateFleetController extends Controller
 
         $fleet->save();
 
-        return redirect()->route('admin.fleet')->with(['success' => 'Fleet updated']);
+        return redirect()->route('admin.fleet', ['tab' => 'types'])->with(['success' => 'Fleet updated']);
     }
 }

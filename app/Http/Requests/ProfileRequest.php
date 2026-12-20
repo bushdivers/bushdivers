@@ -2,29 +2,43 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enums\SimType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfileRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'email' => 'email|required'
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
+            'password' => ['nullable', 'string', 'min:6'],
+            'bio' => ['nullable', 'string', 'max:280'],
+            'country' => ['nullable', 'string', 'max:60'],
+            'simulator' => ['nullable', Rule::enum(SimType::class)],
+            'discord_username' => ['nullable', 'string', 'max:255'],
+            'msfs_username' => ['nullable', 'string', 'max:255'],
+            'volanta_username' => ['nullable', 'string', 'max:255'],
+            'profile_public' => ['boolean'],
+            'allow_thirdparty_airport' => ['boolean'],
+            'allow_thirdparty_hub' => ['boolean'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['email.unique' => 'This email is already taken.'];
     }
 }

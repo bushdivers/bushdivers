@@ -10,12 +10,18 @@ use Illuminate\Http\Request;
 class SetStatusController extends Controller
 {
     /**
-     * Handle the incoming request.
+     * Mark a member active or inactive. Says which, so a double click can't undo it.
      */
-    public function __invoke(Request $request, $userId): RedirectResponse
+    public function __invoke(Request $request, int $userId): RedirectResponse
     {
-        $user = User::find($userId);
-        $user->is_active = !$user->is_active;
+        $validated = $request->validate(['active' => 'required|boolean']);
+        $user = User::findOrFail($userId);
+
+        if ($user->id === $request->user()->id) {
+            return redirect()->back()->with(['error' => 'You cannot change your own status']);
+        }
+
+        $user->is_active = (bool) $validated['active'];
         $user->save();
 
         return redirect()->back()->with(['success' => 'User has been updated']);

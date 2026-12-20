@@ -5,76 +5,88 @@ namespace App\Services\Aircraft;
 use App\Models\Aircraft;
 use App\Models\Airport;
 use App\Models\Fleet;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Keeps used aircraft for sale around an airport: each type has a target
+ * number within 300 nm (from its popularity and size), and the shortfall
+ * is generated at random airports of size 3 or more nearby. Third-party
+ * airports are left out.
+ */
 class GenerateAircraft
 {
-    protected GenerateAircraftDetails $generateAircraftDetails;
+    public const RANGE_NM = 300;
 
-    public function __construct(GenerateAircraftDetails $generateAircraftDetails)
+    public function __construct(protected GenerateAircraftDetails $generateAircraftDetails)
     {
-        $this->generateAircraftDetails = $generateAircraftDetails;
     }
 
+    /**
+     * Top up one type around an airport.
+     */
     public function execute($type, Airport $location): void
     {
-        $fleet = Fleet::find($type);
-        $allAirports = Airport::base(Auth::user())->inRangeOf($location, 0, 300)->get();
-
-        $numberToGenerate = 0;
-
-        // initial popularity
-        $popularityScore = 0;
-        switch ($fleet->popularity) {
-            case 1:
-                $popularityScore = 5;
-                break;
-            case 2:
-                $popularityScore = 10;
-                break;
-            case 3:
-                $popularityScore = 15;
-                break;
-        }
-
-        $sizeScore = 0;
-        switch ($fleet->size) {
-            case 'S':
-                $sizeScore = 15;
-                break;
-            case 'M':
-                $sizeScore = 10;
-                break;
-            case 'L':
-                $sizeScore = 5;
-                break;
-        }
-
-        $numberToGenerate = round(($popularityScore + $sizeScore) / 2);
-
-
-        $allIdentifiers = $allAirports->pluck('id');
-        $currentAircraftAvailable = Aircraft::where('fleet_id', $fleet->id)
-            ->where('owner_id', null)
-            ->whereIn('current_airport_id', $allIdentifiers)
-            ->count();
-
-        $numberToGenerate = $numberToGenerate - $currentAircraftAvailable;
-
-        if ($numberToGenerate > 0) {
-            $i = 1;
-            try {
-                while ($i <= $numberToGenerate) {
-                    $destAirport = $allAirports->where('size', '>=', 3)->random(1);
-                    $this->generateAircraftDetails->execute($fleet, $destAirport[0], $destAirport[0]->country_code);
-                    $i++;
-                }
-            }
-            catch (\Exception $e) {
-                Log::error("Unable to generate all aircraft. Error: ".$e->getMessage());
-            }
-        }
+        $this->topUp($location, Fleet::whereKey($type)->get());
     }
 
+    /**
+     * Top up several types around an airport, finding the airports in range
+     * and counting what's already for sale once for all of them.
+     *
+     * @param  Collection<int, Fleet>  $fleets
+     * @return int How many aircraft were generated
+     */
+    public function topUp(Airport $location, Collection $fleets): int
+    {
+        $airports = Airport::base()->inRangeOf($location, 0, self::RANGE_NM)->get();
+        $destinations = $airports->where('size', '>=', 3);
+        if ($destinations->isEmpty()) {
+            return 0;
+        }
+
+        $forSale = Aircraft::whereNull('owner_id')
+            ->whereIn('fleet_id', $fleets->pluck('id'))
+            ->whereIn('current_airport_id', $airports->pluck('id'))
+            ->selectRaw('fleet_id, count(*) as n')
+            ->groupBy('fleet_id')
+            ->pluck('n', 'fleet_id');
+
+        $generated = 0;
+        foreach ($fleets as $fleet) {
+            $shortfall = $this->target($fleet) - (int) ($forSale[$fleet->id] ?? 0);
+            try {
+                for ($i = 0; $i < $shortfall; $i++) {
+                    $airport = $destinations->random();
+                    $this->generateAircraftDetails->execute($fleet, $airport, $airport->country_code);
+                    $generated++;
+                }
+            } catch (\Exception $e) {
+                Log::error("Unable to generate all aircraft for fleet {$fleet->id}. Error: ".$e->getMessage());
+            }
+        }
+
+        return $generated;
+    }
+
+    /**
+     * How many of a type should be for sale around an airport.
+     */
+    private function target(Fleet $fleet): int
+    {
+        $popularity = match ((int) $fleet->popularity) {
+            1 => 5,
+            2 => 10,
+            3 => 15,
+            default => 0,
+        };
+        $size = match ($fleet->size) {
+            'S' => 15,
+            'M' => 10,
+            'L' => 5,
+            default => 0,
+        };
+
+        return (int) round(($popularity + $size) / 2);
+    }
 }

@@ -64,13 +64,18 @@ class CompleteMissionController extends Controller
                 $job->completed_at = Carbon::now();
                 $job->save();
             }
-            $jobContracts = Contract::where('community_job_contract_id', $job->id)->get();
+            // The bonus goes to whoever delivered each contract. Shared
+            // contracts lose their user_id after every leg, so use the pilot
+            // of the flight that completed it.
+            $jobContracts = Contract::query()
+                ->join('pireps', 'pireps.id', '=', 'contracts.completed_pirep')
+                ->where('contracts.community_job_contract_id', $job->id)
+                ->where('contracts.is_completed', true)
+                ->select('contracts.contract_value', 'pireps.user_id as delivered_by')
+                ->get();
 
             foreach ($jobContracts as $contract) {
-                $userId = $contract->user_id;
-                if ($userId == 0) {
-                    continue;
-                }
+                $userId = $contract->delivered_by;
 
                 $this->addAirlineTransaction->execute(AirlineTransactionTypes::ContractExpenditure, round($contract->contract_value / 2), 'Community Bonus');
                 $this->addUserTransaction->execute($userId, TransactionTypes::Bonus, round($contract->contract_value / 2));

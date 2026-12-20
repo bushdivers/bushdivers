@@ -18,10 +18,7 @@ Route::get('/', \App\Http\Controllers\General\ShowHomeController::class)
     ->name('home');
 Route::get('/privacy', function () {
     return \Inertia\Inertia::render('General/Privacy');
-});
-
-Route::get('/supporters', \App\Http\Controllers\General\ShowSupportersController::class)
-    ->name('supporters');
+})->name('privacy');
 
 Route::get('/download', \App\Http\Controllers\Tracker\DownloadTrackerController::class)
     ->name('download');
@@ -43,32 +40,34 @@ Route::get('/password/reset', \App\Http\Controllers\Auth\ShowPasswordResetContro
     ->name('password.reset.index');
 Route::post('/password/reset', \App\Http\Controllers\Auth\ResetPasswordController::class)
     ->name('password.reset');
+// Throttled: these go to the Discord log channel.
 Route::post('/error', \App\Http\Controllers\General\ReportWebErrorController::class)
+    ->middleware('throttle:10,1')
     ->name('error.report');
 Route::get('/error', \App\Http\Controllers\General\ShowWebErrorController::class)
     ->name('error');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/logout', \App\Http\Controllers\Auth\LogoutUserController::class)
+    Route::post('/logout', \App\Http\Controllers\Auth\LogoutUserController::class)
         ->name('logout');
-    Route::get('/finances', \App\Http\Controllers\General\ShowFinancesController::class)
-        ->name('company.finances');
+    Route::permanentRedirect('/finances', '/bushdivers-hq/finances');
 
     Route::get('/live-flights', \App\Http\Controllers\Pireps\ShowLiveFlightsController::class)
         ->name('flights.map');
-    Route::get('/ranks', \App\Http\Controllers\General\ShowRanksController::class)
-        ->name('ranks');
 
     // Crew
     Route::get('/dashboard', \App\Http\Controllers\Crew\ShowDashboardController::class)
         ->name('dashboard');
-    Route::any('/roster', \App\Http\Controllers\Crew\ShowPilotRosterController::class)
-        ->name('roster');
+    Route::get('/pilots/{user}', \App\Http\Controllers\Crew\ShowPilotController::class)
+        ->name('pilots.show');
     Route::get('/profile', \App\Http\Controllers\Crew\ShowProfileController::class)
         ->name('profile.index');
+    Route::get('/profile/edit', \App\Http\Controllers\Crew\ShowEditProfileController::class)
+        ->name('profile.edit');
     Route::put('/profile', \App\Http\Controllers\Crew\UpdateProfileController::class)
         ->name('profile.update');
-    Route::post('/profile/reset', \App\Http\Controllers\Crew\ResetCareerController::class);
+    Route::post('/profile/reset', \App\Http\Controllers\Crew\ResetCareerController::class)
+        ->name('profile.reset');
     Route::get('/logbook', \App\Http\Controllers\Pireps\ShowLogbookController::class)
         ->name('logbook');
     Route::get('/logbook/{pirep}', \App\Http\Controllers\Pireps\ShowPirepController::class)
@@ -79,16 +78,24 @@ Route::middleware('auth')->group(function () {
         ->name('jumpseat.process');
     Route::get('/my-finances', \App\Http\Controllers\Crew\ShowUserFinancesController::class)
         ->name('crew.finances');
-    Route::post('/loans', \App\Http\Controllers\Loans\ApplyForLoanController::class);
-
-    Route::get('/resources', \App\Http\Controllers\Resources\ShowResourcesController::class)
-        ->name('resources');
-    Route::post('/resources', \App\Http\Controllers\Resources\AddResourceController::class)
-        ->name('resources.add');
+    Route::post('/loans', \App\Http\Controllers\Loans\ApplyForLoanController::class)
+        ->name('loans.apply');
+    Route::patch('/loans/auto-pay', \App\Http\Controllers\Loans\UpdateLoanAutoPayController::class)
+        ->name('loans.auto-pay');
 
     // Airports
     Route::get('/airports/{icao?}', \App\Http\Controllers\Airports\ShowAirportController::class)
         ->name('airport');
+    Route::post('/airports/{icao}/contracts', \App\Http\Controllers\Contracts\GenerateAirportContractsController::class)
+        ->name('contracts.generate');
+    Route::get('/airports/{icao}/metar', \App\Http\Controllers\Airports\ShowAirportMetarController::class)
+        ->name('airport.metar');
+    Route::post('/contracts/{contract}/take', \App\Http\Controllers\Contracts\TakeContractController::class)
+        ->name('contracts.take');
+    Route::post('/contracts/{contract}/share', \App\Http\Controllers\Contracts\ShareContractController::class)
+        ->name('contracts.share');
+    Route::post('/contracts/{contract}/release', \App\Http\Controllers\Contracts\ReleaseContractController::class)
+        ->name('contracts.release');
 
     Route::middleware('role:airport_manager')->group(function () {
         Route::post('/airports/maintenance/rename', \App\Http\Controllers\Airports\RenameAirportController::class)
@@ -136,13 +143,23 @@ Route::middleware('auth')->group(function () {
         ->name('rentals.rent');
     Route::post('/rentals/end/{id}', \App\Http\Controllers\Rentals\EndRentalController::class)
         ->name('rentals.end');
+    Route::post('/rentals/{rental}/extend', \App\Http\Controllers\Rentals\ExtendRentalController::class)
+        ->name('rentals.extend');
 
     Route::post('/aircraft/maintenance', \App\Http\Controllers\Fleet\PerformMaintenanceController::class)
         ->name('aircraft.maintenance');
     Route::post('/aircraft/{aircraft}/hub', \App\Http\Controllers\Aircraft\UpdateAircraftHubController::class)
         ->name('aircraft.hub.update');
 
-    Route::get('/bushdivers-hq', \App\Http\Controllers\GetHqController::class)->name('hq');
+    // Bush Divers HQ
+    Route::get('/bushdivers-hq', \App\Http\Controllers\Hq\ShowHqOverviewController::class)
+        ->name('hq');
+    Route::get('/bushdivers-hq/fleet', \App\Http\Controllers\Hq\ShowHqFleetController::class)
+        ->name('hq.fleet');
+    Route::get('/bushdivers-hq/hubs', \App\Http\Controllers\Hq\ShowHqHubsController::class)
+        ->name('hq.hubs');
+    Route::get('/bushdivers-hq/finances', \App\Http\Controllers\Hq\ShowHqFinancesController::class)
+        ->name('hq.finances');
 
     Route::middleware('role:fleet_manager')->group(function () {
         Route::post('/aircraft/maintenance/relocate', \App\Http\Controllers\Fleet\RelocateMaintenanceController::class)
@@ -165,6 +182,39 @@ Route::middleware('auth')->group(function () {
     Route::post('/marketplace/sell/{id}/{seller}', \App\Http\Controllers\MarketPlace\SellAircraftController::class)
         ->name('marketplace.sell');
 
+    // Trips
+    Route::get('/trips', \App\Http\Controllers\Trips\ShowTripsController::class)
+        ->name('trips.index');
+    Route::get('/trips/create', \App\Http\Controllers\Trips\ShowCreateTripController::class)
+        ->name('trips.create');
+    Route::post('/trips', \App\Http\Controllers\Trips\CreateTripController::class)
+        ->name('trips.store');
+    Route::get('/trips/{trip}', \App\Http\Controllers\Trips\ShowTripController::class)
+        ->name('trips.show');
+    Route::get('/trips/{trip}/load', \App\Http\Controllers\Trips\ShowTripLoadController::class)
+        ->name('trips.load');
+    Route::get('/trips/{trip}/aircraft', \App\Http\Controllers\Trips\ShowTripAircraftController::class)
+        ->name('trips.aircraft');
+    Route::patch('/trips/{trip}', \App\Http\Controllers\Trips\UpdateTripController::class)
+        ->name('trips.update');
+    Route::delete('/trips/{trip}', \App\Http\Controllers\Trips\DeleteTripController::class)
+        ->name('trips.destroy');
+    Route::post('/trips/{trip}/stops', \App\Http\Controllers\Trips\AddTripStopController::class)
+        ->name('trips.stops.store');
+    Route::delete('/trips/{trip}/stops/{stop}', \App\Http\Controllers\Trips\RemoveTripStopController::class)
+        ->scopeBindings()
+        ->name('trips.stops.destroy');
+    Route::post('/trips/{trip}/contracts/{contract}', \App\Http\Controllers\Trips\AddTripContractController::class)
+        ->name('trips.contracts.store');
+    Route::delete('/trips/{trip}/contracts/{contract}', \App\Http\Controllers\Trips\RemoveTripContractController::class)
+        ->name('trips.contracts.destroy');
+    Route::post('/trips/{trip}/finalise', \App\Http\Controllers\Trips\FinaliseTripController::class)
+        ->name('trips.finalise');
+    Route::delete('/trips/{trip}/finalise', \App\Http\Controllers\Trips\UnfinaliseTripController::class)
+        ->name('trips.unfinalise');
+    Route::post('/trips/{trip}/top-up', \App\Http\Controllers\Trips\TopUpTripContractsController::class)
+        ->name('trips.top-up');
+
     // Flights
     Route::get('/dispatch', \App\Http\Controllers\Dispatch\ShowDispatchController::class)
         ->name('dispatch');
@@ -181,8 +231,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pireps/submit', \App\Http\Controllers\Pireps\ProcessPirepSubmissionController::class)
         ->name('pireps.process'); // Manual pirep acceptance
 
-    // Temporary tie to fleet_admin until generic 'admin' role exists capturing all subroles
-    Route::middleware('role:fleet_admin')->group(function () {
+    Route::middleware('staff')->group(function () {
         Route::get('/admin/dashboard', \App\Http\Controllers\Admin\Dashboard\ShowDashboardController::class)
             ->name('admin.dashboard');
     });
@@ -198,9 +247,9 @@ Route::middleware('auth')->group(function () {
             ->name('admin.fleet.edit');
         Route::post('/admin/fleet/edit/{id}', \App\Http\Controllers\Admin\Fleet\UpdateFleetController::class)
             ->name('admin.fleet.update');
-        Route::get('/admin/fleet/delete/{id}', \App\Http\Controllers\Admin\Fleet\DeleteFleetController::class)
+        Route::delete('/admin/fleet/{id}', \App\Http\Controllers\Admin\Fleet\DeleteFleetController::class)
             ->name('admin.fleet.delete');
-        Route::get('/admin/aircraft/delete/{id}', \App\Http\Controllers\Admin\Fleet\DeleteAircraftController::class)
+        Route::delete('/admin/aircraft/{id}', \App\Http\Controllers\Admin\Fleet\DeleteAircraftController::class)
             ->name('admin.aircraft.delete');
         Route::post('/admin/fleet/upload', \App\Http\Controllers\Admin\Fleet\FleetUploadController::class)
             ->name('admin.fleet.upload');
@@ -226,7 +275,7 @@ Route::middleware('auth')->group(function () {
             ->name('admin.fleet.variant.edit');
         Route::post('/admin/fleet/{id}/variants/{variantId}', \App\Http\Controllers\Admin\Fleet\UpdateFleetVariantController::class)
             ->name('admin.fleet.variant.update');
-        Route::get('/admin/fleet/{id}/variants/{variantId}/delete', \App\Http\Controllers\Admin\Fleet\DeleteFleetVariantController::class)
+        Route::delete('/admin/fleet/{id}/variants/{variantId}', \App\Http\Controllers\Admin\Fleet\DeleteFleetVariantController::class)
             ->name('admin.fleet.variant.delete');
     });
 
@@ -282,6 +331,8 @@ Route::middleware('auth')->group(function () {
             ->name('admin.dispatch');
         Route::post('/admin/dispatch', \App\Http\Controllers\Admin\Dispatch\CreateDispatchController::class)
             ->name('admin.dispatch.create');
+        Route::get('/admin/dispatch/preview', \App\Http\Controllers\Admin\Dispatch\PreviewContractController::class)
+            ->name('admin.dispatch.preview');
 
         Route::get('/admin/cargo-types', \App\Http\Controllers\Admin\Dispatch\ShowCargoTypesController::class)
             ->name('admin.cargo-types');
@@ -296,24 +347,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->group(function () {
         Route::get('/admin/pireps', \App\Http\Controllers\Admin\Pireps\ShowPirepsListController::class)
             ->name('admin.pireps');
+        Route::post('/admin/pireps/approve-older', \App\Http\Controllers\Admin\Pireps\ApproveOlderPirepsController::class)
+            ->name('admin.pireps.approve-older');
         Route::get('/admin/users', \App\Http\Controllers\Admin\Users\ShowUsersController::class)
             ->name('admin.users');
-        Route::get('/admin/users/active/{userId}', \App\Http\Controllers\Admin\Users\SetStatusController::class)
+        Route::post('/admin/users/{userId}/active', \App\Http\Controllers\Admin\Users\SetStatusController::class)
             ->name('admin.users.active');
-        Route::get('/admin/users/lookup/{userId}', \App\Http\Controllers\Admin\Users\LookupUserController::class)
-            ->name('admin.users.lookup');
         Route::post('/admin/users/{userId}/privileges', \App\Http\Controllers\Admin\Users\UpdateUserPrivilegesController::class)
             ->name('admin.users.privileges');
         Route::post('/pireps/approve', \App\Http\Controllers\Pireps\ApprovePirepController::class)
             ->name('pireps.approve');
-        Route::get('/admin/resources', \App\Http\Controllers\Admin\Resources\ShowResourcesController::class)
-            ->name('admin.resources');
-        Route::post('/admin/categories', \App\Http\Controllers\Admin\Resources\AddResourceCategoryController::class)
-            ->name('admin.categories.add');
-        Route::post('/admin/resources/approve/{id}', \App\Http\Controllers\Admin\Resources\ApproveResourceController::class)
-            ->name('admin.resources.approve');
-        Route::post('/admin/resources/reject/{id}', \App\Http\Controllers\Admin\Resources\RejectResourceController::class)
-            ->name('admin.resources.reject');
         Route::get('/admin/hubs', \App\Http\Controllers\Admin\Hubs\ShowHubsController::class)
             ->name('admin.hubs');
     });

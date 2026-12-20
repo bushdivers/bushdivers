@@ -22,6 +22,7 @@ class CreateFleetVariantController extends Controller
             'fleet_id' => $fleet->id,
             'name' => $request->name,
             'is_default' => $request->is_default,
+            'extra_price' => $request->extra_price,
             'pax_capacity' => $request->pax_capacity,
             'cargo_capacity' => $request->cargo_capacity,
             'fuel_capacity' => $request->fuel_capacity,

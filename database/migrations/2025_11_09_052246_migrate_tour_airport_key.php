@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -19,32 +18,36 @@ return new class extends Migration
             ->whereNull('ap.id')
             ->select('tc.checkpoint')
             ->count();
-        if ($invalidRows > 0)
+        if ($invalidRows > 0) {
             throw new \Exception("Cannot migrate tour_checkpoints table as it contains invalid airport identifiers.");
+        }
 
         $invalidRows = DB::table('tour_checkpoint_users as tcu')
             ->leftJoin('airports as ap', 'tcu.checkpoint', '=', 'ap.identifier')
             ->whereNull('ap.id')
             ->select('tcu.id')
             ->count();
-        if ($invalidRows > 0)
+        if ($invalidRows > 0) {
             throw new \Exception("Cannot migrate tour_checkpoint_users table as it contains invalid airport identifiers.");
+        }
 
         $invalidRows = DB::table('tours')
             ->leftJoin('airports as ap', 'tours.start_airport_id', '=', 'ap.identifier')
             ->whereNull('ap.id')
             ->select('tours.id')
             ->count();
-        if ($invalidRows > 0)
+        if ($invalidRows > 0) {
             throw new \Exception("Cannot migrate tours table as it contains invalid start_airport_id airport identifiers.");
+        }
 
         $invalidRows = DB::table('tour_users as tu')
             ->leftJoin('airports as ap', 'tu.next_checkpoint', '=', 'ap.identifier')
             ->whereNull('ap.id')
             ->select('tu.id')
             ->count();
-        if ($invalidRows > 0)
+        if ($invalidRows > 0) {
             throw new \Exception("Cannot migrate tour_users table as it contains invalid next_checkpoint airport identifiers.");
+        }
 
         // Checkpoints
         Schema::table('tour_checkpoints', function (Blueprint $table) {

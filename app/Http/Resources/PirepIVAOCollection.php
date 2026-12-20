@@ -23,7 +23,7 @@ class PirepIVAOCollection extends ResourceCollection
             'updatedAt' => now(),
             'clients' => [
                 'pilots' => $this->collection,
-                'atcs'=> [],
+                'atcs' => [],
                 'observers' => [],
             ],
             'servers' => [],

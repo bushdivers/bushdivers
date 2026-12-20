@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Events\PirepFiled;
-use App\Listeners\CalculatePoints;
 use App\Listeners\CheckPilotAwards;
+use App\Listeners\CompleteTrip;
 use App\Listeners\CheckPilotRank;
 use App\Listeners\UpdateAircraft;
 use App\Listeners\UpdatePilotFlights;
@@ -23,7 +23,8 @@ class EventServiceProvider extends ServiceProvider
             UpdatePilotFlights::class,
             UpdateAircraft::class,
             CheckPilotRank::class,
-            CheckPilotAwards::class
+            CheckPilotAwards::class,
+            CompleteTrip::class,
         ]
     ];
 

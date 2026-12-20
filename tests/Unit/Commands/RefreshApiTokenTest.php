@@ -3,7 +3,6 @@
 namespace Tests\Unit\Commands;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

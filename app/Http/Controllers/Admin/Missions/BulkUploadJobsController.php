@@ -43,6 +43,8 @@ class BulkUploadJobsController extends Controller
     private function processJobsFile(UploadedFile $file, Request $request, CommunityJob $communityJob): array
     {
         $injectImmediately = $request->boolean('inject_immediately', false);
+        // A check runs every row through the rules but saves nothing.
+        $check = $request->boolean('check');
 
         /**
          * Cache for airport lookups to avoid duplicate queries
@@ -88,16 +90,18 @@ class BulkUploadJobsController extends Controller
             'is_recurring' => 'required|boolstring',
         ];
 
-        return $this->processCsvUpload(
+        $results = $this->processCsvUpload(
             $file,
             ['departure_icao', 'arrival_icao', 'cargo_type', 'cargo', 'qty', 'is_recurring'],
             $validationRules,
-            fn ($validatedData) => $this->processJobRow($validatedData, $communityJob, $injectImmediately, $airportCache),
+            fn ($validatedData) => $check ? null : $this->processJobRow($validatedData, $communityJob, $injectImmediately, $airportCache),
             [
                 'cargo_type' => 'The cargo_type field must be either 1 (cargo) or 2 (pax).',
                 'is_recurring' => 'The is_recurring field must be true or false.'
             ]
         );
+
+        return [...$results, 'checked' => $check];
     }
 
     /**

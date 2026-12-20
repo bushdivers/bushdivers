@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class () extends Migration {
     /**
      * Run the migrations.
      */
@@ -17,8 +16,9 @@ return new class extends Migration
             ->whereNull('a.id')
             ->select('f.id')
             ->count();
-        if ($invalidRows > 0)
+        if ($invalidRows > 0) {
             throw new \Exception("Cannot migrate fleets table as it contains invalid hq airport identifiers.");
+        }
 
         Schema::table('fleets', function (Blueprint $table) {
             $table->foreignId('hq_airport_id')->nullable()->after('manufacturer_id');

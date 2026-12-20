@@ -62,8 +62,12 @@ class ProcessPirepSubmissionController extends Controller
 
             $blockOffTime = Carbon::now('UTC')->subMinutes($request->flight_time_mins);
 
-            DB::transaction(function () use ($pirep, $blockOffTime, $request) {
-                // lock the pirep row for
+            // Lock the pirep so a double click can't pay the flight twice.
+            $filed = DB::transaction(function () use ($pirep, $blockOffTime, $request) {
+                $pirep = Pirep::with(['arrAirport'])->lockForUpdate()->findOrFail($pirep->id);
+                if (!in_array($pirep->state, [PirepState::DISPATCH, PirepState::IN_PROGRESS])) {
+                    return false;
+                }
 
                 $pirep->fuel_used = abs($request->fuel_used);
                 $pirep->distance = $request->distance;
@@ -102,8 +106,14 @@ class ProcessPirepSubmissionController extends Controller
                 // add total to pirep
                 $this->setPirepTotalScore->execute($pirep);
 
+                return $pirep;
             }, 3);
-            PirepFiled::dispatch($pirep);
+
+            if (!$filed) {
+                return redirect()->back()->with(['error' => 'Pirep already submitted']);
+            }
+
+            PirepFiled::dispatch($filed);
         } catch (ModelNotFoundException) {
             return redirect()->back()->with(['error' => 'Incorrect dispatch/pirep id']);
         } catch (\Exception $e) {

@@ -43,9 +43,12 @@ class BulkUploadAirportsController extends Controller
             'coordinateCache' => collect(),
         ];
 
-        return $this->getCsvService()->processFile(
+        // A check runs every row through the rules but saves nothing.
+        $check = $request->boolean('check');
+
+        $results = $this->getCsvService()->processFile(
             $file,
-            function ($record, $rowNumber, $context) use ($sharedState) {
+            function ($record, $rowNumber, $context) use ($sharedState, $check) {
                 // Create validation rules with access to the current record
                 $validationRules = [
                     'identifier' => [
@@ -159,7 +162,9 @@ class BulkUploadAirportsController extends Controller
 
                 try {
                     // Process the validated data
-                    $this->createAirport($validator->validated());
+                    if (! $check) {
+                        $this->createAirport($validator->validated());
+                    }
 
                     return ['success' => true];
                 } catch (\Exception $e) {
@@ -175,6 +180,8 @@ class BulkUploadAirportsController extends Controller
             [],
             ['identifier', 'name', 'location', 'country', 'country_code', 'lat', 'lon', 'magnetic_variance', 'altitude', 'size', 'longest_runway_length', 'longest_runway_width', 'longest_runway_surface', 'has_avgas', 'has_jetfuel'] // Required columns
         );
+
+        return [...$results, 'checked' => $check];
     }
 
     /**

@@ -1,58 +1,328 @@
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #a1a1aa #f4f4f5;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Dark mode is a class on <html>: th-light / th-dark (see DESIGN.md). */
+@custom-variant dark (&:where(.th-dark, .th-dark *));
+/* Wide and tall enough for side-by-side columns that scroll on their own
+   (Dispatch). Smaller windows scroll the page instead. */
+@custom-variant columns (@media (width >= 80rem) and (height >= 40rem));
+
+/*
+ * Design tokens. Names and values come straight from DESIGN.md.
+ * Components never use hex values; they use the Tailwind colours below.
+ */
+:root,
+.th-light {
+  --bg: #f3f1ea;
+  --surface: #ffffff;
+  --surface-2: #faf8f3;
+  --sunken: #eeeae0;
+  --border: #e3ded2;
+  --border-strong: #cfc8b6;
+  --text: #1b2730;
+  --text-2: #3e4b55;
+  --text-3: #5a6670;
+  --accent: #be5518;
+  --accent-ink: #ffffff;
+  --good: #15803d;
+  --good-soft: #dcfce7;
+  --warn: #975a06;
+  --warn-soft: #fef3c7;
+  --info: #1e40af;
+  --info-soft: #e0eaff;
+  --info-ink: #ffffff;
+  --danger: #b91c1c;
+  --danger-ink: #ffffff;
+  --danger-soft: #fee2e2;
+  --chart-bg: #f8f4e6;
+  --chart-line: #dccfae;
+  --chart-grid: #c9bc98;
+  --chart-ink: #6b5f45;
+  --chart-water: #d7e5e4;
+
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, white);
+  --accent-text: color-mix(in oklab, var(--accent) 82%, black);
+
+  --shadow-tint: 60 45 20;
+  color-scheme: light;
 }
 
-/* Works on Chrome, Edge, and Safari */
-*::-webkit-scrollbar {
-  width: 0.5rem;
+.th-dark {
+  --bg: #0b1019;
+  --surface: #131a26;
+  --surface-2: #182131;
+  --sunken: #0f1520;
+  --border: #232e40;
+  --border-strong: #33415a;
+  --text: #f3f4f6;
+  --text-2: #d1d5db;
+  --text-3: #9aa4b2;
+  --accent: #f0954a;
+  --accent-ink: #1a0e05;
+  --good: #4ade80;
+  --good-soft: color-mix(in oklab, var(--good) 14%, var(--surface));
+  --warn: #fbbf24;
+  --warn-soft: color-mix(in oklab, var(--warn) 14%, var(--surface));
+  --info: #93c5fd;
+  --info-soft: color-mix(in oklab, var(--info) 16%, var(--surface));
+  --info-ink: #0b1019;
+  --danger: #f87171;
+  --danger-ink: #1f0606;
+  --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  --chart-bg: #16202f;
+  --chart-line: #26344a;
+  --chart-grid: #2f3f58;
+  --chart-ink: #8fa0b6;
+  --chart-water: #132b3c;
+
+  --accent-soft: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  --accent-text: color-mix(in oklab, var(--accent) 85%, white);
+
+  --shadow-tint: 0 0 0;
+  color-scheme: dark;
 }
 
-*::-webkit-scrollbar-track {
-  background: #f4f4f5;
+/* Sidebar: fixed navy in both themes. */
+:root {
+  --side-bg: #12202b;
+  --side-active: #22384a;
+  --side-hover: #1a2e3d;
+  --side-text: #c3d0da;
+  --side-muted: #93a8b8;
+  --side-divider: #2d4558;
+  --side-accent: #f0a64a;
+
+  /* Tour card headers: fixed in both themes, white text on each (≥ 5.5:1). */
+  --tour-1: #2f6b6a;
+  --tour-2: #4b44c8;
+  --tour-3: #a5501c;
+  --tour-4: #8e3b1e;
+  --tour-5: #2c5f86;
+  --tour-6: #34404f;
+
+  /* shadcn's raw variable names, for generated components that read them directly. */
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --radius: 0.625rem;
 }
 
-*::-webkit-scrollbar-thumb {
-  background-color: #a1a1aa;
+/*
+ * Tailwind colours. shadcn-vue components use the shadcn names
+ * (background, card, primary, muted, accent, ...). Their meanings are
+ * mapped onto our tokens here; see "Mapping to shadcn" in DESIGN.md.
+ * Note: shadcn's `accent` is the hover fill, not our brand accent.
+ * Our brand accent is `primary`.
+ */
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-foreground-2: var(--text-2);
+  --color-muted-foreground: var(--text-3);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-muted: var(--sunken);
+  --color-sunken: var(--sunken);
+  --color-secondary: var(--sunken);
+  --color-secondary-foreground: var(--text);
+  --color-accent: var(--sunken);
+  --color-accent-foreground: var(--text);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-text: var(--accent-text);
+
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-ink);
+  --color-destructive: var(--danger);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-chart-bg: var(--chart-bg);
+  --color-chart-line: var(--chart-line);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-ink: var(--chart-ink);
+  --color-chart-water: var(--chart-water);
+
+  --color-sidebar: var(--side-bg);
+  --color-sidebar-foreground: var(--side-text);
+  --color-sidebar-muted: var(--side-muted);
+  --color-sidebar-accent: var(--side-hover);
+  --color-sidebar-accent-foreground: #ffffff;
+  --color-sidebar-active: var(--side-active);
+  --color-sidebar-primary: var(--side-accent);
+  --color-sidebar-border: var(--side-divider);
+  --color-sidebar-ring: var(--side-accent);
+
+  /* Controls 10px, cards 16px. */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1rem;
+
+  --shadow-card:
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 6px 16px rgb(var(--shadow-tint) / 0.06);
+  --shadow-card-hover:
+    0 1px 2px rgb(var(--shadow-tint) / 0.08),
+    0 10px 24px rgb(var(--shadow-tint) / 0.1);
+  /* Sticky top bar, once the page has scrolled under it. */
+  --shadow-bar:
+    0 1px 0 var(--border), 0 4px 12px rgb(var(--shadow-tint) / 0.06);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  /* Tailwind v4 leaves buttons with the arrow cursor; use the hand, like links. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* JetBrains Mono with a slashed zero, for ICAO, registrations, weights and money. */
+  .font-mono {
+    font-feature-settings: 'zero' 1;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/* Small uppercase label above a section or column (DESIGN.md: eyebrow).
+   A text colour class alongside it overrides the muted colour. */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* Empty space in load bars (DESIGN.md: hatched, not a flat fill). */
+@utility bg-hatch {
+  background-color: var(--sunken);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--border-strong) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Maplibre controls, in our tokens (BaseMap). */
+.maplibregl-ctrl-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  border: 1px solid #f4f4f5;
+  @apply shadow-card;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+.maplibregl-ctrl-group button:hover {
+  background-color: var(--sunken);
+}
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--surface);
+  color: var(--text-3);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--text-2);
+}
+/* The "⌘ + scroll to zoom" hint on maps in a card. */
+.maplibregl-cooperative-gesture-screen {
+  background: color-mix(in oklab, var(--surface) 75%, transparent);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.th-dark .maplibregl-ctrl-icon {
+  filter: invert(1);
 }
 
-.map-container-small {
-  height: 400px;
+/* Help panel topics: markdown rendered on the server (HelpPanel). */
+.help-prose {
+  @apply space-y-3 text-sm/6 text-foreground-2;
+}
+.help-prose h1,
+.help-prose h2,
+.help-prose h3 {
+  @apply pt-2 font-bold text-foreground;
+}
+.help-prose h1 {
+  @apply text-base;
+}
+.help-prose h2,
+.help-prose h3 {
+  @apply text-sm;
+}
+.help-prose strong {
+  @apply font-semibold text-foreground;
+}
+.help-prose a {
+  @apply font-semibold text-primary-text underline-offset-4 hover:underline;
+}
+.help-prose ul {
+  @apply list-disc space-y-1 pl-5;
+}
+.help-prose ol {
+  @apply list-decimal space-y-1 pl-5;
+}
+.help-prose code {
+  @apply rounded bg-sunken px-1 font-mono text-[13px] text-foreground;
+}
+.help-prose blockquote {
+  @apply border-l-2 border-border-strong pl-3 text-muted-foreground;
+}
+.help-prose table {
+  @apply w-full border-collapse text-[13px];
+}
+.help-prose th {
+  @apply border-b py-1.5 pr-2 text-left eyebrow;
+}
+.help-prose td {
+  @apply border-b py-1.5 pr-2 align-top;
 }
 
-.map-container-large {
-  height: 600px;
-}
-
-.map-container-xl {
-  height: calc(100vh - 200px);
-}
-
-.map-container-full {
-  height: calc(100vh - 115px);
-}
-
-.maplibregl-map {
-  border-radius: 8px;
-}
-
-.table-wrp {
-  max-height: 60vh;
-  overflow-y: auto;
-  display: block;
-}
-
-.text-1xs {
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
-.map-data {
-  max-height: calc(100vh - 20rem);
-}
-
-.map-data-content {
-  max-height: calc(100vh - 25rem);
+/* Reduced motion: overlays (sheets, popovers, menus, dialogs) fade in and
+   out without sliding or zooming, so the change still shows. tw-animate's
+   enter/exit animations read these variables; unlayered, this beats its
+   utilities. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0;
+  }
 }

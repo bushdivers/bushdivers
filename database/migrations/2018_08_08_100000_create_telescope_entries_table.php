@@ -18,8 +18,9 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        if (!app()->isLocal())
+        if (!app()->isLocal()) {
             return;
+        }
 
         $schema = Schema::connection($this->getConnection());
 
@@ -63,8 +64,9 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        if (!app()->isLocal())
+        if (!app()->isLocal()) {
             return;
+        }
 
         $schema = Schema::connection($this->getConnection());
 

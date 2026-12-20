@@ -57,14 +57,25 @@ jobs:
         run: |
           composer install --prefer-dist --no-progress --no-scripts
           npm ci
-          npm run lint
-          npm run build
 
       - name: Prepare application
         run: |
           php artisan config:clear
           php artisan key:generate --force
           php artisan about --only=environment
+
+      - name: Backend checks
+        run: |
+          ./vendor/bin/pint --test
+          ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Frontend checks
+        run: |
+          php artisan wayfinder:generate --skip-database
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
 
       - name: Directory Permissions
         run: chmod -R 777 storage bootstrap/cache

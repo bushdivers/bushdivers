@@ -10,7 +10,9 @@ class AddAwardToUser
     {
         DB::table('award_user')->insert([
             'user_id' => $userId,
-            'award_id' => $awardId
+            'award_id' => $awardId,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

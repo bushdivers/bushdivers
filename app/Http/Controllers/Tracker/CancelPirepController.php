@@ -35,8 +35,7 @@ class CancelPirepController extends Controller
             return response()->json(['message' => 'Pirep Cancelled']);
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'Pirep could not be found'], 404);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             Log::warning('Error during pirep cancellation', ['error' => $e->getMessage()]);
             return response()->json(['message' => 'An error occurred'], 500);
         }

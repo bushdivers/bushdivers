@@ -49,7 +49,7 @@ class AddFlightLogController extends Controller
             $flightLog->zulu_time = Carbon::parse($request->zulu_time);
             $flightLog->save();
 
-            return response()->json([],201);
+            return response()->json([], 201);
         } catch (\Exception $exception) {
             return response()->json(['error' => 'missing values'], 422);
         }

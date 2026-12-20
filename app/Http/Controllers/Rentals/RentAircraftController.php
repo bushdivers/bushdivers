@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Rentals;
 
 use App\Http\Controllers\Controller;
-use App\Models\Aircraft;
-use App\Models\Enums\AircraftState;
+use App\Models\Fleet;
+use App\Services\Rentals\CanRentAt;
 use App\Services\Rentals\StartRental;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,10 +12,8 @@ use Illuminate\Support\Facades\Auth;
 
 class RentAircraftController extends Controller
 {
-    protected StartRental $startRental;
-    public function __construct(StartRental $startRental)
+    public function __construct(protected StartRental $startRental, protected CanRentAt $canRentAt)
     {
-        $this->startRental = $startRental;
     }
 
     /**
@@ -23,10 +21,19 @@ class RentAircraftController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        if ($this->startRental->execute($request->aircraft, Auth::user()->id, Auth::user()->location->identifier)) {
-            return redirect()->to('/rentals')->with(['success' => 'Aircraft rented']);
+        $fleet = Fleet::findOrFail($request->aircraft);
+        $location = Auth::user()->location;
+
+        if (!$this->canRentAt->execute($fleet, $location)) {
+            return redirect()->back()->with(['error' => 'This aircraft cannot be rented here']);
+        }
+
+        if ($this->startRental->execute($fleet->id, Auth::user()->id, $location->identifier)) {
+            return redirect()->route('aircraft.mine')->with(['success' => 'Aircraft rented']);
         } else {
-            return redirect()->back()->with(['error' => 'Insufficient funds']);
+            $minimum = number_format($this->startRental->minimumCharge($fleet));
+
+            return redirect()->back()->with(['error' => "You need \${$minimum} in your balance to cover the minimum charge"]);
         }
     }
 }

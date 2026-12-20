@@ -4,27 +4,25 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * The limit, arrears and balance rules are checked by BorrowMoney and
+ * RepayLoan, under a lock, so they hold when two requests arrive at once.
+ */
 class LoanRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'loanAmount' => 'required|numeric'
+            'transaction' => ['required', 'in:borrow,repay'],
+            'loanAmount' => ['required', 'numeric', 'min:1', 'decimal:0,2'],
         ];
     }
 }

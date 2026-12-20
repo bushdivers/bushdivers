@@ -4,7 +4,6 @@ namespace App\Services\Aircraft;
 
 use App\Models\Aircraft;
 use App\Models\Airport;
-use App\Models\Enums\ContractValueTypes;
 use App\Models\Enums\TransactionTypes;
 use App\Services\Finance\AddUserTransaction;
 

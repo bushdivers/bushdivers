@@ -4,7 +4,6 @@ namespace App\Listeners;
 
 use App\Events\PirepFiled;
 use App\Models\Aircraft;
-use App\Models\Enums\AircraftState;
 use App\Services\Aircraft\ProcessAircraftCondition;
 use App\Services\Aircraft\UpdateAircraftFerry;
 use App\Services\Aircraft\UpdateAircraftMaintenanceTimes;
@@ -24,7 +23,8 @@ class UpdateAircraft
         protected UpdateRentalAfterFlight $updateRentalAfterFlight,
         protected ProcessAircraftCondition $processAircraftCondition,
         protected UpdateAircraftFerry $updateAircraftFerry
-    ) { }
+    ) {
+    }
 
     /**
      * Handle the event.

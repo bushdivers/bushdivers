@@ -27,6 +27,7 @@ class UpdateFleetVariantController extends Controller
 
         $variant->name = $request->name;
         $variant->is_default = $request->is_default;
+        $variant->extra_price = $request->extra_price;
         $variant->pax_capacity = $request->pax_capacity;
         $variant->cargo_capacity = $request->cargo_capacity;
         $variant->fuel_capacity = $request->fuel_capacity;

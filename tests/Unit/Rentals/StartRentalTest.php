@@ -86,4 +86,23 @@ class StartRentalTest extends TestCase
         $this->assertStringStartsWith('P2-', $rental->registration);
         $this->assertStringEndsWith('-R', $rental->registration);
     }
+
+    public function test_rental_period_starts_now(): void
+    {
+        $this->startRental->execute($this->fleet->id, $this->user->id, 'AYMR');
+        $rental = Rental::where('user_id', $this->user->id)->first();
+
+        $this->assertTrue($rental->started_at->isToday());
+        $this->assertEquals(3, (int) round($rental->started_at->diffInDays($rental->return_by)));
+    }
+
+    public function test_refuses_when_the_balance_does_not_cover_the_minimum(): void
+    {
+        // Balance 1,500; minimum is 2 hours at 800.
+        $this->fleet->rental_cost = 800;
+        $this->fleet->save();
+
+        $this->assertFalse($this->startRental->execute($this->fleet->id, $this->user->id, 'AYMR'));
+        $this->assertDatabaseMissing('rentals', ['user_id' => $this->user->id]);
+    }
 }

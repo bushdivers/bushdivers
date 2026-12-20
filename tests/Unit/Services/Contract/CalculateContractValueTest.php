@@ -26,7 +26,7 @@ class CalculateContractValueTest extends TestCase
     {
         $value = $this->calcContractValue->execute(CargoType::Cargo, 200, 100);
         $cargoPay = 200 * ContractValueTypes::CARGO_VALUE;
-        $distancePay = (100/50) * ContractValueTypes::DISTANCE_VALUE;
+        $distancePay = (100 / 50) * ContractValueTypes::DISTANCE_VALUE;
         $expected = $cargoPay + $distancePay;
         $this->assertEquals($expected, $value);
     }
@@ -35,7 +35,7 @@ class CalculateContractValueTest extends TestCase
     {
         $value = $this->calcContractValue->execute(CargoType::Passenger, 8, 100);
         $cargoPay = 8 * ContractValueTypes::PAX_VALUE;
-        $distancePay = (100/50) * ContractValueTypes::DISTANCE_VALUE;
+        $distancePay = (100 / 50) * ContractValueTypes::DISTANCE_VALUE;
         $expected = $cargoPay + $distancePay;
         $this->assertEquals($expected, $value);
     }

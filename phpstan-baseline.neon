@@ -1,0 +1,271 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Admin/Airports/EditBaseAirportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Airport\:\:\$distance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Airports/ShowBaseAirportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Contract\:\:\$n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Dispatch/ShowCargoTypesController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Fleet\:\:\$company_aircraft_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Fleet/ShowFleetListController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Controllers/Admin/Fleet/ShowFleetListController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Models\\Enums\\AircraftType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Admin/Fleet/ShowFleetListController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Contract\:\:\$delivered_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Missions/CompleteMissionController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\TourAircraft\>\:\:filter\(\) expects \(callable\(App\\Models\\TourAircraft, int\)\: bool\)\|null, Closure\(App\\Models\\TourAircraft\)\: \(App\\Models\\Fleet\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Admin/Tours/ShowTourDetailController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tour\:\:\$completed_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tours/ShowToursController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$last_flight_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Users/ShowUsersController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pirep\:\:\$pilot_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Crew/ShowDashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Crew/ShowEditProfileController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>total_remaining" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Crew/ShowUserFinancesController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Loan\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Loans/UpdateLoanAutoPayController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/MarketPlace/ShowMarketPlaceController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Enums\\AircraftType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/MarketPlace/ShowMarketPlaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/MarketPlace/ShowUsedAircraftController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pirep\:\:\$pay\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Pireps/ShowLogbookController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>manufacturer" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Pireps/ShowPirepController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Pireps/ShowPirepController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Enums\\AircraftType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Rentals/ShowRentalAircraftController.php
+
+		-
+			message: '#^Property App\\Models\\Pirep\:\:\$flight_time \(int\|null\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Tracker/SubmitPirepController.php
+
+		-
+			message: '#^Cannot call method map\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Airport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pirep\:\:\$flights\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Admin/AdminDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pirep\:\:\$minutes\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Admin/AdminDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Pirep\:\:\$pilots\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/AdminDashboard.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Services/Admin/DescribeFleetForEdit.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Contract\:\:\$flights\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Community/DescribeMission.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Contract\:\:\$last_delivery\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Community/DescribeMission.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Airport\:\:\$distance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Contracts/FindNearestWork.php
+
+		-
+			message: '#^Property App\\Models\\Contract\:\:\$contract_type_id \(int\<0, max\>\) does not accept App\\Models\\Enums\\ContractType\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/Contracts/StoreContracts.php
+
+		-
+			message: '#^Parameter \#3 \$flights of method App\\Services\\Finance\\CompanyLedger\:\:row\(\) expects Illuminate\\Support\\Collection\<string, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<string, array\{from\: string\|null, to\: string\|null, registration\: string\|null\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Finance/CompanyLedger.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>identifier" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Finance/ListUpcomingCosts.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>total_remaining" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Finance/Loans/CalcCreditLimit.php
+
+		-
+			message: '#^Method App\\Services\\Finance\\PilotLedger\:\:describe\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{id\: int, date\: string, label\: string, category\: string, amount\: float, balance\: float, flight\: array\{id\: string, from\: string\|null, to\: string\|null, registration\: string\|null, inLogbook\: bool\}\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Finance/PilotLedger.php
+
+		-
+			message: '#^Variable \$aircraft might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Services/Finance/ProcessPirepFinancials.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Hq/ListCompanyFleet.php
+
+		-
+			message: '#^Method App\\Services\\Pireps\\GetLiveFlights\:\:cargo\(\) should return Illuminate\\Support\\Collection\<string, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{weightLb\: int, pax\: int, items\: array\<int, array\{id\: int, name\: string, qty\: int, type\: string, from\: string\|null, to\: string\|null\}\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Pireps/GetLiveFlights.php
+
+		-
+			message: '#^Method App\\Services\\Pireps\\GetLiveFlights\:\:trails\(\) should return Illuminate\\Support\\Collection\<string, list\<array\{float, float\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\<int, array\{float, float\}\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Pireps/GetLiveFlights.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tour\:\:\$completed_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tours/DescribeTour.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\TourAircraft\>\:\:filter\(\) expects \(callable\(App\\Models\\TourAircraft, int\)\: bool\)\|null, Closure\(mixed\)\: \(App\\Models\\Fleet\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tours/DescribeTour.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\TourUser\>\:\:filter\(\) expects \(callable\(App\\Models\\TourUser, int\)\: bool\)\|null, Closure\(App\\Models\\TourUser\)\: \(App\\Models\\User\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Tours/DescribeTour.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timestamp" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tours/DescribeTour.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method App\\Services\\Finance\\CompanyLedger\:\:describe\(\) expects Illuminate\\Support\\Collection\<int, object\>, Illuminate\\Support\\Collection\<int, stdClass\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Finance/CompanyLedgerTest.php
+
+		-
+			message: '#^Called ''Model\:\:make\(\)'' which performs unnecessary work, use ''new Model\(\)''\.$#'
+			identifier: larastan.noModelMake
+			count: 2
+			path: tests/Unit/Models/FleetDisplayNameTest.php

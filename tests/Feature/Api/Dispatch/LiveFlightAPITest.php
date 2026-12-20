@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api\Dispatch;
 
-use App\Models\Aircraft;
 use App\Models\Enums\PirepState;
 use App\Models\FlightLog;
 use App\Models\Pirep;
@@ -79,6 +78,17 @@ class LiveFlightAPITest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function test_liveflights_shows_only_the_surname_initial(): void
+    {
+        $this->pirep->pilot->forceFill(['name' => 'Amelia Earhart'])->save();
+
+        $flight = collect($this->getJson('api/liveflights')->json('flights'))->firstWhere('id', $this->pirep->id);
+
+        $this->assertSame('Amelia E', $flight['pilot']['private_name']);
+        $this->getJson('api/liveflights')->assertDontSee('Earhart');
+        $this->getJson('api/whazzup')->assertDontSee('Earhart');
     }
 
     public function test_liveflights_rental_nonrental_fields(): void

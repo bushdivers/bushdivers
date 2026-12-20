@@ -102,6 +102,6 @@ class BulkUploadVisualFeedbackTest extends TestCase
             ->get("/admin/missions/{$this->mission->id}");
 
         $page = $response->viewData('page');
-        $this->assertArrayNotHasKey('bulkUploadResults', $page['props']);
+        $this->assertNull($page['props']['bulkUploadResults']);
     }
 }

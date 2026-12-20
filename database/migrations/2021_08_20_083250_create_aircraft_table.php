@@ -20,8 +20,8 @@ class CreateAircraftTable extends Migration
             $table->string('hub_id')->nullable()->index();
             $table->string('registration')->unique();
             $table->dateTime('last_flight')->nullable();
-            $table->decimal('last_lat', 11,5)->nullable();
-            $table->decimal('last_lon', 11,5)->nullable();
+            $table->decimal('last_lat', 11, 5)->nullable();
+            $table->decimal('last_lon', 11, 5)->nullable();
             $table->decimal('fuel_onboard')->default(0);
             $table->integer('flight_time_mins')->default(0);
             $table->integer('state')->default(0);

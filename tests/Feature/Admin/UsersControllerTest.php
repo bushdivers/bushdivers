@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class UsersControllerTest extends TestCase
@@ -26,34 +27,42 @@ class UsersControllerTest extends TestCase
 
     // --- ShowUsersController ---
 
-    public function test_admin_users_page_only_shows_privileged_users(): void
+    public function test_admin_users_page_lists_everyone_with_staff_first(): void
     {
-        $userWithRole = User::factory()->create(['is_admin' => false]);
-        $userWithRole->roles()->attach($this->role);
+        $this->regularUser->roles()->attach($this->role);
+        $plain = User::factory()->create(['name' => 'Jet Stream', 'email' => 'jet@example.com']);
 
-        $plainUser = User::factory()->create(['is_admin' => false]);
-
-        $response = $this->actingAs($this->admin)->get('/admin/users');
-
-        $response->assertStatus(200);
-
-        $ids = collect($response->original->getData()['page']['props']['users'])
-            ->pluck('id')
-            ->toArray();
-
-        $this->assertContains($this->admin->id, $ids);
-        $this->assertContains($userWithRole->id, $ids);
-        $this->assertNotContains($plainUser->id, $ids);
+        $this->actingAs($this->admin)->get('/admin/users')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Users')
+                ->where('counts', ['all' => 3, 'staff' => 2, 'inactive' => 0])
+                ->has('users.data', 3)
+                ->where('users.data.0.id', $this->admin->id)
+                ->where('users.data.0.isAdmin', true)
+                ->where('users.data.1.roleIds', [$this->role->id])
+                ->where('users.data.2.id', $plain->id)
+                ->where('users.data.2.email', 'jet@example.com')
+                ->where('users.data.2.isActive', true)
+                ->where('roles', fn ($roles) => collect($roles)->contains('id', $this->role->id)));
     }
 
-    public function test_admin_users_page_passes_available_roles(): void
+    public function test_admin_users_page_filters_and_searches(): void
     {
-        $response = $this->actingAs($this->admin)->get('/admin/users');
+        $this->regularUser->roles()->attach($this->role);
+        $inactive = User::factory()->create(['name' => 'Gone Fishing', 'is_active' => false]);
 
-        $response->assertStatus(200);
-
-        $roles = collect($response->original->getData()['page']['props']['roles']);
-        $this->assertGreaterThan(0, $roles->count());
+        $this->actingAs($this->admin)->get('/admin/users?view=staff')
+            ->assertInertia(fn (Assert $page) => $page->has('users.data', 2));
+        $this->actingAs($this->admin)->get('/admin/users?view=inactive')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.id', $inactive->id));
+        $this->actingAs($this->admin)->get('/admin/users?search=fishing')
+            ->assertInertia(fn (Assert $page) => $page->has('users.data', 1));
+        $this->actingAs($this->admin)->get('/admin/users?search='.$inactive->pilot_id)
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('users.data', 1)
+                ->where('users.data.0.id', $inactive->id));
     }
 
     public function test_non_admin_cannot_access_users_page(): void
@@ -63,50 +72,40 @@ class UsersControllerTest extends TestCase
         $response->assertStatus(302);
     }
 
-    // --- LookupUserController ---
+    // --- SetStatusController ---
 
-    public function test_lookup_returns_user_by_numeric_id(): void
+    public function test_admin_can_mark_a_member_inactive_and_active_again(): void
     {
-        $user = User::factory()->create([
-            'is_admin'         => false,
-            'msfs_username'    => 'FlyGuy42',
-            'discord_username' => 'FlyGuy#1234',
-        ]);
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => false])->assertRedirect();
+        $this->assertFalse((bool) $this->regularUser->fresh()->is_active);
 
-        $response = $this->actingAs($this->admin)->getJson("/admin/users/lookup/{$user->id}");
+        // Saying which, rather than toggling, so a repeat changes nothing.
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => false])->assertRedirect();
+        $this->assertFalse((bool) $this->regularUser->fresh()->is_active);
 
-        $response->assertStatus(200)
-            ->assertJsonFragment([
-                'id'               => $user->id,
-                'msfs_username'    => 'FlyGuy42',
-                'discord_username' => 'FlyGuy#1234',
-                'is_admin'         => false,
-            ]);
+        $this->actingAs($this->admin)->post("/admin/users/{$this->regularUser->id}/active", ['active' => true])->assertRedirect();
+        $this->assertTrue((bool) $this->regularUser->fresh()->is_active);
     }
 
-    public function test_lookup_accepts_pilot_id_format(): void
+    public function test_admin_cannot_change_their_own_status(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
-        $pilotId = sprintf('BDV%04d', $user->id);
-
-        $response = $this->actingAs($this->admin)->getJson("/admin/users/lookup/{$pilotId}");
-
-        $response->assertStatus(200)
-            ->assertJsonFragment(['id' => $user->id]);
+        $this->actingAs($this->admin)
+            ->post("/admin/users/{$this->admin->id}/active", ['active' => false])
+            ->assertSessionHas('error', 'You cannot change your own status');
+        $this->assertTrue((bool) $this->admin->fresh()->is_active);
     }
 
-    public function test_lookup_returns_404_for_missing_user(): void
+    public function test_status_of_an_unknown_member_is_not_found(): void
     {
-        $response = $this->actingAs($this->admin)->getJson('/admin/users/lookup/99999');
-
-        $response->assertStatus(404);
+        $this->actingAs($this->admin)->post('/admin/users/999999/active', ['active' => false])->assertNotFound();
     }
 
-    public function test_non_admin_cannot_lookup_users(): void
+    public function test_status_cannot_be_changed_by_a_get_or_a_non_admin(): void
     {
-        $response = $this->actingAs($this->regularUser)->getJson("/admin/users/lookup/{$this->admin->id}");
+        $this->actingAs($this->admin)->get("/admin/users/{$this->regularUser->id}/active")->assertStatus(405);
+        $this->actingAs($this->regularUser)->post("/admin/users/{$this->admin->id}/active", ['active' => false])->assertRedirect();
 
-        $response->assertStatus(302);
+        $this->assertTrue((bool) $this->admin->fresh()->is_active);
     }
 
     // --- UpdateUserPrivilegesController ---

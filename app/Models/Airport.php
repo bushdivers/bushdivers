@@ -226,6 +226,27 @@ class Airport extends Model implements IsLocatable
         );
     }
 
+    /**
+     * The airport as pages show it (an ICAO code's hover card, for one):
+     * the fields of `AirportInfo` in resources/js/components/airport/airport.ts.
+     *
+     * @return array<string, mixed>
+     */
+    public function info(): array
+    {
+        return [
+            ...$this->only([
+                'id', 'identifier', 'name', 'country', 'flag', 'altitude', 'size',
+                'is_hub', 'is_thirdparty',
+                'longest_runway_length', 'longest_runway_width', 'longest_runway_surface',
+                'avgas_price', 'avgas_qty', 'jetfuel_price', 'jetfuel_qty',
+            ]),
+            'lat' => (float) $this->lat,
+            'lon' => (float) $this->lon,
+            'sim_type' => $this->sim_type?->map(fn (SimType $sim) => $sim->value)->values()->all(),
+        ];
+    }
+
     public function getCoordinate(): Coordinate
     {
         return new Coordinate($this->lat, $this->lon);

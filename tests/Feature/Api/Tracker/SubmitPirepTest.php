@@ -12,6 +12,7 @@ use App\Models\Enums\AircraftState;
 use App\Models\Enums\AirlineTransactionTypes;
 use App\Models\Enums\CargoType;
 use App\Models\Enums\FinancialConsts;
+use App\Models\Enums\PirepState;
 use App\Models\Enums\PointsType;
 use App\Models\Fleet;
 use App\Models\FlightLog;
@@ -351,6 +352,48 @@ class SubmitPirepTest extends TestCase
             'flight_id' => $this->pirep->id,
             'total' => $pp
         ]);
+    }
+
+    public function test_resubmitting_a_filed_pirep_pays_only_once(): void
+    {
+        Sanctum::actingAs($this->user, ['*']);
+        $data = [
+            'pirep_id' => $this->pirep->id,
+            'fuel_used' => 25,
+            'distance' => 76,
+            'landing_rate' => -149.12,
+            'block_off_time' => '05/10/2021 01:00:00',
+            'block_on_time' => '05/10/2021 01:45:00',
+        ];
+
+        $this->postJson('/api/pirep/submit', $data)->assertSuccessful();
+        $points = $this->user->fresh()->points;
+
+        $this->postJson('/api/pirep/submit', $data)
+            ->assertSuccessful()
+            ->assertJson(['message' => 'Pirep already submitted']);
+
+        $this->assertDatabaseCount('user_accounts', 1);
+        $this->assertSame(1, DB::table('user_accounts')->where('flight_id', $this->pirep->id)->count());
+        $this->assertEquals($points, $this->user->fresh()->points);
+    }
+
+    public function test_rejected_pirep_is_not_filed(): void
+    {
+        Sanctum::actingAs($this->user, ['*']);
+        $this->pirep->forceFill(['state' => PirepState::REJECTED])->save();
+
+        $this->postJson('/api/pirep/submit', [
+            'pirep_id' => $this->pirep->id,
+            'fuel_used' => 25,
+            'distance' => 76,
+            'landing_rate' => -149.12,
+            'block_off_time' => '05/10/2021 01:00:00',
+            'block_on_time' => '05/10/2021 01:45:00',
+        ])->assertSuccessful();
+
+        $this->assertDatabaseMissing('user_accounts', ['flight_id' => $this->pirep->id]);
+        $this->assertEquals(PirepState::REJECTED, $this->pirep->fresh()->state);
     }
 
     public function test_pilot_points_when_pirep_submitted(): void
@@ -807,6 +850,20 @@ class SubmitPirepTest extends TestCase
         $response = $this->postJson('/api/pirep/submit', $data);
 
         $response->assertStatus(400);
+    }
+
+    public function test_pirep_with_bad_data_is_refused_with_the_reason(): void
+    {
+        Sanctum::actingAs($this->user, ['*']);
+
+        $this->postJson('/api/pirep/submit', [
+            'pirep_id' => $this->pirep->id,
+            'fuel_used' => 'lots',
+            'block_off_time' => '05/10/2021 01:00:00',
+            'block_on_time' => '05/10/2021 01:45:00',
+        ])->assertStatus(400)->assertJsonValidationErrors('fuel_used');
+
+        $this->assertDatabaseMissing('user_accounts', ['flight_id' => $this->pirep->id]);
     }
 
     public function test_pirep_fails_and_rolls_back(): void

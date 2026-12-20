@@ -51,7 +51,7 @@ class ProcessPirepFinancials
 
                 if (isset($contract)) {
                     if (!$pirep->is_rental) {
-                        $privatePlane = !($aircraft->owner_id == 0);
+                        $privatePlane = !$aircraft->ownedByFleet();
                     } else {
                         $privatePlane = false;
                     }

@@ -13,27 +13,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-/*Route::get('/aircraft/{icao}', \App\Http\Controllers\Fleet\GetAvailableAircraftController::class)
-    ->name('fleet.available.aircraft');*/
-/*Route::get('/flights/distance/{from}/{to}', \App\Http\Controllers\Dispatch\GetFlightDistanceController::class)
-    ->name('flights.distance');*/
 Route::get('/liveflights', \App\Http\Controllers\Pireps\GetLiveFlightsController::class)
     ->name('flights.live');
 Route::get('/whazzup', [\App\Http\Controllers\Pireps\GetLiveFlightsController::class, 'whazzup'])
     ->name('flights.live.whazzup');
 Route::get('/resources/categories', \App\Http\Controllers\Admin\Resources\GetCategoriesController::class)
     ->name('resources.categories');
-Route::post('/contracts/bid', \App\Http\Controllers\Contracts\BidForContractController::class)
-    ->name('contracts.bid');
-Route::post('/contracts/share', \App\Http\Controllers\Contracts\ShareContractController::class)->name('contracts.share');
-Route::post('/contracts/assign', \App\Http\Controllers\Contracts\AssignContractController::class)
-    ->name('contracts.assign');
 Route::get('/aircraft/price/{id}', \App\Http\Controllers\MarketPlace\GetAircraftPriceController::class)
     ->name('aircraft.price');
 Route::get('/resources', \App\Http\Controllers\Resources\GetResourcesController::class)
     ->name('api.resources');
-Route::put('/admin/categories', \App\Http\Controllers\Admin\Resources\EditResourceCategoryController::class)
-    ->name('admin.categories.edit');
 Route::get('/tracker-version', \App\Http\Controllers\Tracker\GetTrackerVersionController::class)
     ->name('tracker.version');
 
@@ -49,8 +38,14 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['web', 'auth'])->group(function () {
-    Route::get('/jumpseat/cost/{from}/{to}', \App\Http\Controllers\Airports\GetJumpseatCostController::class)
-        ->name('jumpseat.cost');
+    Route::get('/search', \App\Http\Controllers\General\SearchController::class)
+        ->name('search');
+    Route::get('/help', \App\Http\Controllers\General\ShowHelpController::class)
+        ->name('help');
+    Route::get('/help/search', \App\Http\Controllers\General\SearchHelpController::class)
+        ->name('help.search');
+    Route::get('/jumpseat/search', \App\Http\Controllers\Crew\SearchJumpseatController::class)
+        ->name('jumpseat.search');
     Route::get('/airport/search/{search}', \App\Http\Controllers\Airports\GetAirportFromSearchController::class)
         ->name('airport.search');
 

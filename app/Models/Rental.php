@@ -13,6 +13,12 @@ class Rental extends Model
      */
     use HasFactory;
 
+    protected $casts = [
+        'is_active' => 'boolean',
+        'started_at' => 'datetime',
+        'return_by' => 'datetime',
+    ];
+
     /**
      * @return BelongsTo<Fleet, $this>
      */

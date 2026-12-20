@@ -6,10 +6,9 @@ use App\Models\AccountLedger;
 use App\Models\Aircraft;
 use App\Models\AircraftEngine;
 use App\Models\Airport;
-use App\Models\Enums\AircraftState;
-use App\Models\Enums\MaintenanceCosts;
 use App\Models\Enums\MaintenanceTypes;
 use App\Models\Fleet;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +29,9 @@ class AircraftMaintenanceTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
+        // Fleet aircraft are maintained by fleet managers.
+        $role = Role::where('role', 'fleet_manager')->first() ?? Role::factory()->create(['role' => 'fleet_manager']);
+        $this->user->roles()->attach($role);
 
         $this->hubAirport = Airport::factory()->create([
             'identifier' => 'YHUB',
@@ -199,5 +201,33 @@ class AircraftMaintenanceTest extends TestCase
         ]);
 
         $response->assertRedirectToRoute('login');
+    }
+
+    // -----------------------------------------------------------------------
+    // Ownership
+    // -----------------------------------------------------------------------
+
+    public function test_pilot_cannot_maintain_someone_elses_aircraft(): void
+    {
+        $other = User::factory()->create();
+
+        $this->actingAs($other)->post(route('aircraft.maintenance'), [
+            'aircraft' => $this->ownedAircraft->id,
+            'type' => MaintenanceTypes::GeneralMaintenance,
+        ])->assertSessionHas('error', 'You do not own this aircraft');
+
+        $this->assertDatabaseHas('aircraft', ['id' => $this->ownedAircraft->id, 'wear' => 50]);
+    }
+
+    public function test_pilot_cannot_maintain_a_fleet_aircraft(): void
+    {
+        $pilot = User::factory()->create();
+
+        $this->actingAs($pilot)->post(route('aircraft.maintenance'), [
+            'aircraft' => $this->fleetAircraft->id,
+            'type' => MaintenanceTypes::GeneralMaintenance,
+        ])->assertSessionHas('error', 'You do not own this aircraft');
+
+        $this->assertDatabaseHas('aircraft', ['id' => $this->fleetAircraft->id, 'wear' => 50]);
     }
 }

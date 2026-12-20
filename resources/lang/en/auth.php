@@ -15,6 +15,7 @@ return [
 
     'failed' => 'These credentials do not match our records.',
     'password' => 'The provided password is incorrect.',
+    'deactivated' => 'This account has been deactivated. Please contact a Bush Divers admin.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
 ];

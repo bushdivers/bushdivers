@@ -4,23 +4,30 @@ namespace App\Http\Controllers\Contracts;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
+/**
+ * Gives one of the pilot's own contracts to the community: anyone can then
+ * fly it, so it leaves the pilot's trips.
+ */
 class ShareContractController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request): \Illuminate\Http\JsonResponse
+    public function __invoke(Contract $contract): RedirectResponse
     {
-        $contract = Contract::find($request->id);
-        if ($contract->active_pirep) {
-            return \response()->json(['message' => 'Contract is in progress'], 422);
+        if ($contract->user_id === null || (int) $contract->user_id !== (int) Auth::id()) {
+            return redirect()->back()->with(['error' => 'You can only share your own contracts']);
         }
+
+        if ($contract->active_pirep) {
+            return redirect()->back()->with(['error' => 'Contract is in progress']);
+        }
+
         $contract->user_id = null;
         $contract->is_shared = true;
         $contract->save();
+        $contract->trips()->detach();
 
-        return \response()->json(['message' => 'Contract shared']);
+        return redirect()->back()->with(['success' => 'Contract shared with other pilots']);
     }
 }

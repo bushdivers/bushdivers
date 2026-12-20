@@ -17,6 +17,9 @@ class JoinTourController extends Controller
     public function __invoke(Request $request)
     {
         $tour = Tour::with('checkpoints')->where('id', $request->id)->first();
+        if ($tour->participants()->where('user_id', Auth::user()->id)->exists()) {
+            return redirect()->back()->with('error', 'You have already joined ' . $tour->title);
+        }
         // add user to tour
         $initialCheckpoint = $tour->checkpoints->sortBy('section')->first();
         TourUser::create([

@@ -3,102 +3,73 @@
 namespace App\Http\Controllers\MarketPlace;
 
 use App\Http\Controllers\Controller;
-use App\Models\AccountLedger;
+use App\Http\Requests\PurchaseAircraftRequest;
 use App\Models\Aircraft;
 use App\Models\Airport;
-use App\Models\Enums\AirlineTransactionTypes;
-use App\Models\Enums\TransactionTypes;
-use App\Services\Aircraft\CreateAircraft;
-use App\Services\Aircraft\GenerateAircraft;
-use App\Services\Finance\AddAirlineTransaction;
-use App\Services\Finance\AddUserTransaction;
-use Illuminate\Http\Request;
+use App\Models\Fleet;
+use App\Models\FleetVariant;
+use App\Services\Aircraft\PurchaseAircraft;
+use App\Services\Aircraft\PurchaseRefused;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class PurchaseController extends Controller
 {
-    protected CreateAircraft $createAircraft;
-    protected AddUserTransaction $addUserTransaction;
-    protected AddAirlineTransaction $addAirlineTransaction;
-    protected GenerateAircraft $generateAircraft;
-
-    public function __construct(AddUserTransaction $addUserTransaction, CreateAircraft $createAircraft, GenerateAircraft $generateAircraft, AddAirlineTransaction $addAirlineTransaction)
+    public function __construct(protected PurchaseAircraft $purchaseAircraft)
     {
-        $this->addUserTransaction = $addUserTransaction;
-        $this->createAircraft = $createAircraft;
-        $this->generateAircraft = $generateAircraft;
-        $this->addAirlineTransaction = $addAirlineTransaction;
     }
 
     /**
-     * Handle the incoming request.
+     * Buy a new or used aircraft, for the pilot or (admin) for the fleet.
+     * The server prices it; nothing the browser sends about money is used.
      */
-    public function __invoke(Request $request, $buyer)
+    public function __invoke(PurchaseAircraftRequest $request, $buyer): RedirectResponse
     {
         if ($buyer === 'admin' && !Auth::user()->hasRole('fleet_admin')) {
             return redirect()->back()->with(['error' => 'You do not have permission to access this area']);
         }
 
-        if ($request->purchaseType == 'new') {
-            $request->validate([
-                'purchaseType' => 'required',
-                'hub' => 'required',
-                'reg' => 'required|min:2|max:8|unique:aircraft,registration',
-                'deliveryIcao' => 'required',
-            ]);
-        } else {
-            $request->validate([
-                'purchaseType' => 'required',
-                'hub' => 'required',
-                'reg' => 'required|min:2|max:8',
-                'id' => 'required|exists:aircraft,id',
-            ]);
+        $owner = $buyer === 'admin' ? null : Auth::user();
+        $hub = Airport::where('identifier', $request->hub)->firstOrFail();
+
+        try {
+            $aircraft = $request->purchaseType === 'new'
+                ? $this->buyNew($request, $hub, $owner)
+                : $this->purchaseAircraft->buyUsed(
+                    Aircraft::findOrFail($request->id),
+                    $hub,
+                    $request->reg,
+                    $request->boolean('inspection'),
+                    $owner
+                );
+        } catch (PurchaseRefused $e) {
+            return redirect()->back()->with(['error' => $e->getMessage()]);
         }
-        $hub = Airport::where('identifier', $request->hub)->first();
-        if (!$hub) {
-            return redirect()->back()->with(['error' => 'Airport specified as hub does not exist']);
+
+        return redirect()->route('aircraft', $aircraft->id)->with(['success' => 'Aircraft purchased']);
+    }
+
+    private function buyNew(PurchaseAircraftRequest $request, Airport $hub, $owner): Aircraft
+    {
+        $fleet = Fleet::with('hq')->findOrFail($request->id);
+        if (!$fleet->can_purchase_new) {
+            throw new PurchaseRefused('This aircraft cannot be bought new');
         }
-        // check balance & process funds
-        if ($buyer === 'admin') {
-            $balance = AccountLedger::getBalance();
-            if ($request->total > $balance) {
-                return redirect()->back()->with(['error' => 'Insufficient funds']);
-            }
-        } else {
-            if ($request->total > Auth::user()->balance) {
-                return redirect()->back()->with(['error' => 'Insufficient funds']);
+
+        // Collected at the maker's HQ, or delivered to where the buyer is.
+        $delivery = Airport::where('identifier', $request->deliveryIcao)->first();
+        if (!$delivery || !in_array($delivery->id, [$fleet->hq_airport_id, Auth::user()->current_airport_id])) {
+            throw new PurchaseRefused('It can be collected at the factory or delivered to your airport');
+        }
+
+        $variant = null;
+        if ($request->variant) {
+            $variant = FleetVariant::where('fleet_id', $fleet->id)->find($request->variant);
+            if (!$variant || (!$variant->is_default && $variant->extra_price === null)) {
+                throw new PurchaseRefused('This version cannot be bought new');
             }
         }
 
-        if ($request->purchaseType == 'new') {
-            $currentAirport = Airport::where('identifier', $request->deliveryIcao)->first();
-            if (!$currentAirport) {
-                return redirect()->back()->with(['error' => 'Delivery airport does not exist']);
-            }
-            $aircraft = $this->createAircraft->execute($request->all(), $buyer === 'admin' ? null : Auth::user(), $currentAirport);
-        } else {
-            $aircraft = Aircraft::with('location')->findOrFail($request->id);
-            if ($request->reg != $aircraft->registration) {
-                $aircraftCount = Aircraft::where('registration', $request->reg)
-                    ->count();
-                if ($aircraftCount > 0) {
-                    return redirect()->back()->with(['error' => 'Aircraft registration already exists']);
-                }
-            }
-
-            $aircraft->last_lat = $aircraft->location->lat;
-            $aircraft->last_lon = $aircraft->location->lon;
-
-            $aircraft->owner_id = $buyer === 'admin' ? 0 : Auth::user()->id;
-            $aircraft->hub_id = $hub->id;
-            $aircraft->registration = $request->reg;
-            $aircraft->save();
-        }
-        if ($buyer === 'admin') {
-            $this->addAirlineTransaction->execute(AirlineTransactionTypes::GeneralExpenditure, $request->total, 'Purchase of aircraft');
-        } else {
-            $this->addUserTransaction->execute(Auth::user()->id, TransactionTypes::AircraftPurchase, -$request->total);
-        }
-        return redirect()->to('/aircraft/'.$aircraft->id)->with(['success' => 'Aircraft purchased']);
+        return $this->purchaseAircraft->buyNew($fleet, $variant, $delivery, $hub, $request->reg, $owner);
     }
 }
